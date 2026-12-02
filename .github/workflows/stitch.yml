@@ -1,0 +1,56 @@
+name: Stitch
+
+# Scarica le schermate del progetto Stitch (via MCP) sul branch design/stitch.
+# Richiede il secret di repository STITCH_API_KEY (Stitch → Settings → API Keys).
+# Avvio manuale: Actions → "Stitch" → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: ID del progetto Stitch
+        default: "12270210442520811175"
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Scarica le schermate
+        env:
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
+          PROJECT: ${{ inputs.project }}
+        run: python3 tools/stitch_sync.py --project "$PROJECT" --out design/stitch
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: stitch
+          path: design/stitch
+          retention-days: 7
+
+  publish:
+    needs: sync
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: stitch
+          path: design/stitch
+      - name: Pubblica su design/stitch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init -q -b design/stitch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/stitch
+          git commit -qm "Schermate Stitch da ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" design/stitch
