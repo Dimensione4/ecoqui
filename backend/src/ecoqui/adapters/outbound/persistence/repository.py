@@ -68,9 +68,12 @@ class SqlReportRepository:
         )
         statement = (
             select(ReportRow)
+            # Privacy: si filtra sulla posizione PUBBLICA (arrotondata) e si ordina per data.
+            # Con posizione esatta o ordine per distanza, chi interroga da più punti
+            # ricaverebbe per trilaterazione dove abita chi ha segnalato.
             # ST_DWithin su geography usa l'indice GIST; il raggio è in metri.
-            .where(func.ST_DWithin(ReportRow.location, origin, radius_m))
-            .order_by(func.ST_Distance(ReportRow.location, origin), ReportRow.id)
+            .where(func.ST_DWithin(ReportRow.location_public, origin, radius_m))
+            .order_by(ReportRow.submitted_at.desc(), ReportRow.id.desc())
             .limit(limit)
         )
         if statuses is not None:

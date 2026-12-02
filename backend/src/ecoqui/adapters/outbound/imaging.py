@@ -12,8 +12,12 @@ Pillow è importato in modo pigro: i moduli che usano solo `sniff_format` restan
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
+import weakref
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
@@ -25,7 +29,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-MAX_PIXELS = 40_000_000  # ~8000x5000: oltre, è un abuso o una decompression bomb
+MAX_PIXELS = 24_000_000  # ~6000x4000 (24 Mpx): oltre, è un abuso o una decompression bomb
+MAX_CONCURRENT_SANITIZATIONS = 2  # la decodifica costa CPU e RAM: poche alla volta
 MAX_SIDE_PX = 2048
 WEBP_QUALITY = 82
 WEBP_CONTENT_TYPE = "image/webp"
@@ -47,6 +52,12 @@ _PILLOW_NAME = {
     ImageFormat.WEBP: "WEBP",
     ImageFormat.HEIC: "HEIF",
 }
+
+# Un semaforo per event loop (creato al primo uso): un semaforo globale legato a un loop
+# diverso solleverebbe errori, ad esempio nei test che usano più loop.
+_slots: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
+    weakref.WeakKeyDictionary()
+)
 
 _heic_checked = False
 _heic_supported = False
@@ -71,6 +82,27 @@ def sniff_format(data: bytes) -> ImageFormat | None:
     if data[4:8] == b"ftyp" and data[8:12] in _HEIC_BRANDS:
         return ImageFormat.HEIC
     return None
+
+
+@asynccontextmanager
+async def sanitization_slot() -> AsyncIterator[None]:
+    """Limita le sanificazioni contemporanee (tipicamente da eseguire in un thread)."""
+    loop = asyncio.get_running_loop()
+    semaphore = _slots.get(loop)
+    if semaphore is None:
+        semaphore = _slots[loop] = asyncio.Semaphore(MAX_CONCURRENT_SANITIZATIONS)
+    async with semaphore:
+        yield
+
+
+async def sanitize_image_async(
+    data: bytes, *, max_bytes: int, max_side: int = MAX_SIDE_PX, quality: int = WEBP_QUALITY
+) -> CleanImage:
+    """`sanitize_image` fuori dall'event loop e con concorrenza limitata."""
+    async with sanitization_slot():
+        return await asyncio.to_thread(
+            sanitize_image, data, max_bytes=max_bytes, max_side=max_side, quality=quality
+        )
 
 
 def heic_supported() -> bool:
@@ -126,16 +158,21 @@ def sanitize_image(
                 raise DomainValidationError("Contenuto non coerente", code="photo.invalid")
             if opened.width * opened.height > MAX_PIXELS:
                 raise DomainValidationError("Immagine troppo grande", code="photo.too_large")
+            if opened.format == "JPEG":
+                # Il decoder JPEG scala 1/2, 1/4, 1/8 mentre decodifica: molta meno RAM.
+                opened.draft("RGB", (max_side, max_side))
             opened.load()
-            upright = ImageOps.exif_transpose(opened)
-            rgb = _flatten_to_rgb(upright)
+            rgb = _flatten_to_rgb(ImageOps.exif_transpose(opened))
+            # Prima si riduce, poi si ricostruisce: la copia dei pixel costa meno.
+            rgb.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
             # Nuova immagine dai soli pixel: `info` (EXIF, GPS, ICC, XMP...) non viene copiato.
             clean = Image.frombytes("RGB", rgb.size, rgb.tobytes())
-        clean.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
         out = io.BytesIO()
         clean.save(out, format="WEBP", quality=quality, method=4)
     except DomainValidationError:
         raise
+    except Image.DecompressionBombError as exc:  # oltre il doppio del limite: Pillow rifiuta da sé
+        raise DomainValidationError("Immagine troppo grande", code="photo.too_large") from exc
     except Exception as exc:  # qualunque errore del decoder = file non valido o malevolo
         logger.info("Immagine rifiutata: %s", type(exc).__name__)
         raise DomainValidationError(

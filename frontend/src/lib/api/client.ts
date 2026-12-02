@@ -22,6 +22,11 @@ export interface ApiClient {
 export interface ApiClientConfig {
   baseUrl: string;
   fetch?: typeof fetch;
+  /**
+   * Restituisce il token di accesso, se c'è. Con un token il client manda
+   * `Authorization: Bearer <token>`; senza, la richiesta parte anonima (le letture sono pubbliche).
+   */
+  getAccessToken?: () => string | null | Promise<string | null>;
 }
 
 export function buildUrl(baseUrl: string, path: string, query?: Query): string {
@@ -51,11 +56,18 @@ async function parseError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, 'http_error', `Richiesta non riuscita (${response.status})`);
 }
 
-export function createApiClient({ baseUrl, fetch: fetchImpl }: ApiClientConfig): ApiClient {
+export function createApiClient({
+  baseUrl,
+  fetch: fetchImpl,
+  getAccessToken,
+}: ApiClientConfig): ApiClient {
   return {
     async request<T>(path: string, schema: z.ZodType<T>, options: RequestOptions = {}) {
       const doFetch = fetchImpl ?? fetch;
       const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
+      const token = (await getAccessToken?.()) ?? null;
+      // Un header già passato dal chiamante ha la precedenza.
+      if (token && !('Authorization' in headers)) headers.Authorization = `Bearer ${token}`;
       let body = options.body ?? null;
       if (options.json !== undefined) {
         headers['Content-Type'] = 'application/json';

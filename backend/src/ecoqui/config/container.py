@@ -11,6 +11,10 @@ from ecoqui.adapters.inbound.http.auth import JwtVerifier
 from ecoqui.adapters.inbound.http.deps import HttpDependencies
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.adapters.outbound.environment import NullEnvironment
+from ecoqui.adapters.outbound.municipality import (
+    BoundingBoxMunicipalityResolver,
+    MunicipalityArea,
+)
 from ecoqui.adapters.outbound.storage.local_photos import LocalPhotoStorage
 from ecoqui.adapters.outbound.system import LoggingEventPublisher, SystemClock, UuidIdGenerator
 from ecoqui.application.fakes import InMemoryReportRepository, StubClassifier
@@ -54,6 +58,9 @@ def build_container(settings: Settings) -> Container:
         events=LoggingEventPublisher(),
         clock=SystemClock(),
         ids=UuidIdGenerator(),
+        municipalities=BoundingBoxMunicipalityResolver(
+            [MunicipalityArea(**box.model_dump()) for box in settings.municipalities]
+        ),
     )
     http = HttpDependencies(
         service=service,
@@ -64,6 +71,8 @@ def build_container(settings: Settings) -> Container:
         rate_limiter=InMemoryRateLimiter(limit=settings.rate_limit_per_minute),
         max_upload_bytes=settings.max_upload_bytes,
         rate_limit_per_minute=settings.rate_limit_per_minute,
+        rate_limit_read_per_minute=settings.rate_limit_read_per_minute,
+        rate_limit_nearby_per_minute=settings.rate_limit_nearby_per_minute,
     )
     options = HttpOptions(
         cors_origins=tuple(settings.cors_origins),

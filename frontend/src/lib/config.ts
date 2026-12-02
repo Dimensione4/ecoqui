@@ -30,13 +30,62 @@ function stripTrailingSlash(value: string): string {
   return value.replace(/\/+$/, '');
 }
 
-export const publicConfig = {
-  siteUrl: stripTrailingSlash(clean(process.env.NEXT_PUBLIC_SITE_URL) ?? 'http://localhost:3000'),
-  apiUrl: stripTrailingSlash(clean(process.env.NEXT_PUBLIC_API_URL) ?? 'http://localhost:8000'),
-  mediaUrl: clean(process.env.NEXT_PUBLIC_MEDIA_URL),
-  pmtilesUrl: clean(process.env.NEXT_PUBLIC_PMTILES_URL) ?? DEFAULT_PMTILES_URL,
-  glyphsUrl: clean(process.env.NEXT_PUBLIC_GLYPHS_URL) ?? DEFAULT_GLYPHS_URL,
-  orthoTilesUrl: clean(process.env.NEXT_PUBLIC_ORTHO_TILES_URL) ?? DEFAULT_ORTHO_TILES_URL,
-  enableLanguageSwitch: process.env.NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH === 'true',
-  contactEmail: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-};
+/** Valori di sviluppo: usati solo fuori produzione. */
+export const DEV_API_URL = 'http://localhost:8000';
+export const DEV_SITE_URL = 'http://localhost:3000';
+
+export interface RawPublicEnv {
+  NEXT_PUBLIC_SITE_URL: string | undefined;
+  NEXT_PUBLIC_API_URL: string | undefined;
+  NEXT_PUBLIC_MEDIA_URL: string | undefined;
+  NEXT_PUBLIC_PMTILES_URL: string | undefined;
+  NEXT_PUBLIC_GLYPHS_URL: string | undefined;
+  NEXT_PUBLIC_ORTHO_TILES_URL: string | undefined;
+  NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: string | undefined;
+  NEXT_PUBLIC_CONTACT_EMAIL: string | undefined;
+}
+
+/**
+ * In produzione l'URL dell'API e quello del sito sono obbligatori: un default su localhost
+ * finirebbe in silenzio nel bundle (chiamate al backend sbagliato, canonical e sitemap errati).
+ * Meglio far fallire la build con un messaggio chiaro.
+ */
+export function resolvePublicConfig(env: RawPublicEnv, nodeEnv: string | undefined) {
+  const production = nodeEnv === 'production';
+  const required = (name: 'NEXT_PUBLIC_API_URL' | 'NEXT_PUBLIC_SITE_URL', fallback: string) => {
+    const value = clean(env[name]);
+    if (value) return stripTrailingSlash(value);
+    if (production) {
+      throw new Error(
+        `${name} non è impostata: in produzione è obbligatoria (nessun default su localhost). ` +
+          'Impostala prima di `pnpm build`, per esempio nel workflow di CI o su Coolify.',
+      );
+    }
+    return fallback;
+  };
+  return {
+    siteUrl: required('NEXT_PUBLIC_SITE_URL', DEV_SITE_URL),
+    apiUrl: required('NEXT_PUBLIC_API_URL', DEV_API_URL),
+    mediaUrl: clean(env.NEXT_PUBLIC_MEDIA_URL),
+    pmtilesUrl: clean(env.NEXT_PUBLIC_PMTILES_URL) ?? DEFAULT_PMTILES_URL,
+    glyphsUrl: clean(env.NEXT_PUBLIC_GLYPHS_URL) ?? DEFAULT_GLYPHS_URL,
+    orthoTilesUrl: clean(env.NEXT_PUBLIC_ORTHO_TILES_URL) ?? DEFAULT_ORTHO_TILES_URL,
+    enableLanguageSwitch: env.NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH === 'true',
+    contactEmail: clean(env.NEXT_PUBLIC_CONTACT_EMAIL),
+  };
+}
+
+// Gli accessi a process.env.NEXT_PUBLIC_* restano letterali, altrimenti Next non li inline.
+export const publicConfig = resolvePublicConfig(
+  {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_MEDIA_URL: process.env.NEXT_PUBLIC_MEDIA_URL,
+    NEXT_PUBLIC_PMTILES_URL: process.env.NEXT_PUBLIC_PMTILES_URL,
+    NEXT_PUBLIC_GLYPHS_URL: process.env.NEXT_PUBLIC_GLYPHS_URL,
+    NEXT_PUBLIC_ORTHO_TILES_URL: process.env.NEXT_PUBLIC_ORTHO_TILES_URL,
+    NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: process.env.NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH,
+    NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
+  },
+  process.env.NODE_ENV,
+);

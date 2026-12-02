@@ -8,6 +8,7 @@ from typing import Final, Protocol
 import jwt
 
 from ecoqui.domain.reports.actor import Actor, Role
+from ecoqui.domain.shared.errors import DomainValidationError
 
 # Elenco esplicito: niente "none", niente HS* (evita l'attacco di confusione degli algoritmi,
 # in cui una chiave pubblica verrebbe usata come segreto HMAC).
@@ -29,7 +30,7 @@ class JwtVerifier:
     """Verifica firma, scadenza (`exp`), emittente (`iss`) e destinatario (`aud`).
 
     Claim usati: `sub` (id utente), `role` (citizen | municipality | admin, default citizen),
-    `municipality_code` (codice ISTAT, per gli operatori).
+    `municipality_code` (ISTAT, 6 cifre: obbligatorio per `municipality`).
     """
 
     public_key: str
@@ -61,4 +62,10 @@ class JwtVerifier:
         municipality = claims.get("municipality_code")
         if municipality is not None and not isinstance(municipality, str):
             raise AuthenticationError("Codice Comune non valido")
-        return Actor(user_id=subject, role=role, municipality_code=municipality)
+        if role is Role.MUNICIPALITY and municipality is None:
+            # Un operatore senza Comune non potrebbe governare nulla: token malformato.
+            raise AuthenticationError("Codice Comune mancante")
+        try:
+            return Actor(user_id=subject, role=role, municipality_code=municipality)
+        except DomainValidationError as exc:  # codice ISTAT non di 6 cifre
+            raise AuthenticationError("Codice Comune non valido") from exc

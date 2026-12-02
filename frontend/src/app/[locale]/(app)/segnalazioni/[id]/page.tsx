@@ -17,6 +17,7 @@ import {
 import { publicConfig } from '@/lib/config';
 import { statusColors } from '@/lib/design/tokens';
 import { coarsen, formatCoordinates, openStreetMapUrl } from '@/lib/geo';
+import { isIndexableStatus } from '@/lib/seo/indexing';
 import { buildPageMetadata, truncate } from '@/lib/seo/site';
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -57,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path,
     title: t('metaTitle', { category }),
     description: report.description ? truncate(report.description) : t('metaDescriptionFallback'),
-    noIndex: report.status === 'rejected',
+    noIndex: !isIndexableStatus(report.status),
   });
 }
 
@@ -197,7 +198,9 @@ export default async function ReportDetailPage({ params }: Props) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <article className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6">{children}</article>
+    <article className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-nav-clearance">
+      {children}
+    </article>
   );
 }
 

@@ -130,10 +130,6 @@
         "placeholder": "Describe the situation (amount, whether it is in bags or buckets, whether it blocks a path…)",
         "counter": "{count} of {max} characters"
       },
-      "anonymous": {
-        "label": "Report anonymously",
-        "hint": "Your name will not be visible to other users."
-      },
       "submit": "Send to the municipality and volunteers",
       "submitting": "Sending…",
       "points": "+50 EcoPoints when verified",
@@ -150,7 +146,9 @@
     "error": {
       "title": "I couldn't send it",
       "network": "You seem to be offline. Check your network and try again: your report has not been lost.",
-      "generic": "Something went wrong. Please try again shortly."
+      "generic": "Something went wrong. Please try again shortly.",
+      "unauthorized": "You need to sign in to send a report. Sign in or create an account: your photos and details stay here.",
+      "signIn": "Sign in"
     }
   },
   "auth": {
@@ -169,8 +167,7 @@
     "forgot": "Forgot your password?",
     "submitLogin": "Sign in",
     "submitRegister": "Create my account",
-    "notAvailable": "Signing in with an account will be available soon. Meanwhile you can already report without signing up.",
-    "reportWithoutAccount": "Report without an account",
+    "notAvailable": "Sign-in with an account will be available soon.",
     "errors": {
       "required": "Fill in this field.",
       "email": "Enter a valid email address.",

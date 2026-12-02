@@ -18,7 +18,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from ecoqui.adapters.outbound.imaging import CleanImage, sanitize_image
+from ecoqui.adapters.outbound.imaging import CleanImage, sanitization_slot, sanitize_image
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
 
 logger = logging.getLogger(__name__)
@@ -132,7 +132,10 @@ class PydanticAiClassifier:
         # `hint` (descrizione dell'utente) non viene inviato al provider: vedi docstring modulo.
         if not images:
             raise ValueError("Serve almeno un'immagine da classificare")
-        clean = [await asyncio.to_thread(self._sanitizer, raw) for raw in list(images)[:MAX_IMAGES]]
+        clean: list[CleanImage] = []
+        for raw in list(images)[:MAX_IMAGES]:
+            async with sanitization_slot():
+                clean.append(await asyncio.to_thread(self._sanitizer, raw))
 
         agent = self._get_agent()
         prompt: list[Any] = ["Classifica il rifiuto in queste fotografie."]

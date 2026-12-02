@@ -67,15 +67,64 @@ def test_production_requires_database_key_and_real_classifier():
             app_env="prod",
             database_url="postgresql://u:p@db/ecoqui",
             jwt_public_key="PEM",
+            jwt_issuer="https://auth.example",
+            jwt_audience="ecoqui-api",
         )
     ok = settings(
         app_env="prod",
         database_url="postgresql://u:p@db/ecoqui",
         jwt_public_key="PEM",
+        jwt_issuer="https://auth.example",
+        jwt_audience="ecoqui-api",
         ai_provider="pydantic_ai",
     )
     assert ok.is_prod and ok.cors_origins == []
     assert "p@db" not in repr(ok)  # SecretStr: la password non finisce nei log
+
+
+def test_production_requires_explicit_issuer_and_audience():
+    base = {
+        "app_env": "prod",
+        "database_url": "postgresql://u:p@db/ecoqui",
+        "jwt_public_key": "PEM",
+        "ai_provider": "pydantic_ai",
+    }
+    with pytest.raises(ValidationError, match="JWT_ISSUER"):
+        settings(**base, jwt_audience="ecoqui-api")
+    with pytest.raises(ValidationError, match="JWT_AUDIENCE"):
+        settings(**base, jwt_issuer="https://auth.example")
+
+
+def test_dev_cors_defaults_to_the_nextjs_frontend():
+    assert settings().cors_origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
+    assert settings(app_env="test").cors_origins == []
+
+
+def test_municipalities_default_to_bariano_and_can_be_configured(monkeypatch):
+    default = settings().municipalities
+    assert [m.code for m in default] == ["016018"]
+    assert default[0].min_lat < 45.5126 < default[0].max_lat
+    assert default[0].min_lon < 9.6366 < default[0].max_lon
+
+    monkeypatch.setenv(
+        "ECOQUI_MUNICIPALITIES",
+        '[{"code":"016024","name":"Treviglio","min_lat":45.50,"min_lon":9.58,'
+        '"max_lat":45.55,"max_lon":9.62}]',
+    )
+    assert [m.code for m in settings().municipalities] == ["016024"]
+
+
+@pytest.mark.parametrize(
+    "box",
+    [
+        {"code": "16018", "name": "X", "min_lat": 1, "min_lon": 1, "max_lat": 2, "max_lon": 2},
+        {"code": "016018", "name": "X", "min_lat": 2, "min_lon": 1, "max_lat": 1, "max_lon": 2},
+        {"code": "016018", "name": "X", "min_lat": 1, "min_lon": 1, "max_lat": 95, "max_lon": 2},
+    ],
+)
+def test_invalid_municipality_boxes_are_rejected(box):
+    with pytest.raises(ValidationError):
+        settings(municipalities=[box])
 
 
 # ── composizione ───────────────────────────────────────────────────────────
@@ -112,6 +161,18 @@ def test_end_to_end_with_real_photo_pipeline(memory_app, make_token):
         )
         assert created.status_code == 201, created.text
         photo = client.get(created.json()["photo_urls"][0])
+
+    # Il resolver è collegato: il punto è dentro Bariano, quindi il suo operatore vede l'esatto.
+    operator = {
+        "Authorization": f"Bearer {make_token('m-1', 'municipality', municipality_code='016018')}"
+    }
+    stranger = {
+        "Authorization": f"Bearer {make_token('m-2', 'municipality', municipality_code='016999')}"
+    }
+    with TestClient(app) as client:
+        report_url = f"/v1/reports/{created.json()['id']}"
+        assert client.get(report_url, headers=operator).json()["location"]["precise"] is True
+        assert client.get(report_url, headers=stranger).json()["location"]["precise"] is False
 
     assert photo.status_code == 200
     assert photo.headers["content-type"] == "image/webp"

@@ -130,10 +130,6 @@
         "placeholder": "Descrivi la situazione (quantità, se è in sacchi o secchi, se blocca un sentiero…)",
         "counter": "{count} su {max} caratteri"
       },
-      "anonymous": {
-        "label": "Segnala in forma anonima",
-        "hint": "Il tuo nome non sarà visibile agli altri utenti."
-      },
       "submit": "Invia al Comune e ai volontari",
       "submitting": "Invio in corso…",
       "points": "+50 EcoPunti alla verifica",
@@ -150,7 +146,9 @@
     "error": {
       "title": "Non sono riuscito a inviare",
       "network": "Sembra che manchi la connessione. Controlla la rete e riprova: la tua segnalazione non è andata persa.",
-      "generic": "Qualcosa non ha funzionato. Riprova tra poco."
+      "generic": "Qualcosa non ha funzionato. Riprova tra poco.",
+      "unauthorized": "Per inviare una segnalazione serve l'accesso. Accedi o crea un account: le foto e i dati che hai inserito restano qui.",
+      "signIn": "Accedi"
     }
   },
   "auth": {
@@ -169,8 +167,7 @@
     "forgot": "Password dimenticata?",
     "submitLogin": "Accedi",
     "submitRegister": "Crea il mio account",
-    "notAvailable": "L'accesso con account sarà attivo a breve. Intanto puoi già segnalare senza registrarti.",
-    "reportWithoutAccount": "Segnala senza account",
+    "notAvailable": "L'accesso con account sarà attivo a breve.",
     "errors": {
       "required": "Compila questo campo.",
       "email": "Inserisci un indirizzo email valido.",

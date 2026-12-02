@@ -34,9 +34,12 @@ Qualità: `ruff check`, `mypy`, `lint-imports`, `bandit -r src`.
 | `APP_ENV` | `dev` | `dev` / `test` / `prod`. In `prod` DB e chiave JWT sono obbligatori |
 | `DATABASE_URL` | – | `postgresql://...` (convertito per asyncpg). Vuota = memoria, solo dev |
 | `JWT_PUBLIC_KEY` / `JWT_PUBLIC_KEY_FILE` | – | Chiave pubblica PEM (Ed25519 o P-256) dell'identity provider |
-| `JWT_ISSUER`, `JWT_AUDIENCE` | `ecoqui`, `ecoqui-api` | Verificati su ogni token, insieme a `exp` |
-| `CORS_ORIGINS` | solo Vite in dev | Elenco esplicito, separato da virgole. Mai `*` |
-| `RATE_LIMIT_PER_MINUTE` | `30` | Per IP+utente sulle POST (in memoria) |
+| `JWT_ISSUER`, `JWT_AUDIENCE` | `ecoqui`, `ecoqui-api` | Verificati su ogni token, insieme a `exp`. In prod vanno impostati esplicitamente. Gli operatori (`role=municipality`) devono avere il claim `municipality_code` (ISTAT, 6 cifre) |
+| `CORS_ORIGINS` | `localhost:3000` in dev | Elenco esplicito, separato da virgole. Mai `*` |
+| `RATE_LIMIT_PER_MINUTE` | `30` | Scritture (POST), per utente autenticato |
+| `RATE_LIMIT_READ_PER_MINUTE` | `120` | Letture, per utente o per IP (IPv6: /64) |
+| `RATE_LIMIT_NEARBY_PER_MINUTE` | `30` | Ricerca per zona (`/v1/reports/nearby`) |
+| `MUNICIPALITIES` | Bariano | Array JSON di Comuni serviti: `code` ISTAT, `name`, bbox `min_lat/min_lon/max_lat/max_lon` |
 | `STORAGE_DIR` | `var/photos` | Dove salvare le foto ripulite |
 | `MAX_UPLOAD_BYTES` | `8388608` | Massimo per singola foto |
 | `AI_PROVIDER` | `stub` | `stub` o `pydantic_ai` (obbligatorio in prod) |
@@ -54,5 +57,5 @@ al proxy (l'immagine Docker lo fa già per il flag): serve per il rate limiting 
 - `adapters/outbound/`: persistenza SQLAlchemy/PostGIS, foto su disco, classificatore PydanticAI, ambiente.
 - `config/`: impostazioni e `Container`, l'unico posto che sceglie e collega gli adapter.
 - Le dipendenze vanno solo verso il basso (config → adapters → application → domain): lo verifica `import-linter`.
-- Privacy: la posizione pubblica è arrotondata a ~100 m; le foto perdono EXIF/GPS prima di essere salvate o inviate all'AI.
+- Privacy: la ricerca pubblica filtra sulla posizione arrotondata (`location_public`) e ordina per data, mai per distanza; le segnalazioni respinte le vede solo il Comune competente; la posizione pubblica è arrotondata a ~100 m; le foto perdono EXIF/GPS prima di essere salvate o inviate all'AI.
 - Docker: `docker build -t ecoqui-api .` — utente non root, healthcheck su `/healthz`.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import math
 import time
 from collections import deque
@@ -14,6 +15,21 @@ from typing import Protocol
 class RateLimitDecision:
     allowed: bool
     retry_after_s: int = 0
+
+
+def client_identity(host: str | None) -> str:
+    """Identità di un client anonimo: l'IP; per IPv6 la rete /64 (un utente ne ha milioni)."""
+    if not host:
+        return "ip:unknown"
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return f"ip:{host}"
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:
+            return f"ip:{address.ipv4_mapped}"
+        return f"ip:{ipaddress.ip_network(f'{address}/64', strict=False)}"
+    return f"ip:{address}"
 
 
 class RateLimiter(Protocol):

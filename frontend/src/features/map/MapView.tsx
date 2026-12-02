@@ -210,7 +210,7 @@ export function MapView({
 
   return (
     <div
-      className={cn('relative h-full w-full overflow-hidden', className)}
+      className={cn('relative h-full min-h-[20rem] w-full overflow-hidden', className)}
       style={{ '--map-bottom-inset': bottomInset } as CSSProperties}
     >
       <div

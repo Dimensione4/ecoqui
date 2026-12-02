@@ -24,7 +24,7 @@ export default async function Page({ params }: Props) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: 'activity' });
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-4 px-4 py-6">
+    <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-4 px-4 pt-6 pb-nav-clearance">
       <h1 className="type-headline-md text-on-surface">{t('title')}</h1>
       <p className="type-body-lg text-on-surface-variant">{t('empty')}</p>
       <Link href="/segnala" className={buttonStyles({ size: 'lg' })}>

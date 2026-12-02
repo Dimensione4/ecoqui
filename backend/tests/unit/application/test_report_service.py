@@ -4,6 +4,7 @@ import pytest
 
 from ecoqui.application.fakes import (
     FixedClock,
+    FixedMunicipality,
     InMemoryPhotoStorage,
     InMemoryReportRepository,
     RecordingPublisher,
@@ -18,7 +19,8 @@ from ecoqui.domain.geo.point import GeoPoint
 from ecoqui.domain.reports.actor import Actor, Role
 from ecoqui.domain.reports.events import ReportCleaned, ReportSubmitted
 from ecoqui.domain.reports.report import ReportId, ReportStatus
-from ecoqui.domain.shared.errors import DomainValidationError, NotFoundError
+from ecoqui.domain.reports.waste import Packaging, Volume, WasteCategory
+from ecoqui.domain.shared.errors import DomainRuleViolation, DomainValidationError, NotFoundError
 
 BARIANO = GeoPoint(45.5126, 9.6366)
 alice = Actor("u-alice", Role.CITIZEN)
@@ -39,6 +41,7 @@ def _service(**overrides) -> ReportService:
         "events": RecordingPublisher(),
         "clock": FixedClock(),
         "ids": SequentialIds(),
+        "municipalities": FixedMunicipality(),
     }
     deps.update(overrides)
     return ReportService(**deps)
@@ -109,7 +112,7 @@ def test_nearby_validates_radius_and_filters_by_distance():
     assert len(run(service.nearby(center=BARIANO, radius_m=500))) == 1
     assert run(service.nearby(center=GeoPoint(45.7, 9.7), radius_m=500)) == []
     with pytest.raises(DomainValidationError):
-        run(service.nearby(center=BARIANO, radius_m=0))
+        run(service.nearby(center=BARIANO, radius_m=100))  # sotto il minimo anti-trilaterazione
     with pytest.raises(DomainValidationError):
         run(service.nearby(center=BARIANO, radius_m=1_000_000))
 
@@ -130,3 +133,68 @@ def test_classifier_receives_only_cleaned_photos():
     classifier = StubClassifier()
     _submit(_service(classifier=classifier))
     assert classifier.received == [b"clean:jpeg"]
+
+
+def test_report_gets_the_municipality_of_its_location():
+    view = _submit(_service(municipalities=FixedMunicipality("016018")))
+    assert view.report.municipality_code == "016018"
+
+
+def test_invalid_photo_leaves_no_orphan_files():
+    photos = InMemoryPhotoStorage(invalid_payload=b"not-an-image")
+    service = _service(photos=photos)
+    with pytest.raises(DomainValidationError):
+        run(
+            service.submit(
+                reporter=alice,
+                location=BARIANO,
+                images=[b"ok-1", b"ok-2", b"not-an-image"],
+                description="",
+            )
+        )
+    assert photos.blobs == {}
+
+
+def test_unauthorized_cleaned_upload_never_touches_storage():
+    photos = InMemoryPhotoStorage()
+    service = _service(photos=photos)
+    report_id = _submit(service).report.id
+    run(service.confirm(report_id=report_id, actor=comune))
+    run(service.take_charge(report_id=report_id, actor=bob))
+    before = dict(photos.blobs)
+    with pytest.raises(DomainRuleViolation):
+        run(service.mark_cleaned(report_id=report_id, actor=alice, after_image=b"x"))
+    assert photos.blobs == before
+
+
+def test_nearby_cannot_be_used_to_trilaterate_the_exact_position():
+    """Due segnalazioni nella stessa cella di ~100 m sono indistinguibili dalla ricerca."""
+    service = _service()
+    near = GeoPoint(45.51234, 9.63634)
+    run(service.submit(reporter=alice, location=near, images=[b"a"], description=""))
+    public = near.coarsened()
+    # Un cerchio di 250 m centrato sulla posizione pubblica trova sempre la segnalazione,
+    # e uno che la esclude lo fa in base alla posizione pubblica, non a quella esatta.
+    assert len(run(service.nearby(center=public, radius_m=250))) == 1
+    far_center = GeoPoint(public.lat + 0.0025, public.lon)  # ~278 m dalla posizione pubblica
+    assert run(service.nearby(center=far_center, radius_m=250)) == []
+
+
+def test_release_and_human_review_through_the_service():
+    service = _service(classifier=StubClassifier(fail=True))  # niente AI
+    report_id = _submit(service).report.id
+    run(service.confirm(report_id=report_id, actor=comune))
+    with pytest.raises(DomainRuleViolation):
+        run(service.take_charge(report_id=report_id, actor=bob))  # non classificata
+    run(
+        service.review_classification(
+            report_id=report_id,
+            actor=comune,
+            category=WasteCategory.PLASTIC,
+            volume=Volume.SMALL,
+            packaging=Packaging.BAGGED,
+        )
+    )
+    run(service.take_charge(report_id=report_id, actor=bob))
+    view = run(service.release(report_id=report_id, actor=bob))
+    assert view.report.status is ReportStatus.VERIFIED

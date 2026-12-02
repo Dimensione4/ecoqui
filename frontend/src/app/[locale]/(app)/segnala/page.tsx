@@ -23,7 +23,7 @@ export default async function ReportPage({ params }: Props) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: 'report' });
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-6">
+    <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-nav-clearance">
       <h1 className="mb-4 type-label-lg tracking-wide text-on-surface-variant uppercase">
         {t('pageTitle')}
       </h1>

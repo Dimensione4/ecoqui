@@ -50,6 +50,17 @@
   min-width: var(--spacing-touch-target);
 }
 
+/*
+ * Contenuto che scorre sopra la barra inferiore: il FAB "Segnala" sporge di 1.75rem sopra la barra
+ * (-mt-7), quindi l'ultima riga ha bisogno di quello spazio, più un respiro e la safe area.
+ * (L'altezza della barra è già fuori dal main: è un elemento della colonna flex di `(app)`.)
+ */
+@utility pb-nav-clearance {
+  padding-bottom: calc(
+    var(--nav-fab-overhang, 1.75rem) + 1.5rem + env(safe-area-inset-bottom, 0px)
+  );
+}
+
 /* Spazio per la barra di sistema (notch / home indicator). */
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

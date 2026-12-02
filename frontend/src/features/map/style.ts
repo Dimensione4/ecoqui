@@ -198,7 +198,7 @@ function overlayLayers(): LayerSpecification[] {
   const road = (
     id: string,
     kinds: readonly string[],
-    width: ExpressionSpecification,
+    stops: ReadonlyArray<[number, number]>,
     minzoom = 0,
   ): LayerSpecification[] => [
     {
@@ -211,7 +211,11 @@ function overlayLayers(): LayerSpecification[] {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': colors['outline-variant'],
-        'line-width': expr(['+', width, 1.6]),
+        // Il contorno è più largo di 1.6 px a ogni zoom. `zoom` può stare solo come input di un
+        // interpolate/step di primo livello: niente ['+', <interpolate>, 1.6].
+        'line-width': zoomStops(
+          ...stops.map(([zoom, width]): [number, number] => [zoom, width + 1.6]),
+        ),
       },
     },
     {
@@ -222,7 +226,10 @@ function overlayLayers(): LayerSpecification[] {
       filter: kindIn(kinds),
       minzoom,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': colors['surface-container-lowest'], 'line-width': width },
+      paint: {
+        'line-color': colors['surface-container-lowest'],
+        'line-width': zoomStops(...stops),
+      },
     },
   ];
 
@@ -263,9 +270,35 @@ function overlayLayers(): LayerSpecification[] {
         'line-opacity': 0.7,
       },
     },
-    ...road('roads-minor', ['minor_road', 'other'], zoomStops([12, 0.6], [14, 2], [18, 12]), 12),
-    ...road('roads-medium', ['medium_road'], zoomStops([10, 0.8], [14, 3], [18, 16]), 10),
-    ...road('roads-major', ['major_road', 'highway'], zoomStops([6, 0.6], [14, 4.5], [18, 20])),
+    ...road(
+      'roads-minor',
+      ['minor_road', 'other'],
+      [
+        [12, 0.6],
+        [14, 2],
+        [18, 12],
+      ],
+      12,
+    ),
+    ...road(
+      'roads-medium',
+      ['medium_road'],
+      [
+        [10, 0.8],
+        [14, 3],
+        [18, 16],
+      ],
+      10,
+    ),
+    ...road(
+      'roads-major',
+      ['major_road', 'highway'],
+      [
+        [6, 0.6],
+        [14, 4.5],
+        [18, 20],
+      ],
+    ),
     {
       // Sentieri e carrarecce di campagna
       id: 'roads-paths',

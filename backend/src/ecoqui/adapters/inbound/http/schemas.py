@@ -66,6 +66,16 @@ class NearbyOut(BaseModel):
     items: list[ReportOut]
 
 
+class ClassificationIn(BaseModel):
+    """Revisione umana della classificazione (solo Comune competente)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    category: WasteCategory
+    volume: Volume
+    packaging: Packaging
+
+
 class RejectIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

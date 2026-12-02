@@ -10,19 +10,21 @@ from datetime import datetime
 from enum import StrEnum
 from typing import NewType
 
+from ecoqui.domain.disposal.guide import advise
 from ecoqui.domain.geo.point import GeoPoint
-from ecoqui.domain.reports.actor import Actor
+from ecoqui.domain.reports.actor import Actor, validate_municipality_code
 from ecoqui.domain.reports.events import (
     ReportClassified,
     ReportCleaned,
     ReportClosed,
     ReportConfirmed,
     ReportRejected,
+    ReportReleased,
     ReportSubmitted,
     ReportTakenInCharge,
     ReportVerified,
 )
-from ecoqui.domain.reports.waste import Classification
+from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
 from ecoqui.domain.shared.errors import DomainRuleViolation, DomainValidationError
 from ecoqui.domain.shared.events import DomainEvent, EventRecorder
 
@@ -54,6 +56,7 @@ class Report(EventRecorder):
     location: GeoPoint
     photo_keys: tuple[str, ...]
     description: str
+    municipality_code: str | None
     status: ReportStatus
     submitted_at: datetime
     updated_at: datetime
@@ -76,9 +79,11 @@ class Report(EventRecorder):
         location: GeoPoint,
         photo_keys: tuple[str, ...],
         description: str,
+        municipality_code: str | None,
         now: datetime,
     ) -> Report:
         _require_aware(now)
+        validate_municipality_code(municipality_code)
         if not photo_keys:
             raise DomainValidationError("Serve almeno una foto", code="report.photo_required")
         if len(photo_keys) > MAX_PHOTOS:
@@ -94,6 +99,7 @@ class Report(EventRecorder):
             location=location,
             photo_keys=tuple(photo_keys),
             description=text,
+            municipality_code=municipality_code,
             status=ReportStatus.SUBMITTED,
             submitted_at=now,
             updated_at=now,
@@ -141,6 +147,8 @@ class Report(EventRecorder):
             )
         if actor.user_id in self.confirmed_by:
             raise DomainRuleViolation("Hai già confermato", code="report.already_confirmed")
+        if actor.is_authority:
+            self._ensure_governed_by(actor)
 
         self.confirmed_by = self.confirmed_by | {actor.user_id}
         self._touch(now)
@@ -157,10 +165,10 @@ class Report(EventRecorder):
                 "Si può prendere in carico solo una segnalazione verificata",
                 code="report.not_verified",
             )
-        if self.is_hazardous and not actor.is_authority:
-            raise DomainRuleViolation(
-                "Rifiuti pericolosi: interviene solo il Comune", code="report.hazardous"
-            )
+        if actor.is_authority:
+            self._ensure_governed_by(actor)
+        else:
+            self._ensure_citizen_can_handle()
         self.assignee = actor
         self.status = ReportStatus.IN_PROGRESS
         self._touch(now)
@@ -168,18 +176,21 @@ class Report(EventRecorder):
             ReportTakenInCharge(occurred_at=now, report_id=self.id, assignee_id=actor.user_id)
         )
 
-    def mark_cleaned(self, actor: Actor, *, after_photo_key: str, now: datetime) -> None:
+    def ensure_can_mark_cleaned(self, actor: Actor) -> None:
+        """Controllo da fare *prima* di caricare la foto del "dopo" (niente file orfani)."""
         if self.status is not ReportStatus.IN_PROGRESS:
             raise DomainRuleViolation(
                 "La segnalazione non è in carico", code="report.not_in_progress"
             )
-        if self.assignee is None or (
-            actor.user_id != self.assignee.user_id and not actor.is_authority
-        ):
+        is_assignee = self.assignee is not None and actor.user_id == self.assignee.user_id
+        if not is_assignee and not actor.governs(self.municipality_code):
             raise DomainRuleViolation(
                 "Solo chi l'ha presa in carico può segnarla come ripulita",
                 code="report.not_assignee",
             )
+
+    def mark_cleaned(self, actor: Actor, *, after_photo_key: str, now: datetime) -> None:
+        self.ensure_can_mark_cleaned(actor)
         if not after_photo_key.strip():
             raise DomainValidationError(
                 "Serve la foto del luogo ripulito", code="report.after_photo_required"
@@ -190,9 +201,53 @@ class Report(EventRecorder):
         self._touch(now)
         self._record(ReportCleaned(occurred_at=now, report_id=self.id, cleaned_by_id=actor.user_id))
 
+    def release(self, actor: Actor, *, now: datetime) -> None:
+        """Rilascia l'incarico: lo fa chi l'ha preso o il Comune (es. incarico abbandonato)."""
+        if self.status is not ReportStatus.IN_PROGRESS or self.assignee is None:
+            raise DomainRuleViolation(
+                "La segnalazione non è in carico", code="report.not_in_progress"
+            )
+        if actor.user_id != self.assignee.user_id and not actor.governs(self.municipality_code):
+            raise DomainRuleViolation(
+                "Non puoi rilasciare questo incarico", code="report.not_assignee"
+            )
+        previous = self.assignee
+        self.assignee = None
+        self.status = ReportStatus.VERIFIED
+        self._touch(now)
+        self._record(
+            ReportReleased(
+                occurred_at=now, report_id=self.id, previous_assignee_id=previous.user_id
+            )
+        )
+
+    def review_classification(
+        self,
+        actor: Actor,
+        *,
+        category: WasteCategory,
+        volume: Volume,
+        packaging: Packaging,
+        now: datetime,
+    ) -> None:
+        """Il Comune corregge o conferma la classificazione: vale più dell'AI."""
+        self._ensure_governed_by(actor)
+        labels = self.classification.labels if self.classification is not None else ()
+        self.attach_classification(
+            Classification(
+                category=category,
+                confidence=1.0,
+                volume=volume,
+                packaging=packaging,
+                model_version=f"human:{actor.user_id}",
+                labels=labels,
+                by_human=True,
+            ),
+            now=now,
+        )
+
     def close(self, actor: Actor, *, now: datetime) -> None:
-        if not actor.is_authority:
-            raise DomainRuleViolation("Chiude solo il Comune", code="report.authority_only")
+        self._ensure_governed_by(actor)
         if self.status is not ReportStatus.CLEANED:
             raise DomainRuleViolation("Non ancora ripulita", code="report.not_cleaned")
         self.status = ReportStatus.CLOSED
@@ -200,8 +255,7 @@ class Report(EventRecorder):
         self._record(ReportClosed(occurred_at=now, report_id=self.id))
 
     def reject(self, actor: Actor, *, reason: str, now: datetime) -> None:
-        if not actor.is_authority:
-            raise DomainRuleViolation("Respinge solo il Comune", code="report.authority_only")
+        self._ensure_governed_by(actor)
         self._ensure_open()
         text = reason.strip()
         if not text or len(text) > MAX_REASON:
@@ -212,6 +266,25 @@ class Report(EventRecorder):
         self._record(ReportRejected(occurred_at=now, report_id=self.id, reason=text))
 
     # ── interni ────────────────────────────────────────────────────────────
+    def _ensure_governed_by(self, actor: Actor) -> None:
+        if not actor.governs(self.municipality_code):
+            code = (
+                "report.authority_only" if not actor.is_authority else "report.other_municipality"
+            )
+            raise DomainRuleViolation("Operazione riservata al Comune competente", code=code)
+
+    def _ensure_citizen_can_handle(self) -> None:
+        """Un volontario interviene solo su rifiuti classificati, rivisti e senza rischi."""
+        c = self.classification
+        if c is None or c.needs_human_review:
+            raise DomainRuleViolation(
+                "Prima serve una classificazione verificata", code="report.needs_review"
+            )
+        if not advise(c.category, c.volume, c.packaging).citizen_can_handle:
+            raise DomainRuleViolation(
+                "Questo rifiuto lo gestisce il Comune", code="report.authority_only"
+            )
+
     def _ensure_open(self) -> None:
         if self.status.is_terminal:
             raise DomainRuleViolation("Segnalazione chiusa", code="report.terminal")

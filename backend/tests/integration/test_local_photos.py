@@ -192,3 +192,89 @@ async def test_read_refuses_symlinks_pointing_outside_root(storage, tmp_path):
 
     with pytest.raises(NotFoundError):
         await storage.read(key)
+
+
+# ── delete ─────────────────────────────────────────────────────────────────
+async def test_delete_removes_the_file_and_is_idempotent(storage, tmp_path):
+    stored = await storage.store(owner_id="u", data=make_image("PNG"))
+    assert (tmp_path / "photos" / stored.key).exists()
+
+    await storage.delete(stored.key)
+    await storage.delete(stored.key)  # seconda volta: nessun errore
+
+    assert not (tmp_path / "photos" / stored.key).exists()
+    with pytest.raises(NotFoundError):
+        await storage.read(stored.key)
+
+
+@pytest.mark.parametrize("key", ["../secret.txt", "..", "/etc/passwd", "", "x.webp", "A" * 32])
+async def test_delete_ignores_keys_that_are_not_ours(storage, tmp_path, key):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("riservato")
+
+    await storage.delete(key)  # nessuna eccezione, nessun effetto
+
+    assert secret.read_text() == "riservato"
+
+
+@pytest.mark.skipif(not hasattr(os, "symlink"), reason="symlink non disponibili")
+async def test_delete_never_follows_symlinks_outside_root(storage, tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("riservato")
+    key = "2" * 32 + ".webp"
+    os.symlink(secret, tmp_path / "photos" / key)
+
+    await storage.delete(key)
+
+    assert secret.read_text() == "riservato"
+
+
+# ── limiti di pixel, JPEG draft, concorrenza ───────────────────────────────
+@pytest.mark.filterwarnings("ignore::PIL.Image.DecompressionBombWarning")
+async def test_pixel_limit_is_24_megapixels(storage):
+    ok = make_image("PNG", size=(5000, 4800), mode="L", color=0)  # 24,0 Mpx: al limite
+    assert (await storage.store(owner_id="u", data=ok)).width == 2048
+
+    too_big = make_image("PNG", size=(5000, 4801), mode="L", color=0)
+    with pytest.raises(DomainValidationError) as err:
+        await storage.store(owner_id="u", data=too_big)
+    assert err.value.code == "photo.too_large"
+
+
+async def test_large_jpeg_with_exif_is_downscaled_and_still_rotated(storage):
+    source = make_image("JPEG", size=(4000, 2000), exif=exif_with_gps_and_rotation())
+
+    stored = await storage.store(owner_id="u", data=source)
+
+    assert (stored.width, stored.height) == (1024, 2048)  # ruotata (6) e ridotta a 2048 max
+    raw = await storage.read(stored.key)
+    with Image.open(io.BytesIO(raw)) as out:
+        assert len(out.getexif()) == 0
+        assert out.size == (1024, 2048)
+
+
+async def test_sanitization_runs_at_most_two_at_a_time(monkeypatch):
+    import asyncio
+    import threading
+    import time
+
+    from ecoqui.adapters.outbound import imaging
+
+    lock = threading.Lock()
+    running = peak = 0
+
+    def slow_sanitize(data, **_kwargs):
+        nonlocal running, peak
+        with lock:
+            running += 1
+            peak = max(peak, running)
+        time.sleep(0.05)
+        with lock:
+            running -= 1
+        return imaging.CleanImage(data=data, width=1, height=1)
+
+    monkeypatch.setattr(imaging, "sanitize_image", slow_sanitize)
+
+    await asyncio.gather(*(imaging.sanitize_image_async(b"x", max_bytes=10) for _ in range(8)))
+
+    assert peak == imaging.MAX_CONCURRENT_SANITIZATIONS == 2

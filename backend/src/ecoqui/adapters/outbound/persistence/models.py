@@ -34,6 +34,12 @@ class ReportRow(Base):
     location: Mapped[WKBElement] = mapped_column(
         Geography(geometry_type="POINT", srid=4326, spatial_index=False), nullable=False
     )
+    # Posizione PUBBLICA: il punto arrotondato a 3 decimali (~100 m), calcolato all'inserimento.
+    # La ricerca pubblica filtra solo su questa colonna, mai su `location` (vedi la porta).
+    location_public: Mapped[WKBElement] = mapped_column(
+        Geography(geometry_type="POINT", srid=4326, spatial_index=False), nullable=False
+    )
+    municipality_code: Mapped[str | None] = mapped_column(String(6))
     photo_keys: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
     status: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -69,7 +75,10 @@ class ReportRow(Base):
 
     __table_args__ = (
         Index("ix_reports_location_gist", "location", postgresql_using="gist"),
+        Index("ix_reports_location_public_gist", "location_public", postgresql_using="gist"),
         Index("ix_reports_status", "status"),
+        Index("ix_reports_municipality_code", "municipality_code"),
+        Index("ix_reports_submitted_at", "submitted_at"),
         CheckConstraint(
             "status IN (" + ", ".join(f"'{s}'" for s in STATUSES) + ")", name="ck_reports_status"
         ),
@@ -78,4 +87,8 @@ class ReportRow(Base):
             name="ck_reports_confidence",
         ),
         CheckConstraint("version >= 0", name="ck_reports_version"),
+        CheckConstraint(
+            "municipality_code IS NULL OR municipality_code ~ '^[0-9]{6}$'",
+            name="ck_reports_municipality_code",
+        ),
     )

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildUrl, createApiClient } from './client';
 import { ApiError, isApiError } from './errors';
-import { createReportsApi, isSafeReportId, resolveApiUrl } from './reports';
+import { clampRadius, createReportsApi, isSafeReportId, resolveApiUrl } from './reports';
 import { nearbyReportsSchema, reportSchema } from './schemas';
 
 /**
@@ -132,6 +132,40 @@ describe('schemi Zod', () => {
 });
 
 describe('createApiClient', () => {
+  it('manda Authorization: Bearer se c\'è un token (anche asincrono)', async () => {
+    const fetchMock = mockFetch(() => json({ items: [] }));
+    const client = createApiClient({
+      baseUrl: 'http://api.test/',
+      fetch: fetchMock,
+      getAccessToken: async () => 'tok.en.123',
+    });
+    await client.request('/v1/reports/nearby', nearbyReportsSchema);
+    const headers = lastCall(fetchMock).init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer tok.en.123');
+  });
+
+  it('senza token non manda Authorization', async () => {
+    const fetchMock = mockFetch(() => json({ items: [] }));
+    const client = createApiClient({
+      baseUrl: 'http://api.test/',
+      fetch: fetchMock,
+      getAccessToken: () => null,
+    });
+    await client.request('/v1/reports/nearby', nearbyReportsSchema);
+    const headers = lastCall(fetchMock).init.headers as Record<string, string>;
+    expect('Authorization' in headers).toBe(false);
+  });
+
+  it('un 401 diventa un ApiError con isUnauthorized', async () => {
+    const fetchMock = mockFetch(() =>
+      json({ error: { code: 'auth.required', message: 'Accesso richiesto' } }, 401),
+    );
+    const error = (await clientWith(fetchMock)
+      .request('/v1/reports', nearbyReportsSchema)
+      .catch((e: unknown) => e)) as ApiError;
+    expect(error.isUnauthorized).toBe(true);
+  });
+
   it("compone l'URL con i parametri (anche liste) e salta gli undefined", () => {
     const url = buildUrl('http://api.test/', '/v1/reports', {
       lat: 45.5,
@@ -214,6 +248,21 @@ describe('API segnalazioni', () => {
     expect(params.get('limit')).toBe('50');
   });
 
+  it('listNearby porta il raggio tra 250 m e 25 km', async () => {
+    const radiusSent = async (radiusM: number) => {
+      const fetchMock = mockFetch(() => json({ items: [] }));
+      await createReportsApi(clientWith(fetchMock)).listNearby({
+        center: { lat: 45.5, lon: 9.6 },
+        radiusM,
+      });
+      return new URL(lastCall(fetchMock).url).searchParams.get('radius_m');
+    };
+    expect(await radiusSent(50)).toBe('250');
+    expect(await radiusSent(3000)).toBe('3000');
+    expect(await radiusSent(100_000)).toBe('25000');
+    expect(clampRadius(Number.NaN)).toBe(250);
+  });
+
   it('get rifiuta id che non sono sicuri da mettere in un percorso', async () => {
     const fetchMock = mockFetch(() => json(REPORT_OUT));
     const api = createReportsApi(clientWith(fetchMock));
@@ -234,7 +283,6 @@ describe('API segnalazioni', () => {
       categoryHint: 'plastic',
       severity: 'critical',
       description: '  tanti sacchi  ',
-      anonymous: true,
     });
     const { url, init } = lastCall(fetchMock);
     expect(url).toBe('http://api.test/v1/reports');
@@ -244,17 +292,18 @@ describe('API segnalazioni', () => {
     expect(form.get('lat')).toBe('45.5');
     expect(form.get('lon')).toBe('9.6');
     expect(form.get('description')).toBe('tanti sacchi');
-    // Non ancora letti dal backend (TODO nel client): il contratto è pronto.
+    // Non ancora letti dal backend (TODO nel client): il contratto è pronto. Niente `anonymous`.
     expect(form.get('category_hint')).toBe('plastic');
     expect(form.get('severity')).toBe('critical');
-    expect(form.get('anonymous')).toBe('true');
+    expect(form.get('anonymous')).toBeNull();
     // il Content-Type multipart (con boundary) lo imposta il browser
     expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
   });
 
-  const simpleActions: ['confirm' | 'takeCharge' | 'close', string][] = [
+  const simpleActions: ['confirm' | 'takeCharge' | 'release' | 'close', string][] = [
     ['confirm', 'confirm'],
     ['takeCharge', 'take-charge'],
+    ['release', 'release'],
     ['close', 'close'],
   ];
   it.each(simpleActions)('%s fa POST su /{id}/%s', async (method, segment) => {
@@ -274,6 +323,20 @@ describe('API segnalazioni', () => {
     const { url, init } = lastCall(fetchMock);
     expect(url).toBe('http://api.test/v1/reports/abc123/cleaned');
     expect((init.body as FormData).getAll('photo')).toHaveLength(1);
+  });
+
+  it('reclassify manda { category, volume, packaging } in JSON', async () => {
+    const fetchMock = mockFetch(() => json(REPORT_OUT));
+    const api = createReportsApi(clientWith(fetchMock));
+    await api.reclassify('abc123', { category: 'weee', volume: 'large', packaging: 'loose' });
+    const { url, init } = lastCall(fetchMock);
+    expect(url).toBe('http://api.test/v1/reports/abc123/classification');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual({
+      category: 'weee',
+      volume: 'large',
+      packaging: 'loose',
+    });
   });
 
   it('reject manda { reason } in JSON', async () => {

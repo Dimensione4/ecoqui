@@ -3,10 +3,20 @@ import {
   nearbyReportsSchema,
   reportSchema,
   type CreateReportInput,
+  type ReclassifyInput,
   type Point,
   type Report,
   type ReportStatus,
 } from './schemas';
+
+/** Raggio di ricerca accettato dal backend: da 250 m (minimo) a 25 km (MAX_SEARCH_RADIUS_M). */
+export const MIN_RADIUS_M = 250;
+export const MAX_RADIUS_M = 25_000;
+
+export function clampRadius(radiusM: number): number {
+  if (!Number.isFinite(radiusM)) return MIN_RADIUS_M;
+  return Math.min(MAX_RADIUS_M, Math.max(MIN_RADIUS_M, radiusM));
+}
 
 export interface NearbyParams {
   center: Point;
@@ -22,7 +32,14 @@ export function isSafeReportId(id: string): boolean {
   return SAFE_ID.test(id);
 }
 
-type ReportAction = 'confirm' | 'take-charge' | 'cleaned' | 'close' | 'reject';
+type ReportAction =
+  | 'confirm'
+  | 'take-charge'
+  | 'release'
+  | 'cleaned'
+  | 'close'
+  | 'reject'
+  | 'classification';
 
 function action(
   client: ApiClient,
@@ -58,7 +75,7 @@ export function createReportsApi(client: ApiClient) {
       signal,
     }: NearbyParams): Promise<Report[]> {
       const data = await client.request('/v1/reports/nearby', nearbyReportsSchema, {
-        query: { lat: center.lat, lon: center.lon, radius_m: radiusM, status: statuses, limit },
+        query: { lat: center.lat, lon: center.lon, radius_m: clampRadius(radiusM), status: statuses, limit },
         signal,
       });
       return data.items;
@@ -81,10 +98,9 @@ export function createReportsApi(client: ApiClient) {
       form.set('lon', String(input.location.lon));
       form.set('description', input.description.trim());
       // TODO(backend): POST /v1/reports oggi legge solo lat, lon, description e photos[]. Questi
-      // tre campi sono ignorati finché l'adapter non li accetta (category_hint, severity, anonymous).
+      // due campi sono ignorati finché l'adapter non li accetta (category_hint, severity).
       form.set('category_hint', input.categoryHint);
       form.set('severity', input.severity);
-      form.set('anonymous', String(input.anonymous));
       return client.request('/v1/reports', reportSchema, { method: 'POST', body: form, signal });
     },
 
@@ -96,6 +112,16 @@ export function createReportsApi(client: ApiClient) {
     /** Prende in carico la pulizia di una segnalazione verificata. */
     takeCharge(id: string, signal?: AbortSignal): Promise<Report> {
       return action(client, id, 'take-charge', { signal });
+    },
+
+    /** Rilascia una segnalazione presa in carico: torna disponibile per altri. */
+    release(id: string, signal?: AbortSignal): Promise<Report> {
+      return action(client, id, 'release', { signal });
+    },
+
+    /** Corregge la classificazione (Comune): categoria, volume e confezionamento. */
+    reclassify(id: string, input: ReclassifyInput, signal?: AbortSignal): Promise<Report> {
+      return action(client, id, 'classification', { json: input, signal });
     },
 
     /** Segna come ripulita: la foto del dopo va nel campo file `photo`. */

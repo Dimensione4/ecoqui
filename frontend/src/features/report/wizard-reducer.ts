@@ -5,6 +5,7 @@ import {
   initialWizardState,
   type LocationState,
   type PhotoItem,
+  type SubmitErrorKind,
   type WizardState,
   type WizardStep,
 } from './model';
@@ -16,11 +17,10 @@ export type WizardAction =
   | { type: 'setCategory'; category: CategoryHint }
   | { type: 'setSeverity'; severity: Severity }
   | { type: 'setDescription'; value: string }
-  | { type: 'setAnonymous'; value: boolean }
   | { type: 'setPicking'; value: boolean }
   | { type: 'submitStart' }
   | { type: 'submitSuccess'; reportId: string }
-  | { type: 'submitError'; kind: 'network' | 'generic' }
+  | { type: 'submitError'; kind: SubmitErrorKind }
   | { type: 'reset' };
 
 /** Numero del passo, da 1. */
@@ -80,8 +80,6 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       return { ...state, severity: action.severity };
     case 'setDescription':
       return { ...state, description: action.value.slice(0, MAX_DESCRIPTION) };
-    case 'setAnonymous':
-      return { ...state, anonymous: action.value };
     case 'setPicking':
       return { ...state, pickingLocation: action.value };
     case 'submitStart':

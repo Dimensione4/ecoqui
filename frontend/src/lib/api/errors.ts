@@ -14,6 +14,11 @@ export class ApiError extends Error {
     return this.code === 'network_error';
   }
 
+  /** 401: manca il token o non è valido/scaduto. */
+  get isUnauthorized(): boolean {
+    return this.status === 401;
+  }
+
   get isNotFound(): boolean {
     return this.status === 404;
   }

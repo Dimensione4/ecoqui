@@ -9,9 +9,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from ecoqui.application.ports import ConcurrencyError, StoredPhoto
-from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.geo.point import PUBLIC_PRECISION_DECIMALS, GeoPoint
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
+from ecoqui.domain.shared.errors import DomainValidationError
 from ecoqui.domain.shared.events import DomainEvent
 
 
@@ -57,27 +58,46 @@ class InMemoryReportRepository:
         statuses: Sequence[ReportStatus] | None = None,
         limit: int = 100,
     ) -> list[Report]:
+        # Contratto di privacy: distanza sulla posizione arrotondata, ordine per data.
         hits = [
             r
             for r in self._items.values()
-            if r.location.distance_m(center) <= radius_m
+            if r.location.coarsened(PUBLIC_PRECISION_DECIMALS).distance_m(center) <= radius_m
             and (statuses is None or r.status in statuses)
         ]
-        hits.sort(key=lambda r: r.location.distance_m(center))
+        hits.sort(key=lambda r: (r.submitted_at, r.id), reverse=True)
         return [copy.deepcopy(r) for r in hits[:limit]]
 
 
 @dataclass
 class InMemoryPhotoStorage:
     blobs: dict[str, bytes] = field(default_factory=dict)
+    invalid_payload: bytes | None = None  # simula un file che non è un'immagine
+    seq: int = 0
 
     async def store(self, *, owner_id: str, data: bytes) -> StoredPhoto:
-        key = f"photos/{owner_id}/{len(self.blobs) + 1}.webp"
+        if self.invalid_payload is not None and data == self.invalid_payload:
+            raise DomainValidationError("Non è un'immagine", code="photo.invalid")
+        self.seq += 1
+        key = f"photos/{owner_id}/{self.seq}.webp"
         self.blobs[key] = b"clean:" + data  # simula la ripulitura (EXIF/GPS rimossi)
         return StoredPhoto(key=key, content_type="image/webp", width=1, height=1)
 
     async def read(self, key: str) -> bytes:
         return self.blobs[key]
+
+    async def delete(self, key: str) -> None:
+        self.blobs.pop(key, None)
+
+
+@dataclass
+class FixedMunicipality:
+    """Risolve ogni punto nello stesso Comune (default: Bariano, ISTAT 016018)."""
+
+    code: str | None = "016018"
+
+    async def resolve(self, point: GeoPoint) -> str | None:
+        return self.code
 
 
 @dataclass

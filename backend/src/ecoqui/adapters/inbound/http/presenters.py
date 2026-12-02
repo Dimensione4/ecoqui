@@ -1,9 +1,9 @@
 """Da `ReportView` (applicazione) a `ReportOut` (HTTP), con le regole di riservatezza.
 
-- La posizione pubblica è `location.coarsened(3)`; quella esatta solo a Comune/admin e
-  all'assegnatario.
-- `reporter_id` e `assignee_id` sono visibili solo a Comune/admin; ai cittadini restano solo
-  flag relativi a loro stessi (`is_mine`, `assigned_to_me`).
+- La posizione pubblica è `location.coarsened(3)`; quella esatta solo al Comune competente
+  (o admin) e all'assegnatario, quest'ultimo solo finché la segnalazione è in corso.
+- `reporter_id` e `assignee_id` sono visibili solo al Comune competente (o admin); agli
+  altri restano solo flag relativi a loro stessi (`is_mine`, `assigned_to_me`).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from ecoqui.adapters.inbound.http.schemas import (
 )
 from ecoqui.application.use_cases.reports import ReportView
 from ecoqui.domain.reports.actor import Actor
-from ecoqui.domain.reports.report import Report
+from ecoqui.domain.reports.report import Report, ReportStatus
 
 PUBLIC_LOCATION_DECIMALS = 3
 PHOTO_URL_PREFIX = "/v1/photos/"
@@ -26,18 +26,34 @@ def photo_url(key: str) -> str:
     return PHOTO_URL_PREFIX + key
 
 
+def governs(report: Report, actor: Actor | None) -> bool:
+    """Chi agisce come autorità su QUESTA segnalazione (il proprio Comune, o un admin)."""
+    return actor is not None and actor.governs(report.municipality_code)
+
+
+def is_visible_to(report: Report, actor: Actor | None) -> bool:
+    """Le segnalazioni respinte le vede solo il Comune competente (testo e foto incluse)."""
+    return report.status is not ReportStatus.REJECTED or governs(report, actor)
+
+
 def can_see_exact_location(report: Report, actor: Actor | None) -> bool:
+    """Posizione esatta: Comune competente, oppure l'assegnatario finché lavora sul posto."""
     if actor is None:
         return False
-    is_assignee = report.assignee is not None and report.assignee.user_id == actor.user_id
-    return actor.is_authority or is_assignee
+    if governs(report, actor):
+        return True
+    return (
+        report.status is ReportStatus.IN_PROGRESS
+        and report.assignee is not None
+        and report.assignee.user_id == actor.user_id
+    )
 
 
 def to_report_out(view: ReportView, actor: Actor | None) -> ReportOut:
     report = view.report
     precise = can_see_exact_location(report, actor)
     point = report.location if precise else report.location.coarsened(PUBLIC_LOCATION_DECIMALS)
-    is_authority = actor is not None and actor.is_authority
+    is_governing = governs(report, actor)
     user_id = actor.user_id if actor is not None else None
     c = report.classification
     advice = view.advice
@@ -88,6 +104,6 @@ def to_report_out(view: ReportView, actor: Actor | None) -> ReportOut:
             and report.assignee is not None
             and report.assignee.user_id == user_id
         ),
-        reporter_id=report.reporter_id if is_authority else None,
-        assignee_id=report.assignee.user_id if is_authority and report.assignee else None,
+        reporter_id=report.reporter_id if is_governing else None,
+        assignee_id=report.assignee.user_id if is_governing and report.assignee else None,
     )

@@ -30,7 +30,7 @@ Richiede Node 20+ e pnpm 10 (vedi `packageManager`). L'app e' su `http://localho
 
 ## Variabili d'ambiente
 
-Sono elencate e commentate in `.env.example`. Le principali: URL pubblico del sito, URL delle API del backend, URL del file PMTiles, `NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH` (default `false`: il selettore lingua e' disabilitato con tooltip "Presto disponibile").
+Sono elencate e commentate in `.env.example`. In produzione `NEXT_PUBLIC_API_URL` e `NEXT_PUBLIC_SITE_URL` sono obbligatorie: senza, la build fallisce con un errore chiaro (nessun default su localhost). Le principali: URL pubblico del sito, URL delle API del backend, URL del file PMTiles, `NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH` (default `false`: il selettore lingua e' disabilitato con tooltip "Presto disponibile").
 
 ## Struttura
 
@@ -69,4 +69,6 @@ Lo stesso script gira in automatico in `predev` e `prebuild`.
 - **Mappa**: stile MapLibre generato dai token (schema Protomaps v4), base PMTiles, centro Bariano (45.5126, 9.6366) zoom 14. L'attribuzione OSM e' sempre visibile.
 - **Satellite**: di default EOX Sentinel-2. L'ortofoto AGEA via WMS e' una possibile alternativa da valutare (licenza e limiti d'uso da verificare).
 - **Privacy**: le coordinate pubbliche sono arrotondate a 3 decimali (circa 100 m); le foto sono compresse lato client in WebP (max 2048 px), il che rimuove gli EXIF.
+- **Autenticazione**: il client API manda `Authorization: Bearer` se c'e' un token (`getAccessToken`). Il token sta solo in memoria (`src/lib/auth/token-store.ts`, mai localStorage). Il provider OIDC non e' ancora scelto: l'interfaccia `AuthProvider` e' in `src/lib/auth/provider.ts`.
+- **Service worker**: le richieste all'API (origine di `NEXT_PUBLIC_API_URL`, `/v1/*`, qualsiasi `Authorization`) sono `NetworkOnly` e non finiscono mai in Cache Storage; le tile della mappa si'.
 - **Lingue**: italiano di default (`/`), inglese predisposto (`/en`).

@@ -4,19 +4,21 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Response
+from fastapi import APIRouter, Depends, Path, Response
 
-from ecoqui.adapters.inbound.http.deps import Deps
+from ecoqui.adapters.inbound.http.deps import Deps, enforce_photo_limit
 from ecoqui.domain.shared.errors import NotFoundError
 
 router = APIRouter(prefix="/v1/photos", tags=["foto"])
 
-# Le chiavi sono UUID non indovinabili e il contenuto non cambia mai: cache aggressiva.
-_CACHE = "public, max-age=31536000, immutable"
+# Solo cache del browser dell'utente: niente cache condivise (CDN, proxy) che continuerebbero
+# a servire una foto dopo che la segnalazione è stata respinta o rimossa.
+_CACHE = "private, max-age=3600"
 
 
 @router.get(
     "/{photo_key:path}",
+    dependencies=[Depends(enforce_photo_limit)],
     response_class=Response,
     responses={200: {"content": {"image/webp": {}}}},
 )

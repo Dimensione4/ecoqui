@@ -21,6 +21,11 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Valori di CI: la build di produzione fallisce se mancano (vedi src/lib/config.ts).
+      NEXT_PUBLIC_API_URL: https://api.ecoqui.example
+      NEXT_PUBLIC_SITE_URL: https://ecoqui.example
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

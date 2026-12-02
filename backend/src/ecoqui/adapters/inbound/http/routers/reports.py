@@ -9,23 +9,25 @@ from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, Uploa
 from ecoqui.adapters.inbound.http.deps import (
     Deps,
     current_actor,
-    enforce_rate_limit,
+    enforce_nearby_limit,
+    enforce_read_limit,
+    enforce_write_limit,
     optional_actor,
 )
-from ecoqui.adapters.inbound.http.presenters import to_report_out
-from ecoqui.adapters.inbound.http.schemas import NearbyOut, RejectIn, ReportOut
-from ecoqui.application.use_cases.reports import MAX_SEARCH_RADIUS_M
+from ecoqui.adapters.inbound.http.presenters import is_visible_to, to_report_out
+from ecoqui.adapters.inbound.http.schemas import ClassificationIn, NearbyOut, RejectIn, ReportOut
+from ecoqui.application.use_cases.reports import MAX_SEARCH_RADIUS_M, MIN_SEARCH_RADIUS_M
 from ecoqui.domain.geo.point import GeoPoint
 from ecoqui.domain.reports.actor import Actor
 from ecoqui.domain.reports.report import MAX_DESCRIPTION, MAX_PHOTOS, ReportId, ReportStatus
-from ecoqui.domain.shared.errors import DomainValidationError
+from ecoqui.domain.shared.errors import DomainValidationError, NotFoundError
 
 router = APIRouter(prefix="/v1/reports", tags=["segnalazioni"])
 
 CurrentActor = Annotated[Actor, Depends(current_actor)]
 MaybeActor = Annotated[Actor | None, Depends(optional_actor)]
 ReportIdPath = Annotated[str, Path(min_length=1, max_length=64)]
-_WRITE = [Depends(enforce_rate_limit)]
+_WRITE = [Depends(enforce_write_limit)]
 
 
 async def _read_upload(file: UploadFile, limit: int) -> bytes:
@@ -89,6 +91,28 @@ async def mark_cleaned(
     return to_report_out(view, actor)
 
 
+@router.post("/{report_id}/release", response_model=ReportOut, dependencies=_WRITE)
+async def release_report(report_id: ReportIdPath, actor: CurrentActor, deps: Deps) -> ReportOut:
+    """Rilascia l'incarico (chi l'ha preso o il Comune): la segnalazione torna verificata."""
+    view = await deps.service.release(report_id=ReportId(report_id), actor=actor)
+    return to_report_out(view, actor)
+
+
+@router.post("/{report_id}/classification", response_model=ReportOut, dependencies=_WRITE)
+async def review_classification(
+    report_id: ReportIdPath, body: ClassificationIn, actor: CurrentActor, deps: Deps
+) -> ReportOut:
+    """Il Comune competente corregge o conferma la classificazione (vale più dell'AI)."""
+    view = await deps.service.review_classification(
+        report_id=ReportId(report_id),
+        actor=actor,
+        category=body.category,
+        volume=body.volume,
+        packaging=body.packaging,
+    )
+    return to_report_out(view, actor)
+
+
 @router.post("/{report_id}/close", response_model=ReportOut, dependencies=_WRITE)
 async def close_report(report_id: ReportIdPath, actor: CurrentActor, deps: Deps) -> ReportOut:
     """Chiude la segnalazione (solo Comune)."""
@@ -107,24 +131,32 @@ async def reject_report(
 
 # ── letture pubbliche ──────────────────────────────────────────────────────
 # `/nearby` va dichiarata prima di `/{report_id}`, altrimenti "nearby" sarebbe preso per un id.
-@router.get("/nearby", response_model=NearbyOut)
+@router.get(
+    "/nearby",
+    response_model=NearbyOut,
+    dependencies=[Depends(enforce_nearby_limit), Depends(enforce_read_limit)],
+)
 async def nearby_reports(
     actor: MaybeActor,
     deps: Deps,
     lat: Annotated[float, Query(ge=-90, le=90)],
     lon: Annotated[float, Query(ge=-180, le=180)],
-    radius_m: Annotated[float, Query(gt=0, le=MAX_SEARCH_RADIUS_M)] = 1000,
+    radius_m: Annotated[float, Query(ge=MIN_SEARCH_RADIUS_M, le=MAX_SEARCH_RADIUS_M)] = 1000,
     status: Annotated[list[ReportStatus] | None, Query()] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ) -> NearbyOut:
-    """Segnalazioni entro `radius_m` metri, dalla più vicina. Posizioni arrotondate."""
+    """Segnalazioni entro `radius_m` metri (da 250), dalla più recente. Posizioni arrotondate."""
     views = await deps.service.nearby(
         center=GeoPoint(lat=lat, lon=lon), radius_m=radius_m, statuses=status, limit=limit
     )
-    return NearbyOut(items=[to_report_out(v, actor) for v in views])
+    visible = [v for v in views if is_visible_to(v.report, actor)]
+    return NearbyOut(items=[to_report_out(v, actor) for v in visible])
 
 
-@router.get("/{report_id}", response_model=ReportOut)
+@router.get("/{report_id}", response_model=ReportOut, dependencies=[Depends(enforce_read_limit)])
 async def get_report(report_id: ReportIdPath, actor: MaybeActor, deps: Deps) -> ReportOut:
     view = await deps.service.get(ReportId(report_id))
+    if not is_visible_to(view.report, actor):
+        # Respinta: per chi non è il Comune competente è come se non esistesse.
+        raise NotFoundError("Segnalazione non trovata", code="report.not_found")
     return to_report_out(view, actor)

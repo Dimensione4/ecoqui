@@ -108,4 +108,12 @@ describe('validazione e dettagli', () => {
       kind: 'network',
     });
   });
+
+  it('distingue il 401 (serve l\'accesso) dagli altri errori', () => {
+    const once = reduce(initialWizardState, { type: 'submitStart' });
+    expect(reduce(once, { type: 'submitError', kind: 'unauthorized' }).submit).toEqual({
+      status: 'error',
+      kind: 'unauthorized',
+    });
+  });
 });

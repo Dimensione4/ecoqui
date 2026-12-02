@@ -1,3 +1,4 @@
+import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_GLYPHS_URL, DEFAULT_ORTHO_TILES_URL, DEFAULT_PMTILES_URL } from '@/lib/config';
 import { colors, wasteColors } from '@/lib/design/tokens';
@@ -92,5 +93,62 @@ describe('statusColor', () => {
   it('traduce lo stato in un colore token', () => {
     expect(statusColor('in_progress')).toBe('#b26a00');
     expect(statusColor('boh')).toBe(colors.outline);
+  });
+});
+
+/**
+ * Trova ogni `["zoom"]` che NON è l'input di un `interpolate`/`step` di primo livello:
+ * MapLibre rifiuta lo stile ("zoom expression may only be used as input to a top-level step or
+ * interpolate"). Controllo senza dipendenze, a complemento di validateStyleMin.
+ */
+function misplacedZoom(value: unknown, topLevel = true): string[] {
+  if (!Array.isArray(value)) return [];
+  const [op, ...args] = value as unknown[];
+  if (op === 'zoom') return topLevel ? ['zoom fuori da interpolate/step'] : [];
+  if (op === 'literal') return [];
+  const zoomInput =
+    (op === 'interpolate' || op === 'interpolate-hcl' || op === 'interpolate-lab') &&
+    Array.isArray(args[1]) &&
+    args[1][0] === 'zoom';
+  const stepInput = op === 'step' && Array.isArray(args[0]) && args[0][0] === 'zoom';
+  const problems: string[] = [];
+  args.forEach((arg, index) => {
+    const isZoomInput = (zoomInput && index === 1) || (stepInput && index === 0);
+    // Lo zoom come input diretto dell'interpolate/step è lecito solo se questo è di primo livello.
+    if (isZoomInput) {
+      if (!topLevel) problems.push(`${String(op)} con zoom annidato`);
+      return;
+    }
+    problems.push(...misplacedZoom(arg, false));
+  });
+  return problems;
+}
+
+describe('validità dello stile per MapLibre', () => {
+  it('supera validateStyleMin della specifica MapLibre (nessun errore)', () => {
+    const errors = validateStyleMin(style);
+    expect(errors.map((e) => e.message)).toEqual([]);
+  });
+
+  it('usa ["zoom"] solo come input di un interpolate/step di primo livello', () => {
+    const problems: string[] = [];
+    for (const layer of style.layers) {
+      const groups: Array<Record<string, unknown> | undefined> = [layer.paint, layer.layout];
+      for (const group of groups) {
+        for (const [property, value] of Object.entries(group ?? {})) {
+          for (const problem of misplacedZoom(value)) {
+            problems.push(`${layer.id}.${property}: ${problem}`);
+          }
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('il controllo di zoom annidato riconosce il caso che rompeva la mappa', () => {
+    const nested = ['+', ['interpolate', ['linear'], ['zoom'], 12, 1, 18, 8], 1.6];
+    expect(misplacedZoom(nested)).not.toEqual([]);
+    const ok = ['interpolate', ['linear'], ['zoom'], 12, ['case', ['has', 'x'], 1, 2], 18, 8];
+    expect(misplacedZoom(ok)).toEqual([]);
   });
 });

@@ -39,6 +39,10 @@ def _phrase(status_code: int) -> str:
         return "Errore"
 
 
+# Regole di dominio che sono un divieto di accesso (403) e non un conflitto di stato (409).
+_FORBIDDEN_CODES = frozenset({"report.other_municipality"})
+
+
 class ApiError(Exception):
     """Errore HTTP esplicito sollevato dall'adapter (401, 413, 429...)."""
 
@@ -77,7 +81,8 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(DomainRuleViolation)
     async def _rule(_: Request, exc: DomainRuleViolation) -> JSONResponse:
-        return error_response(409, exc.code, str(exc))
+        status = 403 if exc.code in _FORBIDDEN_CODES else 409
+        return error_response(status, exc.code, str(exc))
 
     @app.exception_handler(NotFoundError)
     async def _not_found(_: Request, exc: NotFoundError) -> JSONResponse:

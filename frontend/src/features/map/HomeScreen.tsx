@@ -18,8 +18,10 @@ export function HomeScreen() {
   const [expanded, setExpanded] = useState(false);
   const { reports, status, reload } = useNearbyReports(center);
 
+  // Altezza esplicita: h-full (il main della shell è flex-1 di un genitore h-dvh) più un minimo,
+  // così MapLibre non parte mai con un contenitore alto 0.
   return (
-    <div className="relative h-full">
+    <div className="relative h-full min-h-[20rem]">
       <MapView
         reports={reports}
         onMoveEnd={setCenter}

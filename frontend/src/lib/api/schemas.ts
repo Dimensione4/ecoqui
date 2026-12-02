@@ -135,6 +135,14 @@ export type Severity = (typeof SEVERITIES)[number];
 export const CATEGORY_HINTS = ['plastic', 'weee', 'hazardous', 'bulky', 'other'] as const;
 export type CategoryHint = (typeof CATEGORY_HINTS)[number];
 
+/** Corpo di POST /v1/reports/{id}/classification. */
+export const reclassifySchema = z.object({
+  category: wasteCategorySchema,
+  volume: volumeSchema,
+  packaging: packagingSchema,
+});
+export type ReclassifyInput = z.infer<typeof reclassifySchema>;
+
 /** Lunghezza massima del motivo di rifiuto (MAX_REASON del backend). */
 export const MAX_REASON = 500;
 
@@ -144,5 +152,4 @@ export interface CreateReportInput {
   categoryHint: CategoryHint;
   severity: Severity;
   description: string;
-  anonymous: boolean;
 }

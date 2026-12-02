@@ -2,16 +2,17 @@
 
 import { useTranslations } from 'next-intl';
 import type { Dispatch } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { TextArea } from '@/components/ui/text-field';
-import { Toggle } from '@/components/ui/toggle';
+import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/cn';
 import { CameraCapture } from './CameraCapture';
 import { CategoryPicker } from './CategoryPicker';
 import { HazardAlert } from './HazardAlert';
 import { LocationCard } from './LocationCard';
 import { SeverityPicker } from './SeverityPicker';
-import { MAX_DESCRIPTION, type WizardState } from './model';
+import { MAX_DESCRIPTION, type SubmitErrorKind, type WizardState } from './model';
 import { isHazardous, type SubmitBlocker, type WizardAction } from './wizard-reducer';
 
 export interface DetailsStepProps {
@@ -22,7 +23,7 @@ export interface DetailsStepProps {
   blocker: SubmitBlocker | null;
 }
 
-/** Passo 2 (Stitch): foto, posizione, categoria, gravità, descrizione, anonimato e invio. */
+/** Passo 2 (Stitch): foto, posizione, categoria, gravità, descrizione e invio. */
 export function DetailsStep({ state, dispatch, onSubmit, blocker }: DetailsStepProps) {
   const t = useTranslations('report.details');
   const submitting = state.submit.status === 'submitting';
@@ -72,13 +73,6 @@ export function DetailsStep({ state, dispatch, onSubmit, blocker }: DetailsStepP
         onChange={(event) => dispatch({ type: 'setDescription', value: event.target.value })}
       />
 
-      <Toggle
-        label={t('anonymous.label')}
-        hint={t('anonymous.hint')}
-        checked={state.anonymous}
-        onChange={(event) => dispatch({ type: 'setAnonymous', value: event.target.checked })}
-      />
-
       <div className="flex flex-col gap-3">
         {blocker ? (
           <p role="alert" className="type-body-lg text-error">
@@ -95,7 +89,7 @@ export function DetailsStep({ state, dispatch, onSubmit, blocker }: DetailsStepP
   );
 }
 
-function SubmitError({ kind }: { kind: 'network' | 'generic' }) {
+function SubmitError({ kind }: { kind: SubmitErrorKind }) {
   const t = useTranslations('report.error');
   return (
     <div
@@ -104,6 +98,14 @@ function SubmitError({ kind }: { kind: 'network' | 'generic' }) {
     >
       <p className="type-title-md font-bold">{t('title')}</p>
       <p className="mt-1 type-body-lg">{t(kind)}</p>
+      {kind === 'unauthorized' ? (
+        <Link
+          href="/accedi"
+          className={cn(buttonStyles({ variant: 'tonal', size: 'lg' }), 'mt-3')}
+        >
+          {t('signIn')}
+        </Link>
+      ) : null}
     </div>
   );
 }

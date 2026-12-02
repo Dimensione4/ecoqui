@@ -8,7 +8,7 @@ from geoalchemy2 import WKTElement
 
 from ecoqui.adapters.outbound.persistence.ewkb import parse_point
 from ecoqui.adapters.outbound.persistence.models import ReportRow
-from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.geo.point import PUBLIC_PRECISION_DECIMALS, GeoPoint
 from ecoqui.domain.reports.actor import Actor, Role
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
@@ -28,6 +28,7 @@ def to_updatable_values(report: Report) -> dict[str, Any]:
     return {
         "reporter_id": report.reporter_id,
         "location": to_wkt(report.location),
+        "municipality_code": report.municipality_code,
         "photo_keys": list(report.photo_keys),
         "description": report.description,
         "status": report.status.value,
@@ -51,7 +52,13 @@ def to_updatable_values(report: Report) -> dict[str, Any]:
 
 
 def to_row(report: Report) -> ReportRow:
-    return ReportRow(id=report.id, version=report.version, **to_updatable_values(report))
+    return ReportRow(
+        id=report.id,
+        version=report.version,
+        # Calcolata una volta sola: la posizione di una segnalazione non cambia.
+        location_public=to_wkt(report.location.coarsened(PUBLIC_PRECISION_DECIMALS)),
+        **to_updatable_values(report),
+    )
 
 
 def to_domain(row: ReportRow) -> Report:
@@ -62,6 +69,7 @@ def to_domain(row: ReportRow) -> Report:
         location=GeoPoint(lat=lat, lon=lon),
         photo_keys=tuple(row.photo_keys),
         description=row.description,
+        municipality_code=row.municipality_code,
         status=ReportStatus(row.status),
         submitted_at=row.submitted_at,
         updated_at=row.updated_at,

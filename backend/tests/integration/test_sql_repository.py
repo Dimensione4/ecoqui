@@ -4,6 +4,7 @@ anche quella. ATTENZIONE: la tabella `reports` del DB indicato viene svuotata e 
 
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -19,6 +20,7 @@ pytest.importorskip("pytest_asyncio")
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 from ecoqui.adapters.outbound.persistence.repository import SqlReportRepository
 from ecoqui.adapters.outbound.persistence.session import create_engine, create_session_factory
@@ -49,7 +51,7 @@ def migrated_schema():
     config = Config(str(BACKEND_DIR / "alembic.ini"))
     config.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
     command.upgrade(config, "head")
-    yield
+    yield config
     command.downgrade(config, "base")
 
 
@@ -63,14 +65,22 @@ async def repo():
     await engine.dispose()
 
 
-def new_report(report_id: str, where: GeoPoint = BARIANO, reporter: str = "u-1") -> Report:
+def new_report(
+    report_id: str,
+    where: GeoPoint = BARIANO,
+    reporter: str = "u-1",
+    *,
+    at: datetime = NOW,
+    municipality: str | None = "016018",
+) -> Report:
     return Report.submit(
         report_id=ReportId(report_id),
         reporter=Actor(reporter, Role.CITIZEN),
         location=where,
         photo_keys=("a" * 32 + ".webp", "b" * 32 + ".webp"),
         description="Sacchi dietro la scuola",
-        now=NOW,
+        municipality_code=municipality,
+        now=at,
     )
 
 
@@ -159,19 +169,93 @@ async def test_save_of_missing_report_raises_concurrency_error(repo):
         await repo.save(new_report("fantasma"))
 
 
-async def test_find_nearby_orders_by_distance_and_respects_radius(repo):
+async def test_find_nearby_respects_radius(repo):
     offsets = {"near": 0.001, "mid": 0.01, "far": 0.1}  # gradi di latitudine: ~110 m, 1,1 km, 11 km
     for name, delta in offsets.items():
         await repo.add(new_report(name, GeoPoint(BARIANO.lat + delta, BARIANO.lon)))
 
-    within_2km = await repo.find_nearby(BARIANO, 2_000)
-    assert [r.id for r in within_2km] == ["near", "mid"]
-
-    within_20km = await repo.find_nearby(BARIANO, 20_000)
-    assert [r.id for r in within_20km] == ["near", "mid", "far"]
-
+    assert {r.id for r in await repo.find_nearby(BARIANO, 2_000)} == {"near", "mid"}
+    assert {r.id for r in await repo.find_nearby(BARIANO, 20_000)} == {"near", "mid", "far"}
     assert await repo.find_nearby(BARIANO, 10) == []
-    assert [r.id for r in await repo.find_nearby(BARIANO, 20_000, limit=1)] == ["near"]
+    assert len(await repo.find_nearby(BARIANO, 20_000, limit=1)) == 1
+
+
+async def test_find_nearby_orders_by_recency_never_by_distance(repo):
+    # La più lontana è anche la più recente: se l'ordine fosse per distanza uscirebbe per ultima.
+    await repo.add(new_report("old-near", GeoPoint(BARIANO.lat + 0.001, BARIANO.lon), at=NOW))
+    await repo.add(
+        new_report("mid", GeoPoint(BARIANO.lat + 0.005, BARIANO.lon), at=NOW + timedelta(hours=1))
+    )
+    await repo.add(
+        new_report(
+            "new-far", GeoPoint(BARIANO.lat + 0.01, BARIANO.lon), at=NOW + timedelta(hours=2)
+        )
+    )
+
+    found = await repo.find_nearby(BARIANO, 5_000)
+
+    assert [r.id for r in found] == ["new-far", "mid", "old-near"]
+
+
+async def test_find_nearby_ties_on_date_are_broken_by_id_descending(repo):
+    for name in ("a", "c", "b"):
+        await repo.add(new_report(name))
+    assert [r.id for r in await repo.find_nearby(BARIANO, 1_000)] == ["c", "b", "a"]
+
+
+async def test_find_nearby_filters_on_the_public_rounded_location_only(repo):
+    exact = GeoPoint(45.51264, 9.63664)  # ~50 m dal punto arrotondato
+    public = exact.coarsened(3)
+    assert public != exact
+    await repo.add(new_report("r-priv", exact))
+
+    # Cercando esattamente sul punto pubblico, raggio 1 m: trovata (distanza 0 dal pubblico).
+    assert [r.id for r in await repo.find_nearby(public, 1)] == ["r-priv"]
+    # Cercando sul punto esatto con raggio 1 m: NON trovata. Se il filtro usasse la posizione
+    # esatta, restringendo il raggio si potrebbe "triangolare" la posizione vera.
+    assert await repo.find_nearby(exact, 1) == []
+
+
+async def test_public_location_column_is_stored_rounded(repo):
+    await repo.add(new_report("r-pub", GeoPoint(45.51264, 9.63664)))
+    async with repo._session_factory() as session:
+        row = (
+            await session.execute(
+                text(
+                    "SELECT ST_X(location_public::geometry), ST_Y(location_public::geometry),"
+                    " ST_X(location::geometry), ST_Y(location::geometry)"
+                    " FROM reports WHERE id = 'r-pub'"
+                )
+            )
+        ).one()
+    assert (row[0], row[1]) == (pytest.approx(9.637), pytest.approx(45.513))
+    assert (row[2], row[3]) == (pytest.approx(9.63664), pytest.approx(45.51264))
+
+
+async def test_municipality_code_roundtrip(repo):
+    await repo.add(new_report("r-m", municipality="016018"))
+    await repo.add(new_report("r-n", municipality=None))
+    assert (await repo.get(ReportId("r-m"))).municipality_code == "016018"
+    assert (await repo.get(ReportId("r-n"))).municipality_code is None
+
+
+async def _insert_with_municipality(repo, code: str) -> None:
+    async with repo._session_factory() as session, session.begin():
+        await session.execute(
+            text(
+                "INSERT INTO reports (id, reporter_id, location, location_public, photo_keys,"
+                " status, submitted_at, updated_at, municipality_code) VALUES ('bad', 'u',"
+                " 'SRID=4326;POINT(9 45)', 'SRID=4326;POINT(9 45)', '{k}', 'submitted',"
+                " now(), now(), :code)"
+            ),
+            {"code": code},
+        )
+
+
+async def test_database_rejects_a_malformed_municipality_code(repo):
+    with pytest.raises(DBAPIError):
+        await _insert_with_municipality(repo, "12")
+    await _insert_with_municipality(repo, "016018")  # il formato corretto passa
 
 
 async def test_find_nearby_filters_by_status(repo):
@@ -197,3 +281,37 @@ async def test_input_is_never_interpolated_into_sql(repo):
     await repo.add(new_report(nasty))
     assert (await repo.get(ReportId(nasty))) is not None
     assert len(await repo.find_nearby(BARIANO, 1_000)) == 1
+
+
+def test_migration_0002_backfills_location_public_and_keeps_old_rows(migrated_schema):
+    """Righe create con lo schema 0001 ricevono `location_public`; il Comune resta NULL."""
+    assert DATABASE_URL
+    command.downgrade(migrated_schema, "0001")
+
+    async def run(statement: str):
+        engine = create_engine(DATABASE_URL)
+        try:
+            async with engine.begin() as connection:
+                return (await connection.execute(text(statement))).all()
+        finally:
+            await engine.dispose()
+
+    asyncio.run(run("TRUNCATE reports"))
+    asyncio.run(
+        run(
+            "INSERT INTO reports (id, reporter_id, location, photo_keys, status, submitted_at,"
+            " updated_at) VALUES ('old', 'u-1', 'SRID=4326;POINT(9.63664 45.51264)', '{k}',"
+            " 'submitted', now(), now())"
+        )
+    )
+
+    command.upgrade(migrated_schema, "head")
+
+    row = asyncio.run(
+        run(
+            "SELECT ST_X(location_public::geometry), ST_Y(location_public::geometry),"
+            " municipality_code FROM reports WHERE id = 'old'"
+        )
+    )[0]
+    assert (row[0], row[1]) == (pytest.approx(9.637), pytest.approx(45.513))
+    assert row[2] is None

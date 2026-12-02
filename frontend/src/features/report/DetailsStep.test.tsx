@@ -4,11 +4,29 @@ import { useReducer } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/test/render';
 import { DetailsStep } from './DetailsStep';
-import { initialWizardState } from './model';
+import { initialWizardState, type WizardState } from './model';
 import { wizardReducer } from './wizard-reducer';
 
-function Harness({ onSubmit = () => {} }: { onSubmit?: () => void }) {
-  const [state, dispatch] = useReducer(wizardReducer, { ...initialWizardState, step: 'details' });
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+function Harness({
+  onSubmit = () => {},
+  submit = initialWizardState.submit,
+}: {
+  onSubmit?: () => void;
+  submit?: WizardState['submit'];
+}) {
+  const [state, dispatch] = useReducer(wizardReducer, {
+    ...initialWizardState,
+    step: 'details',
+    submit,
+  });
   return <DetailsStep state={state} dispatch={dispatch} onSubmit={onSubmit} blocker={null} />;
 }
 
@@ -21,7 +39,7 @@ beforeEach(() => {
 });
 
 describe('DetailsStep (passo 2 di Stitch)', () => {
-  it('mostra categorie, gravità, descrizione, anonimato e la CTA con la nota EcoPunti', () => {
+  it('mostra categorie, gravità, descrizione e la CTA con la nota EcoPunti', () => {
     renderWithIntl(<Harness />);
     for (const name of [
       'Plastica e imballaggi',
@@ -40,7 +58,8 @@ describe('DetailsStep (passo 2 di Stitch)', () => {
       'placeholder',
       'Descrivi la situazione (quantità, se è in sacchi o secchi, se blocca un sentiero…)',
     );
-    expect(screen.getByRole('switch', { name: /Segnala in forma anonima/ })).not.toBeChecked();
+    // Il backend non accetta segnalazioni anonime: nessun interruttore.
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Invia al Comune e ai volontari' }),
     ).toBeInTheDocument();
@@ -65,5 +84,16 @@ describe('DetailsStep (passo 2 di Stitch)', () => {
     renderWithIntl(<Harness onSubmit={onSubmit} />);
     await userEvent.click(screen.getByRole('button', { name: 'Invia al Comune e ai volontari' }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('con un 401 spiega che serve l\'accesso e porta ad Accedi', () => {
+    renderWithIntl(<Harness submit={{ status: 'error', kind: 'unauthorized' }} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('serve l\'accesso');
+    expect(screen.getByRole('link', { name: 'Accedi' })).toHaveAttribute('href', '/accedi');
+  });
+
+  it('con un errore generico non propone il link di accesso', () => {
+    renderWithIntl(<Harness submit={{ status: 'error', kind: 'generic' }} />);
+    expect(screen.queryByRole('link', { name: 'Accedi' })).not.toBeInTheDocument();
   });
 });

@@ -53,13 +53,18 @@ export function ReportWizard() {
         categoryHint: state.category ?? 'other',
         severity: state.severity,
         description: state.description,
-        anonymous: state.anonymous,
       });
       dispatch({ type: 'submitSuccess', reportId: report.id });
     } catch (error) {
       dispatch({
         type: 'submitError',
-        kind: isApiError(error) && error.isNetwork ? 'network' : 'generic',
+        kind: !isApiError(error)
+          ? 'generic'
+          : error.isNetwork
+            ? 'network'
+            : error.isUnauthorized
+              ? 'unauthorized'
+              : 'generic',
       });
     }
   }

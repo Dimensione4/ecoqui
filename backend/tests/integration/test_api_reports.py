@@ -22,6 +22,7 @@ from ecoqui.adapters.inbound.http.deps import HttpDependencies
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.application.fakes import (
     FixedClock,
+    FixedMunicipality,
     InMemoryPhotoStorage,
     InMemoryReportRepository,
     RecordingPublisher,
@@ -36,6 +37,8 @@ from integration_support import AUDIENCE, ISSUER, SigningKey, generate_ed25519
 
 pytestmark = pytest.mark.integration
 
+BARIANO = "016018"  # il Comune di FixedMunicipality
+ALTRO_COMUNE = "016999"
 LAT, LON = 45.6504, 9.7872  # coordinate "esatte" di prova
 JPEG = ("foto.jpg", b"\xff\xd8\xff-finto", "image/jpeg")
 
@@ -45,12 +48,14 @@ class FailingSaveRepository(InMemoryReportRepository):
         raise ConcurrencyError(report.id)
 
 
-def make_client(
+def make_client(  # noqa: PLR0913
     signing_key: SigningKey,
     *,
     repo: InMemoryReportRepository | None = None,
     classifier: StubClassifier | None = None,
     rate_limit: int = 1000,
+    read_limit: int = 1000,
+    nearby_limit: int = 1000,
     max_request_bytes: int = 5_000_000,
     cors_origins: tuple[str, ...] = (),
     prod: bool = False,
@@ -63,6 +68,7 @@ def make_client(
         events=RecordingPublisher(),
         clock=FixedClock(),
         ids=SequentialIds(),
+        municipalities=FixedMunicipality(),
     )
     deps = HttpDependencies(
         service=service,
@@ -71,6 +77,8 @@ def make_client(
         rate_limiter=InMemoryRateLimiter(limit=rate_limit),
         max_upload_bytes=1_000_000,
         rate_limit_per_minute=rate_limit,
+        rate_limit_read_per_minute=read_limit,
+        rate_limit_nearby_per_minute=nearby_limit,
     )
     options = HttpOptions(
         cors_origins=cors_origins,
@@ -129,7 +137,10 @@ def test_submit_returns_coarse_location_and_hides_reporter_from_citizens(client,
 def test_municipality_sees_exact_location_and_reporter(client, bearer):
     created = submit(client, bearer("u-1"))
 
-    seen = client.get(f"/v1/reports/{created['id']}", headers=bearer("m-1", "municipality")).json()
+    seen = client.get(
+        f"/v1/reports/{created['id']}",
+        headers=bearer("m-1", "municipality", municipality_code=BARIANO),
+    ).json()
 
     assert seen["location"] == {"lat": LAT, "lon": LON, "precise": True}
     assert seen["reporter_id"] == "u-1"
@@ -187,13 +198,16 @@ def test_full_lifecycle(client, bearer):
 
     cleaned = client.post(f"{url}/cleaned", files={"photo": JPEG}, headers=bearer("u-5")).json()
     assert cleaned["status"] == "cleaned"
+    assert cleaned["location"]["precise"] is False  # a lavoro finito non serve più il punto esatto
     assert cleaned["after_photo_url"]
 
     by_citizen = client.post(f"{url}/close", headers=bearer("u-5"))
     assert by_citizen.status_code == 409
     assert by_citizen.json()["error"]["code"] == "report.authority_only"
 
-    closed = client.post(f"{url}/close", headers=bearer("m-1", "municipality")).json()
+    closed = client.post(
+        f"{url}/close", headers=bearer("m-1", "municipality", municipality_code=BARIANO)
+    ).json()
     assert closed["status"] == "closed"
     assert closed["assignee_id"] == "u-5"
 
@@ -205,10 +219,16 @@ def test_reject_is_for_the_municipality_only(client, bearer):
     denied = client.post(url, json={"reason": "no"}, headers=bearer("u-2"))
     assert denied.status_code == 409
 
-    empty = client.post(url, json={"reason": ""}, headers=bearer("m-1", "municipality"))
+    empty = client.post(
+        url, json={"reason": ""}, headers=bearer("m-1", "municipality", municipality_code=BARIANO)
+    )
     assert empty.status_code == 422
 
-    ok = client.post(url, json={"reason": "Duplicato"}, headers=bearer("m-1", "municipality"))
+    ok = client.post(
+        url,
+        json={"reason": "Duplicato"},
+        headers=bearer("m-1", "municipality", municipality_code=BARIANO),
+    )
     assert ok.status_code == 200
     assert ok.json()["status"] == "rejected"
     assert ok.json()["rejection_reason"] == "Duplicato"
@@ -227,12 +247,14 @@ def test_hazardous_waste_cannot_be_taken_by_citizens(signing_key, bearer):
     client = make_client(signing_key, classifier=hazardous)
     created = submit(client, bearer("u-1"))
     url = f"/v1/reports/{created['id']}"
-    client.post(f"{url}/confirm", headers=bearer("m-1", "municipality"))  # il Comune verifica
+    client.post(
+        f"{url}/confirm", headers=bearer("m-1", "municipality", municipality_code=BARIANO)
+    )  # il Comune verifica
 
     response = client.post(f"{url}/take-charge", headers=bearer("u-2"))
 
     assert response.status_code == 409
-    assert response.json()["error"]["code"] == "report.hazardous"
+    assert response.json()["error"]["code"] == "report.authority_only"
     assert created["advice"]["destination"] == "do_not_touch"
 
 
@@ -269,6 +291,7 @@ def test_nearby_filters_by_radius_and_status_and_coarsens(client, bearer):
     "params",
     [
         {"lat": 45, "lon": 9, "radius_m": 0},
+        {"lat": 45, "lon": 9, "radius_m": 249},
         {"lat": 45, "lon": 9, "radius_m": 26_000},
         {"lat": 91, "lon": 9},
         {"lat": 45, "lon": 9, "status": "boh"},
@@ -294,7 +317,7 @@ def test_photo_is_served_with_fixed_content_type(client, bearer):
     response = client.get(created["photo_urls"][0])
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/webp"
-    assert "immutable" in response.headers["cache-control"]
+    assert response.headers["cache-control"] == "private, max-age=3600"
     assert client.get("/v1/photos/../../etc/passwd").status_code in (404, 422)
     assert client.get("/v1/photos/inesistente.webp").status_code == 404
 
@@ -341,6 +364,8 @@ def _forged(signing_key: SigningKey, kind: str) -> str:
 @pytest.mark.parametrize(
     "case",
     [
+        "municipality_without_code",
+        "municipality_bad_code",
         "expired",
         "issuer",
         "audience",
@@ -360,6 +385,10 @@ def test_invalid_tokens_are_rejected(client, make_token, signing_key, case):
         "other_key": lambda: make_token("u-1", key=generate_ed25519()),
         "no_exp": lambda: make_token("u-1", drop=("exp",)),
         "bad_role": lambda: make_token("u-1", role="superuser"),
+        "municipality_without_code": lambda: make_token("m-1", role="municipality"),
+        "municipality_bad_code": lambda: make_token(
+            "m-1", role="municipality", municipality_code="16018"
+        ),
         "alg_none": lambda: _forged(signing_key, "alg_none"),
         "hs256": lambda: _forged(signing_key, "hs256"),
         "junk": lambda: "non.un.jwt",
@@ -461,7 +490,10 @@ def test_body_size_limit_on_streamed_body_without_content_length(signing_key, be
     response = client.post(
         "/v1/reports/x/reject",
         content=chunks(),
-        headers={**bearer("m-1", "municipality"), "Content-Type": "application/json"},
+        headers={
+            **bearer("m-1", "municipality", municipality_code=BARIANO),
+            "Content-Type": "application/json",
+        },
     )
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "http.413"
@@ -477,3 +509,216 @@ def test_per_file_limit(signing_key, bearer):
     )
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "photo.too_large"
+
+
+# ── governance: Comune competente, ruoli, revisione ────────────────────────
+def other_comune(bearer, user: str = "m-2") -> dict[str, str]:
+    return bearer(user, "municipality", municipality_code=ALTRO_COMUNE)
+
+
+def comune(bearer) -> dict[str, str]:
+    return bearer("m-1", "municipality", municipality_code=BARIANO)
+
+
+def test_operator_of_another_municipality_gets_403_everywhere(client, bearer):
+    created = submit(client, bearer("u-1"))
+    url = f"/v1/reports/{created['id']}"
+    headers = other_comune(bearer)
+    review = {"category": "paper", "volume": "small", "packaging": "bagged"}
+
+    attempts = [
+        client.post(f"{url}/confirm", headers=headers),
+        client.post(f"{url}/close", headers=headers),
+        client.post(f"{url}/reject", json={"reason": "No"}, headers=headers),
+        client.post(f"{url}/classification", json=review, headers=headers),
+    ]
+
+    for response in attempts:
+        assert response.status_code == 403, response.text
+        assert response.json()["error"]["code"] == "report.other_municipality"
+    seen = client.get(url, headers=headers).json()
+    assert seen["location"]["precise"] is False  # per lui è un estraneo
+    assert seen["reporter_id"] is None
+    assert seen["status"] == "submitted"
+
+
+def test_admin_governs_every_municipality(client, bearer):
+    created = submit(client, bearer("u-1"))
+    admin = bearer("a-1", "admin")
+
+    confirmed = client.post(f"/v1/reports/{created['id']}/confirm", headers=admin).json()
+
+    assert confirmed["status"] == "verified"
+    assert confirmed["location"]["precise"] is True
+    assert confirmed["reporter_id"] == "u-1"
+
+
+def test_citizen_cannot_take_charge_of_unclassified_report_until_reviewed(signing_key, bearer):
+    client = make_client(signing_key, classifier=StubClassifier(fail=True))
+    created = submit(client, bearer("u-1"))
+    url = f"/v1/reports/{created['id']}"
+    client.post(f"{url}/confirm", headers=comune(bearer))  # il Comune la verifica
+
+    blocked = client.post(f"{url}/take-charge", headers=bearer("u-2"))
+    assert blocked.status_code == 409
+    assert blocked.json()["error"]["code"] == "report.needs_review"
+
+    review = {"category": "plastic", "volume": "small", "packaging": "bagged"}
+    reviewed = client.post(f"{url}/classification", json=review, headers=comune(bearer))
+    assert reviewed.status_code == 200
+    assert reviewed.json()["classification"]["by_human"] is True
+    assert reviewed.json()["needs_human_review"] is False
+
+    taken = client.post(f"{url}/take-charge", headers=bearer("u-2"))
+    assert taken.status_code == 200
+    assert taken.json()["status"] == "in_progress"
+
+
+def test_classification_review_is_for_the_competent_municipality_and_validates_input(
+    client, bearer
+):
+    created = submit(client, bearer("u-1"))
+    url = f"/v1/reports/{created['id']}/classification"
+    body = {"category": "hazardous", "volume": "medium", "packaging": "loose"}
+
+    by_citizen = client.post(url, json=body, headers=bearer("u-2"))
+    assert by_citizen.status_code == 409
+    assert by_citizen.json()["error"]["code"] == "report.authority_only"
+
+    for bad in (
+        {**body, "category": "magia"},
+        {**body, "volume": "enorme"},
+        {"category": "paper"},
+        {**body, "confidence": 1},
+    ):
+        assert client.post(url, json=bad, headers=comune(bearer)).status_code == 422
+
+    ok = client.post(url, json=body, headers=comune(bearer)).json()
+    assert ok["classification"]["category"] == "hazardous"
+    assert ok["is_hazardous"] is True
+    assert ok["advice"]["destination"] == "do_not_touch"
+
+
+def test_release_by_assignee_or_municipality_returns_report_to_verified(client, bearer):
+    created = submit(client, bearer("u-1"))
+    url = f"/v1/reports/{created['id']}"
+    client.post(f"{url}/confirm", headers=comune(bearer))
+
+    client.post(f"{url}/take-charge", headers=bearer("u-5"))
+    stranger = client.post(f"{url}/release", headers=bearer("u-6"))
+    assert stranger.status_code == 409
+    assert stranger.json()["error"]["code"] == "report.not_assignee"
+    # un operatore di un altro Comune non è "chi l'ha preso" né il Comune competente
+    assert client.post(f"{url}/release", headers=other_comune(bearer)).status_code == 409
+
+    released = client.post(f"{url}/release", headers=bearer("u-5")).json()
+    assert released["status"] == "verified"
+    assert released["assigned_to_me"] is False
+    assert released["location"]["precise"] is False
+
+    not_in_progress = client.post(f"{url}/release", headers=bearer("u-5"))
+    assert not_in_progress.status_code == 409
+
+    client.post(f"{url}/take-charge", headers=bearer("u-7"))
+    by_comune = client.post(f"{url}/release", headers=comune(bearer))
+    assert by_comune.status_code == 200
+    assert by_comune.json()["status"] == "verified"
+    assert client.post(f"{url}/release", headers={}).status_code == 401
+
+
+def test_exact_location_for_assignee_only_while_in_progress(client, bearer):
+    created = submit(client, bearer("u-1"))
+    url = f"/v1/reports/{created['id']}"
+    client.post(f"{url}/confirm", headers=comune(bearer))
+    client.post(f"{url}/take-charge", headers=bearer("u-5"))
+
+    assert client.get(url, headers=bearer("u-5")).json()["location"]["precise"] is True
+    assert client.get(url, headers=bearer("u-6")).json()["location"]["precise"] is False
+
+    client.post(f"{url}/release", headers=bearer("u-5"))
+    assert client.get(url, headers=bearer("u-5")).json()["location"]["precise"] is False
+
+
+def test_rejected_report_is_a_404_for_everyone_but_the_competent_municipality(client, bearer):
+    created = submit(client, bearer("u-1"))
+    url = f"/v1/reports/{created['id']}"
+    rejected = client.post(f"{url}/reject", json={"reason": "Duplicato"}, headers=comune(bearer))
+    assert rejected.status_code == 200
+
+    for headers in ({}, bearer("u-2"), bearer("u-1"), other_comune(bearer)):
+        response = client.get(url, headers=headers)
+        assert response.status_code == 404
+        assert response.json()["error"]["code"] == "report.not_found"
+        assert "Sacchi" not in response.text  # nemmeno la descrizione
+
+    seen = client.get(url, headers=comune(bearer))
+    assert seen.status_code == 200
+    assert seen.json()["status"] == "rejected"
+    assert client.get(url, headers=bearer("a-1", "admin")).status_code == 200
+
+
+def test_rejected_report_is_hidden_from_nearby_for_strangers(client, bearer):
+    created = submit(client, bearer("u-1"))
+    visible = submit(client, bearer("u-1"))
+    client.post(
+        f"/v1/reports/{created['id']}/reject", json={"reason": "No"}, headers=comune(bearer)
+    )
+    params = {"lat": LAT, "lon": LON, "radius_m": 2000}
+
+    as_citizen = client.get("/v1/reports/nearby", params=params, headers=bearer("u-2"))
+    as_comune = client.get("/v1/reports/nearby", params=params, headers=comune(bearer))
+
+    assert [i["id"] for i in as_citizen.json()["items"]] == [visible["id"]]
+    assert {i["id"] for i in as_comune.json()["items"]} == {created["id"], visible["id"]}
+
+
+def test_nearby_is_ordered_by_recency_not_by_distance(client, bearer):
+    far = client.post(
+        "/v1/reports",
+        data={"lat": str(LAT + 0.02), "lon": str(LON)},  # ~2,2 km
+        files=[("photos", JPEG)],
+        headers=bearer("u-1"),
+    ).json()
+    near = submit(client, bearer("u-1"))  # più vicina ma inviata dopo... stessa ora del clock
+
+    items = client.get(
+        "/v1/reports/nearby", params={"lat": LAT, "lon": LON, "radius_m": 5000}
+    ).json()["items"]
+
+    # Il clock di prova è fisso: a parità di data vale l'id decrescente, mai la distanza.
+    assert [i["id"] for i in items] == sorted([far["id"], near["id"]], reverse=True)
+
+
+# ── rate limit: identità e letture ─────────────────────────────────────────
+def test_authenticated_rate_limit_follows_the_user_not_the_ip(signing_key, bearer):
+    client = make_client(signing_key, rate_limit=2)
+    elsewhere = TestClient(client.app, client=("203.0.113.7", 5000))
+    headers = bearer("u-1")
+
+    first = client.post("/v1/reports/x/confirm", headers=headers).status_code
+    second = elsewhere.post("/v1/reports/x/confirm", headers=headers).status_code
+    third = client.post("/v1/reports/x/confirm", headers=headers).status_code
+
+    assert (first, second, third) == (404, 404, 429)
+
+
+def test_anonymous_reads_are_limited_per_ip_and_users_have_their_own_bucket(signing_key, bearer):
+    client = make_client(signing_key, read_limit=2)
+
+    codes = [client.get("/v1/reports/x").status_code for _ in range(3)]
+
+    assert codes == [404, 404, 429]
+    assert client.get("/v1/reports/x", headers=bearer("u-1")).status_code == 404
+    other_ip = TestClient(client.app, client=("203.0.113.8", 1))
+    assert other_ip.get("/v1/reports/x").status_code == 404
+
+
+def test_nearby_has_a_tighter_limit_than_other_reads(signing_key):
+    client = make_client(signing_key, nearby_limit=1)
+    params = {"lat": LAT, "lon": LON}
+
+    assert client.get("/v1/reports/nearby", params=params).status_code == 200
+    limited = client.get("/v1/reports/nearby", params=params)
+    assert limited.status_code == 429
+    assert limited.json()["error"]["code"] == "rate_limit.exceeded"
+    assert client.get("/v1/reports/x").status_code == 404  # le altre letture no

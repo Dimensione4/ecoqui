@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from ecoqui.domain.shared.errors import DomainValidationError
 
 EARTH_RADIUS_M = 6_371_008.8
+PUBLIC_PRECISION_DECIMALS = 3  # ~100 m: precisione mostrata a chi non governa la segnalazione
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,7 +30,7 @@ class GeoPoint:
         a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlmb / 2) ** 2
         return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
 
-    def coarsened(self, decimals: int = 3) -> "GeoPoint":
+    def coarsened(self, decimals: int = PUBLIC_PRECISION_DECIMALS) -> "GeoPoint":
         """Posizione arrotondata (~100 m con 3 decimali) da mostrare pubblicamente.
 
         La posizione esatta resta visibile solo a Comune e a chi prende in carico la pulizia:

@@ -41,6 +41,7 @@ def _submit(**overrides) -> Report:
         "location": WHERE,
         "photo_keys": ("photos/r-1/a.webp",),
         "description": "Sacchi abbandonati vicino al fosso",
+        "municipality_code": "016018",
         "now": NOW,
     }
     data.update(overrides)

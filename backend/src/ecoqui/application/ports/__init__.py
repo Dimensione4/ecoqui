@@ -38,7 +38,14 @@ class ReportRepository(Protocol):
         *,
         statuses: Sequence[ReportStatus] | None = None,
         limit: int = 100,
-    ) -> list[Report]: ...
+    ) -> list[Report]:
+        """Segnalazioni vicine, per la ricerca PUBBLICA.
+
+        Contratto di privacy: il filtro di distanza usa la posizione **arrotondata**
+        (`GeoPoint.coarsened(PUBLIC_PRECISION_DECIMALS)`) e l'ordine è dalla più recente,
+        mai per distanza esatta. Altrimenti la posizione esatta si ricava per trilaterazione.
+        """
+        ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +62,16 @@ class PhotoStorage(Protocol):
         ...
 
     async def read(self, key: str) -> bytes: ...
+
+    async def delete(self, key: str) -> None:
+        """Rimuove una foto (es. se la segnalazione non va a buon fine). Idempotente."""
+        ...
+
+
+class MunicipalityResolver(Protocol):
+    """Trova il Comune (codice ISTAT) che contiene un punto, es. dai confini ISTAT."""
+
+    async def resolve(self, point: GeoPoint) -> str | None: ...
 
 
 class WasteClassifier(Protocol):

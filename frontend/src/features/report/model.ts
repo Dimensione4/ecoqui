@@ -23,11 +23,14 @@ export type LocationState =
   | { status: 'denied' }
   | { status: 'unavailable' };
 
+/** unauthorized = 401: serve l'accesso (il backend non accetta segnalazioni senza account). */
+export type SubmitErrorKind = 'network' | 'unauthorized' | 'generic';
+
 export type SubmitState =
   | { status: 'idle' }
   | { status: 'submitting' }
   | { status: 'success'; reportId: string }
-  | { status: 'error'; kind: 'network' | 'generic' };
+  | { status: 'error'; kind: SubmitErrorKind };
 
 export interface WizardState {
   step: WizardStep;
@@ -36,7 +39,6 @@ export interface WizardState {
   category: CategoryHint | null;
   severity: Severity;
   description: string;
-  anonymous: boolean;
   /** true mentre l'utente corregge la posizione sulla mappa. */
   pickingLocation: boolean;
   submit: SubmitState;
@@ -49,7 +51,6 @@ export const initialWizardState: WizardState = {
   category: null,
   severity: 'medium',
   description: '',
-  anonymous: false,
   pickingLocation: false,
   submit: { status: 'idle' },
 };

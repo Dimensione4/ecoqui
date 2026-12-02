@@ -2,11 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
-import { Button, buttonStyles } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { TextField } from '@/components/ui/text-field';
-import { Link } from '@/i18n/navigation';
 import {
   MIN_PASSWORD_LENGTH,
   validateAuth,
@@ -112,10 +111,6 @@ export function AuthForm() {
           </Button>
         </form>
       </Card>
-
-      <Link href="/segnala" className={buttonStyles({ variant: 'ghost', fullWidth: true })}>
-        {t('reportWithoutAccount')}
-      </Link>
     </div>
   );
 }

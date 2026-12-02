@@ -11,12 +11,42 @@ import re
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 MIB = 1024 * 1024
 _ORIGIN_RE = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?$")
-_DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+_DEV_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]  # frontend Next.js
+
+
+class MunicipalityBox(BaseModel):
+    """Un Comune servito, approssimato con un rettangolo (`BoundingBoxMunicipalityResolver`)."""
+
+    code: str = Field(pattern=r"^\d{6}$", description="Codice ISTAT, 6 cifre")
+    name: str = Field(min_length=1, max_length=100)
+    min_lat: float = Field(ge=-90, le=90)
+    min_lon: float = Field(ge=-180, le=180)
+    max_lat: float = Field(ge=-90, le=90)
+    max_lon: float = Field(ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if not (self.min_lat < self.max_lat and self.min_lon < self.max_lon):
+            raise ValueError("bbox: i minimi devono essere minori dei massimi")
+        return self
+
+
+def _default_municipalities() -> list[MunicipalityBox]:
+    return [
+        MunicipalityBox(
+            code="016018",
+            name="Bariano",
+            min_lat=45.500,
+            min_lon=9.620,
+            max_lat=45.525,
+            max_lon=9.655,
+        )
+    ]
 
 
 class Settings(BaseSettings):
@@ -44,7 +74,13 @@ class Settings(BaseSettings):
     # ── HTTP ───────────────────────────────────────────────────────────────
     # Elenco esplicito di origini; separate da virgola o come array JSON. Mai "*".
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
-    rate_limit_per_minute: int = Field(default=30, ge=1, le=10_000)
+    rate_limit_per_minute: int = Field(default=30, ge=1, le=10_000)  # scritture, per utente
+    rate_limit_read_per_minute: int = Field(default=120, ge=1, le=100_000)  # letture
+    rate_limit_nearby_per_minute: int = Field(default=30, ge=1, le=10_000)  # ricerca per zona
+
+    # ── territorio ─────────────────────────────────────────────────────────
+    # Array JSON: ECOQUI_MUNICIPALITIES='[{"code":"016018","name":"Bariano","min_lat":...}]'
+    municipalities: list[MunicipalityBox] = Field(default_factory=_default_municipalities)
 
     # ── foto ───────────────────────────────────────────────────────────────
     storage_dir: Path = Path("var/photos")
@@ -88,6 +124,11 @@ class Settings(BaseSettings):
                 missing.append("ECOQUI_JWT_PUBLIC_KEY o ECOQUI_JWT_PUBLIC_KEY_FILE")
             if missing:
                 raise ValueError("In produzione sono obbligatori: " + ", ".join(missing))
+            for name in ("jwt_issuer", "jwt_audience"):
+                if name not in self.model_fields_set:
+                    raise ValueError(
+                        f"In produzione ECOQUI_{name.upper()} va impostata esplicitamente"
+                    )
             if self.ai_provider == "stub":
                 raise ValueError(
                     "In produzione ECOQUI_AI_PROVIDER non può essere 'stub': "

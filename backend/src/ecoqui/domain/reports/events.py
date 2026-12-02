@@ -49,3 +49,9 @@ class ReportClosed(DomainEvent):
 class ReportRejected(DomainEvent):
     report_id: str
     reason: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ReportReleased(DomainEvent):
+    report_id: str
+    previous_assignee_id: str

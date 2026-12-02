@@ -82,6 +82,11 @@ def test_valid_es256_token_is_accepted_too():
         lambda: token(sub=123),
         lambda: token(role="superuser"),
         lambda: token(municipality_code=16018),
+        lambda: token(role="municipality"),  # operatore senza Comune
+        lambda: token(role="municipality", municipality_code="16018"),  # 5 cifre
+        lambda: token(role="municipality", municipality_code="01601A"),
+        lambda: token(role="municipality", municipality_code=""),
+        lambda: token(role="citizen", municipality_code="abc"),
         lambda: token(pem_pair(Ed25519PrivateKey.generate())[0]),  # firmato da un'altra chiave
         lambda: "non.un.jwt",
         lambda: "",
@@ -90,6 +95,16 @@ def test_valid_es256_token_is_accepted_too():
 def test_invalid_tokens_are_rejected(bad):
     with pytest.raises(AuthenticationError):
         verifier().verify(bad())
+
+
+def test_admin_needs_no_municipality_and_operator_keeps_its_own():
+    admin = verifier().verify(token(role="admin"))
+    assert admin.role is Role.ADMIN
+    assert admin.governs("016018") and admin.governs(None)
+
+    operator = verifier().verify(token(role="municipality", municipality_code="016018"))
+    assert operator.governs("016018")
+    assert not operator.governs("016999")
 
 
 def test_alg_none_is_rejected():

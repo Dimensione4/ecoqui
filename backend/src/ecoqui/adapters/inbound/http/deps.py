@@ -10,15 +10,15 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from ecoqui.adapters.inbound.http.auth import AuthenticationError, TokenVerifier
 from ecoqui.adapters.inbound.http.errors import ApiError
-from ecoqui.adapters.inbound.http.rate_limit import RateLimiter
+from ecoqui.adapters.inbound.http.rate_limit import RateLimiter, client_identity
 from ecoqui.application.ports import PhotoStorage
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.domain.reports.actor import Actor
 
 _bearer = HTTPBearer(auto_error=False, description="JWT firmato (EdDSA o ES256)")
 
-# Un solo IP con molti account non deve aggirare il limite per utente.
-IP_LIMIT_MULTIPLIER = 5
+# Le fotografie si caricano a raffica quando si apre una mappa: limite più largo delle API.
+PHOTO_LIMIT_MULTIPLIER = 4
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +31,8 @@ class HttpDependencies:
     rate_limiter: RateLimiter
     max_upload_bytes: int
     rate_limit_per_minute: int
+    rate_limit_read_per_minute: int
+    rate_limit_nearby_per_minute: int
 
 
 def get_deps(request: Request) -> HttpDependencies:
@@ -62,24 +64,51 @@ async def current_actor(actor: Annotated[Actor | None, Depends(optional_actor)])
     return actor
 
 
-async def enforce_rate_limit(
-    request: Request, actor: Annotated[Actor, Depends(current_actor)], deps: Deps
-) -> None:
-    """Limita le scritture per IP+utente (e, più largo, per solo IP).
+def _identity(request: Request, actor: Actor | None) -> str:
+    """Chi conta per il rate limit: l'utente autenticato (qualunque IP usi), altrimenti l'IP.
 
     L'IP è quello visto da uvicorn: dietro un reverse proxy va abilitato `--proxy-headers`
     con `--forwarded-allow-ips` limitato al proxy, altrimenti X-Forwarded-For sarebbe falsificabile.
     """
-    ip = request.client.host if request.client else "unknown"
-    per_ip = await deps.rate_limiter.check(
-        f"ip:{ip}", limit=deps.rate_limit_per_minute * IP_LIMIT_MULTIPLIER
-    )
-    per_user = await deps.rate_limiter.check(f"ip:{ip}|user:{actor.user_id}")
-    denied = next((d for d in (per_ip, per_user) if not d.allowed), None)
-    if denied is not None:
+    if actor is not None:
+        return f"user:{actor.user_id}"
+    return client_identity(request.client.host if request.client else None)
+
+
+async def _enforce(deps: HttpDependencies, scope: str, identity: str, limit: int) -> None:
+    decision = await deps.rate_limiter.check(f"{scope}|{identity}", limit=limit)
+    if not decision.allowed:
         raise ApiError(
             429,
             "rate_limit.exceeded",
             "Troppe richieste, riprova tra poco",
-            headers={"Retry-After": str(denied.retry_after_s)},
+            headers={"Retry-After": str(decision.retry_after_s)},
         )
+
+
+async def enforce_write_limit(
+    request: Request, actor: Annotated[Actor, Depends(current_actor)], deps: Deps
+) -> None:
+    """Scritture (POST): limite per utente autenticato."""
+    await _enforce(deps, "write", _identity(request, actor), deps.rate_limit_per_minute)
+
+
+async def enforce_read_limit(
+    request: Request, actor: Annotated[Actor | None, Depends(optional_actor)], deps: Deps
+) -> None:
+    """Letture: generose, per utente o per IP se anonimo."""
+    await _enforce(deps, "read", _identity(request, actor), deps.rate_limit_read_per_minute)
+
+
+async def enforce_nearby_limit(
+    request: Request, actor: Annotated[Actor | None, Depends(optional_actor)], deps: Deps
+) -> None:
+    """Ricerca per zona: più stretta, perché è la lettura più costosa e più sensibile."""
+    await _enforce(deps, "nearby", _identity(request, actor), deps.rate_limit_nearby_per_minute)
+
+
+async def enforce_photo_limit(
+    request: Request, actor: Annotated[Actor | None, Depends(optional_actor)], deps: Deps
+) -> None:
+    limit = deps.rate_limit_read_per_minute * PHOTO_LIMIT_MULTIPLIER
+    await _enforce(deps, "photo", _identity(request, actor), limit)

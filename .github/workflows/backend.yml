@@ -43,7 +43,7 @@ jobs:
           enable-cache: true
       - name: Installa dipendenze
         id: install
-        run: uv sync --all-extras --group dev
+        run: uv sync --locked --all-extras --group dev
       - name: Lint (ruff)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run ruff check . && uv run ruff format --check .
