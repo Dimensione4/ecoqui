@@ -217,7 +217,9 @@ export function MapView({
         ref={containerRef}
         role="region"
         aria-label={t('regionLabel')}
-        className="absolute inset-0"
+        // maplibre-gl.css impone `position: relative` a .maplibregl-map: senza `!` il
+        // contenitore perde `absolute inset-0`, collassa a 0 px e la mappa sparisce.
+        className="absolute! inset-0 h-full w-full"
       />
 
       <fieldset className="glass-2 absolute top-3 left-3 z-10 flex gap-1 rounded-full p-1">
