@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 /**
  * Schemi Zod del contratto /v1/reports.
- * Allineati al dominio del backend (WasteCategory, ReportStatus, Volume, Packaging, DisposalAdvice).
- * L'adapter HTTP del backend non è ancora scritto: la forma JSON qui sotto è la proposta del frontend
- * (snake_case, lat/lon, date ISO 8601) e va confermata/aggiornata quando arriva l'OpenAPI.
+ * Fonte di verità: backend/src/ecoqui/adapters/inbound/http/schemas.py (ReportOut, NearbyOut),
+ * presenters.py ed errors.py. Nomi in snake_case, campo per campo come nel backend: se cambiano
+ * lì, vanno cambiati qui (e nel test del payload di esempio in client.test.ts).
  */
 
 export const WASTE_CATEGORIES = [
@@ -54,37 +54,67 @@ export const pointSchema = z.object({
 });
 export type Point = z.infer<typeof pointSchema>;
 
+/** LocationOut: `precise` false = arrotondata (~100 m); true = esatta (solo Comune e assegnatario). */
+export const locationSchema = pointSchema.extend({
+  precise: z.boolean(),
+});
+export type ReportLocation = z.infer<typeof locationSchema>;
+
+/** ClassificationOut. */
 export const classificationSchema = z.object({
   category: wasteCategorySchema,
   confidence: z.number().min(0).max(1),
   volume: volumeSchema,
   packaging: packagingSchema,
-  needs_human_review: z.boolean().default(false),
+  labels: z.array(z.string()),
+  by_human: z.boolean(),
+  needs_human_review: z.boolean(),
+  model_version: z.string(),
 });
+export type Classification = z.infer<typeof classificationSchema>;
 
+/** AdviceOut. */
 export const adviceSchema = z.object({
   destination: destinationSchema,
   citizen_can_handle: z.boolean(),
   i18n_key: z.string(),
-  safety_notes: z.array(z.string()).default([]),
+  safety_notes: z.array(z.string()),
 });
+export type Advice = z.infer<typeof adviceSchema>;
 
+/** Date ISO 8601 emesse da Pydantic (con `Z` o offset). */
+const isoDateTime = z.iso.datetime({ offset: true });
+
+/** ReportOut. Tutti i campi sono sempre presenti nel JSON (i nullable valgono `null`). */
 export const reportSchema = z.object({
   id: z.string().min(1).max(64),
   status: reportStatusSchema,
-  /** Posizione già arrotondata (~100 m) per le viste pubbliche. */
-  location: pointSchema,
-  description: z.string().default(''),
-  submitted_at: z.iso.datetime({ offset: true }),
-  updated_at: z.iso.datetime({ offset: true }),
-  photo_urls: z.array(z.url()).default([]),
-  classification: classificationSchema.nullable().default(null),
-  priority: z.number().nullable().default(null),
-  advice: adviceSchema.nullable().default(null),
-  confirmations: z.number().int().nonnegative().default(0),
+  location: locationSchema,
+  description: z.string(),
+  /** Percorsi relativi all'API (`/v1/photos/<chiave>`): vedi `resolveApiUrl`. */
+  photo_urls: z.array(z.string()),
+  after_photo_url: z.string().nullable(),
+  classification: classificationSchema.nullable(),
+  needs_human_review: z.boolean(),
+  is_hazardous: z.boolean(),
+  priority: z.number().int().nullable(),
+  advice: adviceSchema.nullable(),
+  confirmations: z.number().int().nonnegative(),
+  submitted_at: isoDateTime,
+  updated_at: isoDateTime,
+  cleaned_at: isoDateTime.nullable(),
+  rejection_reason: z.string().nullable(),
+  /** Relativi a chi chiede (sempre false se anonimo): non rivelano l'identità di nessuno. */
+  is_mine: z.boolean(),
+  confirmed_by_me: z.boolean(),
+  assigned_to_me: z.boolean(),
+  /** Valorizzati solo per Comune/admin, altrimenti `null`. */
+  reporter_id: z.string().nullable(),
+  assignee_id: z.string().nullable(),
 });
 export type Report = z.infer<typeof reportSchema>;
 
+/** NearbyOut. */
 export const nearbyReportsSchema = z.object({
   items: z.array(reportSchema),
 });
@@ -104,6 +134,9 @@ export type Severity = (typeof SEVERITIES)[number];
 /** Categoria scelta dall'utente nel wizard: un suggerimento, la classificazione la fa l'AI. */
 export const CATEGORY_HINTS = ['plastic', 'weee', 'hazardous', 'bulky', 'other'] as const;
 export type CategoryHint = (typeof CATEGORY_HINTS)[number];
+
+/** Lunghezza massima del motivo di rifiuto (MAX_REASON del backend). */
+export const MAX_REASON = 500;
 
 export interface CreateReportInput {
   photos: File[];

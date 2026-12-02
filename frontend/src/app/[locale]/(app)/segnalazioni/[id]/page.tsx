@@ -7,7 +7,14 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/i18n/navigation';
 import { resolveLocale } from '@/i18n/params';
-import { createServerReportsApi, isApiError, isSafeReportId, type Report } from '@/lib/api';
+import {
+  createServerReportsApi,
+  isApiError,
+  isSafeReportId,
+  resolveApiUrl,
+  type Report,
+} from '@/lib/api';
+import { publicConfig } from '@/lib/config';
 import { statusColors } from '@/lib/design/tokens';
 import { coarsen, formatCoordinates, openStreetMapUrl } from '@/lib/geo';
 import { buildPageMetadata, truncate } from '@/lib/seo/site';
@@ -121,19 +128,22 @@ export default async function ReportDetailPage({ params }: Props) {
             {t('photos')}
           </h2>
           <ul className="grid grid-cols-2 gap-2">
-            {report.photo_urls.map((url, index) => (
-              <li key={url} className="overflow-hidden rounded-md bg-surface-container">
-                {/* eslint-disable-next-line @next/next/no-img-element -- foto utente da storage esterno */}
-                <img
-                  src={url}
-                  alt={t('photoAlt', { index: index + 1 })}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="aspect-square w-full object-cover"
-                />
-              </li>
-            ))}
+            {report.photo_urls.map((path, index) => {
+              const url = resolveApiUrl(publicConfig.apiUrl, path);
+              return (
+                <li key={path} className="overflow-hidden rounded-md bg-surface-container">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- foto utente da storage esterno */}
+                  <img
+                    src={url}
+                    alt={t('photoAlt', { index: index + 1 })}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="aspect-square w-full object-cover"
+                  />
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}

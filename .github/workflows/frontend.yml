@@ -29,15 +29,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: Installa dipendenze
         id: install
-        run: pnpm install --no-frozen-lockfile
-      - name: Salva il lockfile generato
-        if: ${{ hashFiles('frontend/pnpm-lock.yaml') != '' }}
-        uses: actions/upload-artifact@v5
-        with:
-          name: pnpm-lock
-          path: frontend/pnpm-lock.yaml
+        run: pnpm install --frozen-lockfile
       - name: Lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm lint

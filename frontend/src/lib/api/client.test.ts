@@ -1,74 +1,133 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildUrl, createApiClient } from './client';
 import { ApiError, isApiError } from './errors';
-import { createReportsApi, isSafeReportId } from './reports';
+import { createReportsApi, isSafeReportId, resolveApiUrl } from './reports';
 import { nearbyReportsSchema, reportSchema } from './schemas';
 
-const SAMPLE = {
+/**
+ * Payload copiato dalla forma esatta di `ReportOut` del backend (schemas.py + presenters.py),
+ * come lo vede un cittadino: posizione arrotondata, nessun reporter_id/assignee_id.
+ */
+const REPORT_OUT = {
   id: 'abc123',
-  status: 'submitted',
-  location: { lat: 45.5126, lon: 9.6366 },
+  status: 'verified',
+  location: { lat: 45.513, lon: 9.637, precise: false },
+  description: 'Tre sacchi neri accanto alla roggia',
+  photo_urls: ['/v1/photos/reports/abc123/0.webp'],
+  after_photo_url: null,
+  classification: {
+    category: 'plastic',
+    confidence: 0.87,
+    volume: 'medium',
+    packaging: 'bagged',
+    labels: ['bag', 'plastic bottle'],
+    by_human: false,
+    needs_human_review: false,
+    model_version: 'stub-1',
+  },
+  needs_human_review: false,
+  is_hazardous: false,
+  priority: 42,
+  advice: {
+    destination: 'door_to_door',
+    citizen_can_handle: true,
+    i18n_key: 'disposal.plastic',
+    safety_notes: ['safety.gloves'],
+  },
+  confirmations: 2,
   submitted_at: '2026-12-02T10:00:00Z',
   updated_at: '2026-12-02T10:05:00+00:00',
+  cleaned_at: null,
+  rejection_reason: null,
+  is_mine: false,
+  confirmed_by_me: false,
+  assigned_to_me: false,
+  reporter_id: null,
+  assignee_id: null,
+};
+
+/** Variante minima: tutto ciò che è nullable vale null (segnalazione appena inviata). */
+const SAMPLE = {
+  ...REPORT_OUT,
+  status: 'submitted',
+  description: '',
+  photo_urls: [],
+  classification: null,
+  advice: null,
+  priority: null,
+  confirmations: 0,
 };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-function clientWith(fetchMock: ReturnType<typeof vi.fn>) {
-  return createApiClient({
-    baseUrl: 'http://api.test/',
-    fetch: fetchMock as unknown as typeof fetch,
-  });
+type FetchMock = ReturnType<typeof vi.fn<typeof fetch>>;
+
+function mockFetch(respond: () => Response | Promise<Response>): FetchMock {
+  return vi.fn<typeof fetch>(async () => respond());
+}
+
+function clientWith(fetchMock: FetchMock) {
+  return createApiClient({ baseUrl: 'http://api.test/', fetch: fetchMock });
+}
+
+function lastCall(fetchMock: FetchMock): { url: string; init: RequestInit } {
+  const call = fetchMock.mock.calls[0];
+  if (!call) throw new Error('fetch non chiamata');
+  return { url: String(call[0]), init: call[1] ?? {} };
 }
 
 describe('schemi Zod', () => {
-  it('applica i valori di default a una segnalazione minima', () => {
-    const report = reportSchema.parse(SAMPLE);
-    expect(report.description).toBe('');
-    expect(report.photo_urls).toEqual([]);
-    expect(report.classification).toBeNull();
-    expect(report.advice).toBeNull();
-    expect(report.confirmations).toBe(0);
+  it('fa il parse di un payload ReportOut completo', () => {
+    const report = reportSchema.parse(REPORT_OUT);
+    expect(report.location).toEqual({ lat: 45.513, lon: 9.637, precise: false });
+    expect(report.photo_urls).toEqual(['/v1/photos/reports/abc123/0.webp']);
+    expect(report.classification?.labels).toEqual(['bag', 'plastic bottle']);
+    expect(report.classification?.model_version).toBe('stub-1');
+    expect(report.advice?.safety_notes).toEqual(['safety.gloves']);
+    expect(report.priority).toBe(42);
+    expect(report.reporter_id).toBeNull();
+  });
+
+  it('accetta i campi nullable a null e le viste riservate al Comune', () => {
+    expect(reportSchema.parse(SAMPLE).classification).toBeNull();
+    const authority = reportSchema.parse({
+      ...REPORT_OUT,
+      status: 'cleaned',
+      location: { lat: 45.51263, lon: 9.63661, precise: true },
+      after_photo_url: '/v1/photos/reports/abc123/after.webp',
+      cleaned_at: '2026-12-03T08:00:00Z',
+      is_mine: true,
+      assigned_to_me: true,
+      reporter_id: 'user-1',
+      assignee_id: 'user-2',
+    });
+    expect(authority.location.precise).toBe(true);
+    expect(authority.reporter_id).toBe('user-1');
+    expect(authority.after_photo_url).toBe('/v1/photos/reports/abc123/after.webp');
+  });
+
+  it('rifiuta un payload a cui manca un campo del contratto', () => {
+    const incomplete: Partial<typeof REPORT_OUT> = { ...REPORT_OUT };
+    delete incomplete.is_mine;
+    expect(reportSchema.safeParse(incomplete).success).toBe(false);
+    expect(reportSchema.safeParse({ ...REPORT_OUT, location: { lat: 1, lon: 2 } }).success).toBe(
+      false,
+    );
   });
 
   it('rifiuta stati, categorie e coordinate non valide', () => {
-    expect(reportSchema.safeParse({ ...SAMPLE, status: 'boh' }).success).toBe(false);
-    expect(reportSchema.safeParse({ ...SAMPLE, location: { lat: 100, lon: 0 } }).success).toBe(
-      false,
-    );
+    expect(reportSchema.safeParse({ ...REPORT_OUT, status: 'boh' }).success).toBe(false);
+    expect(
+      reportSchema.safeParse({ ...REPORT_OUT, location: { lat: 100, lon: 0, precise: false } })
+        .success,
+    ).toBe(false);
     expect(
       reportSchema.safeParse({
-        ...SAMPLE,
-        classification: {
-          category: 'plutonio',
-          confidence: 0.5,
-          volume: 'small',
-          packaging: 'loose',
-        },
+        ...REPORT_OUT,
+        classification: { ...REPORT_OUT.classification, category: 'plutonio' },
       }).success,
     ).toBe(false);
-  });
-
-  it('accetta una classificazione e un consiglio completi', () => {
-    const parsed = reportSchema.parse({
-      ...SAMPLE,
-      classification: {
-        category: 'plastic',
-        confidence: 0.9,
-        volume: 'small',
-        packaging: 'bagged',
-      },
-      advice: {
-        destination: 'door_to_door',
-        citizen_can_handle: true,
-        i18n_key: 'disposal.plastic',
-        safety_notes: ['safety.gloves'],
-      },
-      priority: 42,
-    });
-    expect(parsed.classification?.needs_human_review).toBe(false);
-    expect(parsed.advice?.safety_notes).toEqual(['safety.gloves']);
   });
 });
 
@@ -83,14 +142,14 @@ describe('createApiClient', () => {
   });
 
   it('valida la risposta con lo schema Zod', async () => {
-    const fetchMock = vi.fn(async () => json({ items: [SAMPLE] }));
+    const fetchMock = mockFetch(() => json({ items: [REPORT_OUT] }));
     const data = await clientWith(fetchMock).request('/v1/reports', nearbyReportsSchema);
     expect(data.items).toHaveLength(1);
     expect(data.items[0]?.id).toBe('abc123');
   });
 
   it('traduce la busta { error: { code, message } } in ApiError', async () => {
-    const fetchMock = vi.fn(async () =>
+    const fetchMock = mockFetch(() =>
       json({ error: { code: 'report.photo_required', message: 'Serve almeno una foto' } }, 422),
     );
     const error = await clientWith(fetchMock)
@@ -105,7 +164,7 @@ describe('createApiClient', () => {
   });
 
   it('con un errore senza busta usa un codice generico', async () => {
-    const fetchMock = vi.fn(async () => new Response('<html>Bad gateway</html>', { status: 502 }));
+    const fetchMock = mockFetch(() => new Response('<html>Bad gateway</html>', { status: 502 }));
     const error = (await clientWith(fetchMock)
       .request('/v1/reports', nearbyReportsSchema)
       .catch((e: unknown) => e)) as ApiError;
@@ -115,7 +174,7 @@ describe('createApiClient', () => {
   });
 
   it('una risposta che non rispetta lo schema è invalid_response', async () => {
-    const fetchMock = vi.fn(async () => json({ items: [{ id: 1 }] }));
+    const fetchMock = mockFetch(() => json({ items: [{ id: 1 }] }));
     const error = (await clientWith(fetchMock)
       .request('/v1/reports', nearbyReportsSchema)
       .catch((e: unknown) => e)) as ApiError;
@@ -123,7 +182,7 @@ describe('createApiClient', () => {
   });
 
   it('un errore di rete diventa network_error', async () => {
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = mockFetch(() => {
       throw new TypeError('Failed to fetch');
     });
     const error = (await clientWith(fetchMock)
@@ -135,19 +194,28 @@ describe('createApiClient', () => {
 });
 
 describe('API segnalazioni', () => {
-  it('listNearby manda lat, lon e raggio', async () => {
-    const fetchMock = vi.fn(async () => json({ items: [] }));
+  it('listNearby chiama GET /v1/reports/nearby con lat, lon, raggio, stati e limite', async () => {
+    const fetchMock = mockFetch(() => json({ items: [] }));
     const api = createReportsApi(clientWith(fetchMock));
-    await api.listNearby({ center: { lat: 45.5126, lon: 9.6366 }, radiusM: 3000 });
-    const calledUrl = String(fetchMock.mock.calls[0]?.[0]);
-    expect(calledUrl).toContain('/v1/reports?');
-    expect(calledUrl).toContain('lat=45.5126');
-    expect(calledUrl).toContain('lon=9.6366');
-    expect(calledUrl).toContain('radius_m=3000');
+    await api.listNearby({
+      center: { lat: 45.5126, lon: 9.6366 },
+      radiusM: 3000,
+      statuses: ['submitted', 'verified'],
+      limit: 50,
+    });
+    const { url, init } = lastCall(fetchMock);
+    expect(init.method).toBe('GET');
+    expect(url.startsWith('http://api.test/v1/reports/nearby?')).toBe(true);
+    const params = new URL(url).searchParams;
+    expect(params.get('lat')).toBe('45.5126');
+    expect(params.get('lon')).toBe('9.6366');
+    expect(params.get('radius_m')).toBe('3000');
+    expect(params.getAll('status')).toEqual(['submitted', 'verified']);
+    expect(params.get('limit')).toBe('50');
   });
 
   it('get rifiuta id che non sono sicuri da mettere in un percorso', async () => {
-    const fetchMock = vi.fn(async () => json(SAMPLE));
+    const fetchMock = mockFetch(() => json(REPORT_OUT));
     const api = createReportsApi(clientWith(fetchMock));
     await expect(api.get('../admin')).rejects.toBeInstanceOf(RangeError);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -157,7 +225,7 @@ describe('API segnalazioni', () => {
   });
 
   it('create invia un multipart con foto e campi', async () => {
-    const fetchMock = vi.fn(async () => json(SAMPLE, 201));
+    const fetchMock = mockFetch(() => json(REPORT_OUT, 201));
     const api = createReportsApi(clientWith(fetchMock));
     const photo = new File(['x'], 'foto.webp', { type: 'image/webp' });
     await api.create({
@@ -168,16 +236,68 @@ describe('API segnalazioni', () => {
       description: '  tanti sacchi  ',
       anonymous: true,
     });
-    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    const { url, init } = lastCall(fetchMock);
+    expect(url).toBe('http://api.test/v1/reports');
     expect(init.method).toBe('POST');
     const form = init.body as FormData;
     expect(form.getAll('photos')).toHaveLength(1);
     expect(form.get('lat')).toBe('45.5');
+    expect(form.get('lon')).toBe('9.6');
+    expect(form.get('description')).toBe('tanti sacchi');
+    // Non ancora letti dal backend (TODO nel client): il contratto è pronto.
     expect(form.get('category_hint')).toBe('plastic');
     expect(form.get('severity')).toBe('critical');
-    expect(form.get('description')).toBe('tanti sacchi');
     expect(form.get('anonymous')).toBe('true');
     // il Content-Type multipart (con boundary) lo imposta il browser
     expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+  });
+
+  const simpleActions: ['confirm' | 'takeCharge' | 'close', string][] = [
+    ['confirm', 'confirm'],
+    ['takeCharge', 'take-charge'],
+    ['close', 'close'],
+  ];
+  it.each(simpleActions)('%s fa POST su /{id}/%s', async (method, segment) => {
+    const fetchMock = mockFetch(() => json(REPORT_OUT));
+    const api = createReportsApi(clientWith(fetchMock));
+    const report = await api[method]('abc123');
+    const { url, init } = lastCall(fetchMock);
+    expect(url).toBe(`http://api.test/v1/reports/abc123/${segment}`);
+    expect(init.method).toBe('POST');
+    expect(report.id).toBe('abc123');
+  });
+
+  it('markCleaned manda la foto nel campo "photo"', async () => {
+    const fetchMock = mockFetch(() => json(REPORT_OUT));
+    const api = createReportsApi(clientWith(fetchMock));
+    await api.markCleaned('abc123', new File(['x'], 'dopo.webp', { type: 'image/webp' }));
+    const { url, init } = lastCall(fetchMock);
+    expect(url).toBe('http://api.test/v1/reports/abc123/cleaned');
+    expect((init.body as FormData).getAll('photo')).toHaveLength(1);
+  });
+
+  it('reject manda { reason } in JSON', async () => {
+    const fetchMock = mockFetch(() => json(REPORT_OUT));
+    const api = createReportsApi(clientWith(fetchMock));
+    await api.reject('abc123', 'Non è un rifiuto abbandonato');
+    const { url, init } = lastCall(fetchMock);
+    expect(url).toBe('http://api.test/v1/reports/abc123/reject');
+    expect(JSON.parse(String(init.body))).toEqual({ reason: 'Non è un rifiuto abbandonato' });
+  });
+
+  it('le azioni rifiutano id non sicuri senza chiamare la rete', async () => {
+    const fetchMock = mockFetch(() => json(REPORT_OUT));
+    const api = createReportsApi(clientWith(fetchMock));
+    await expect(api.confirm('../x')).rejects.toBeInstanceOf(RangeError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('resolveApiUrl rende assoluti i percorsi delle foto', () => {
+    expect(resolveApiUrl('http://api.test/', '/v1/photos/a.webp')).toBe(
+      'http://api.test/v1/photos/a.webp',
+    );
+    expect(resolveApiUrl('http://api.test', 'https://cdn.test/a.webp')).toBe(
+      'https://cdn.test/a.webp',
+    );
   });
 });

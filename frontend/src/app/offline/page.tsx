@@ -21,7 +21,11 @@ export default async function OfflinePage() {
       <Icon name="cloud_off" size="3rem" className="text-on-surface-variant" />
       <h1 className="type-headline-lg-mobile text-on-surface">{t('title')}</h1>
       <p className="type-body-lg text-on-surface-variant">{t('body')}</p>
-      {/* Link normale (ricarica completa): è ciò che serve per riprovare la rete. */}
+      {/*
+        Volutamente un <a> e non <Link>: offline serve una navigazione completa, che passa dal
+        service worker e dalla rete; con Link il router client riuserebbe lo stato già in memoria.
+      */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- ricarica completa voluta */}
       <a href="/" className={buttonStyles({ size: 'lg' })}>
         {t('retry')}
       </a>

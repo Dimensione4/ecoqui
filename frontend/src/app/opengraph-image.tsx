@@ -25,7 +25,7 @@ export default async function OpengraphImage() {
         color: '#005823',
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- Satori (ImageResponse), non il DOM */}
+      {/* Satori (ImageResponse) non è il DOM: qui <img> è il solo modo di inserire l'immagine. */}
       <img src={src} width={280} height={280} alt="" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ fontSize: 132, fontWeight: 800, color: '#137333', lineHeight: 1 }}>

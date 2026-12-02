@@ -11,6 +11,7 @@ export interface ToggleProps extends Omit<
 
 /** Interruttore: un <input type="checkbox" role="switch"> nativo con etichetta cliccabile. */
 export function Toggle({ label, hint, className, ...input }: ToggleProps) {
+  const labelId = useId();
   const hintId = useId();
   return (
     <label
@@ -20,7 +21,9 @@ export function Toggle({ label, hint, className, ...input }: ToggleProps) {
       )}
     >
       <span className="flex-1">
-        <span className="block type-title-md text-on-surface">{label}</span>
+        <span id={labelId} className="block type-title-md text-on-surface">
+          {label}
+        </span>
         {hint ? (
           <span id={hintId} className="block type-body-md text-on-surface-variant">
             {hint}
@@ -31,6 +34,9 @@ export function Toggle({ label, hint, className, ...input }: ToggleProps) {
         type="checkbox"
         role="switch"
         className="peer sr-only"
+        // Il nome accessibile è solo l'etichetta: la descrizione sta dentro <label> e altrimenti
+        // finirebbe nel nome. aria-labelledby ha la precedenza sul contenuto del <label>.
+        aria-labelledby={labelId}
         aria-describedby={hint ? hintId : undefined}
         {...input}
       />
