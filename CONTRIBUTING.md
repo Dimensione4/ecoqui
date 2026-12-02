@@ -22,3 +22,7 @@ Grazie! Qualche regola per mantenere il progetto pulito.
 cd backend && uv run ruff check . && uv run mypy && uv run lint-imports && uv run pytest
 cd frontend && pnpm lint && pnpm typecheck && pnpm test
 ```
+
+## Licenza dei contributi
+
+Inviando una pull request accetti che il tuo contributo sia distribuito con la stessa licenza del progetto ([PolyForm Noncommercial 1.0.0](LICENSE.md)) e che l'autore del progetto possa concederlo anche con licenze commerciali dedicate.

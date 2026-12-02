@@ -1,58 +1,132 @@
 <p align="center">
-  <img src="frontend/public/brand/logo.svg" alt="Ecoqui" width="96" height="96">
+  <img src="docs/assets/banner.svg" alt="Ecoqui — Ecco qui: lo vedi, lo segnali, si ripulisce." width="100%">
 </p>
 
-<h1 align="center">Ecoqui</h1>
-<p align="center"><strong>Ecco qui: lo vedi, lo segnali, si ripulisce.</strong></p>
+<p align="center">
+  <a href="#licenza"><img alt="Licenza: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/licenza-PolyForm%20Noncommercial-005823?style=for-the-badge"></a>
+  <img alt="PWA mobile first" src="https://img.shields.io/badge/PWA-mobile%20first-137333?style=for-the-badge">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-181c20?style=for-the-badge&logo=nextdotjs&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.13-006e2c?style=for-the-badge&logo=fastapi&logoColor=white">
+  <img alt="Mappe OpenStreetMap" src="https://img.shields.io/badge/mappe-OpenStreetMap-0060ca?style=for-the-badge&logo=openstreetmap&logoColor=white">
+  <img alt="Nato a Bariano (BG)" src="https://img.shields.io/badge/nato%20a-Bariano%20(BG)-34a853?style=for-the-badge">
+</p>
 
-Ecoqui è una **web app installabile (PWA)**, open source, per segnalare i rifiuti abbandonati nei campi, nei fossi e lungo i sentieri. Basta una foto: l'AI riconosce il tipo di rifiuto, l'app spiega dove va portato e Comune e volontari si organizzano per ripulire. Il primo pilota è previsto a **Bariano (BG)**.
+<p align="center">
+  <b>Ecoqui</b> è la web app installabile che trasforma un sacco abbandonato in un problema risolto.<br>
+  Fotografi, l'AI riconosce il rifiuto, l'app ti dice dove va, e Comune e volontari lo fanno sparire.
+</p>
 
-> Progetto di [Dimensione 4](https://dimensione4.it) di Dario Marco Bellini, sviluppato alla luce del sole.
+---
 
-## Come funziona
+## 🌱 Perché nasce Ecoqui
 
-1. **Fotografa.** La posizione GPS si rileva da sola. Dalle foto vengono tolti i metadati e agli altri cittadini viene mostrata una posizione arrotondata.
-2. **L'AI classifica.** Plastica, vetro, RAEE, ingombranti, inerti, pneumatici, pericolosi… con quantità e confezionamento (sparso, in sacchi, in secchi).
-3. **Ecoqui consiglia dove va.** Porta a porta, centro di raccolta, ritiro su prenotazione o intervento del Comune. Le regole sono deterministiche e leggibili: l'AI suggerisce *cosa* è il rifiuto, mai *cosa fare* con i rifiuti pericolosi.
-4. **La comunità verifica.** Tre conferme indipendenti, oppure il Comune, rendono la segnalazione "verificata".
-5. **Qualcuno ripulisce.** Un volontario o il Comune la prende in carico e la chiude con la foto del "dopo". Amianto e sostanze chimiche: solo il Comune.
+Basta una passeggiata in campagna per trovarli: sacchi lasciati ai bordi dei campi, secchi di vernice dietro una siepe, pneumatici nel fosso, un materasso lungo la roggia. Spesso chi li trova vorrebbe fare qualcosa, ma non sa **a chi dirlo**, **se può toccarli** e **dove vanno portati**. Così il rifiuto resta lì, e intanto ne arrivano altri.
 
-## Architettura
+Ecoqui nasce per accorciare la distanza tra *"guarda qui"* e *"fatto, è pulito"*:
+
+- **per il cittadino**, che con una foto segnala in 30 secondi e scopre subito se quel rifiuto va nel porta a porta, al centro di raccolta o se è meglio non toccarlo affatto;
+- **per i volontari**, che vedono sulla mappa cosa c'è da ripulire vicino a casa e possono organizzarsi, anche in occasione di giornate ecologiche e feste di paese;
+- **per il Comune**, che riceve segnalazioni già verificate, classificate e messe in ordine di priorità, al posto di telefonate e foto sparse su WhatsApp.
+
+Il primo obiettivo è il **Comune di Bariano (BG)**: un pilota reale, misurabile, da presentare poi ai Comuni vicini e alla Regione. Il progetto è sviluppato **alla luce del sole**, con il codice aperto qui, perché chiunque possa verificarlo, studiarlo e contribuire.
+
+## ✨ Cosa fa l'app
+
+| | |
+|---|---|
+| 🗺️ **Mappa viva** | Tutte le segnalazioni intorno a te, su una mappa libera e aggiornata (OpenStreetMap) con stile Ecoqui e vista satellitare da ortofoto aperte. |
+| 📸 **Segnala in 3 passi** | Foto → dettagli → invio. Il GPS si rileva da solo e la descrizione è facoltativa. |
+| 🤖 **Riconoscimento AI** | Plastica, vetro, carta, RAEE, ingombranti, inerti, pneumatici, pericolosi… con stima della quantità e di come è confezionato (sparso, in sacchi, in secchi). |
+| ♻️ **Dove lo butto?** | Ti dice se va nel porta a porta, al centro di raccolta o al ritiro su prenotazione, oppure se serve l'intervento del Comune. Per amianto e sostanze chimiche la risposta è sempre una: **non toccare**. |
+| ✅ **Verifica della comunità** | Tre conferme di altri cittadini, oppure quella del Comune, rendono una segnalazione "verificata". Niente spam, niente doppioni. |
+| 🧤 **Ci penso io** | Un volontario prende in carico la pulizia e la chiude con la foto del "dopo". Il prima e il dopo restano visibili a tutti. |
+| 🏛️ **Pannello per il Comune** | Priorità d'intervento da 0 a 100 con criteri trasparenti: pericolosità, quantità, vicinanza a rogge e scuole, conferme, anzianità. |
+| 🏅 **EcoPunti** | Chi segnala e chi ripulisce accumula punti: la cura del territorio diventa un gioco di squadra. |
+
+> Alcune funzioni sono ancora in sviluppo: lo stato aggiornato è nella [roadmap](#️-roadmap).
+
+Ecoqui è pensata **per tutte le età**: pulsanti grandi, testi chiari, una sola azione principale per schermata e piena compatibilità con il testo ingrandito del telefono. Si installa dal browser come un'app, senza passare dagli store.
+
+## 🔐 Privacy e sicurezza, prima di tutto
+
+- **Le tue foto non raccontano dove abiti.** Dalle immagini vengono tolti tutti i metadati (EXIF/GPS) prima del salvataggio.
+- **Posizione pubblica arrotondata** a circa 100 m. Quella esatta la vedono solo il Comune e chi ripulisce.
+- **Chi segnala resta riservato**: agli altri cittadini non viene mai mostrato.
+- **L'AI propone, le regole decidono.** Cosa fare con un rifiuto lo stabiliscono regole scritte, testate e leggibili, non il modello. Un errore dell'AI non può mai diventare un consiglio pericoloso.
+- Autenticazione con firme asimmetriche, header di sicurezza, rate limiting, controlli automatici sulle dipendenze e analisi statica a ogni modifica. Dettagli in [SECURITY.md](SECURITY.md).
+
+## 🧭 Come è costruita
+
+```mermaid
+flowchart LR
+  subgraph App["📱 PWA · Next.js 16"]
+    UI[Schermate mobile first] --> Map[MapLibre + OSM]
+  end
+  subgraph API["🐍 API · FastAPI"]
+    HTTP[Adapter HTTP] --> UC[Casi d'uso]
+    UC --> D[(Dominio<br/>regole pure)]
+    UC --> P{{Porte}}
+    P --> DB[(PostgreSQL + PostGIS)]
+    P --> AI[Classificatore AI]
+    P --> PH[Storage foto ripulite]
+  end
+  App -- HTTPS / JSON --> HTTP
+```
 
 | Parte | Tecnologie |
 |---|---|
-| `frontend/` | Next.js 16 (App Router, SSR/SSG per la SEO), React 19, TypeScript strict, Tailwind v4, next-intl (italiano di default), MapLibre + OpenStreetMap (PMTiles), Serwist (PWA offline) |
-| `backend/` | Python 3.13, FastAPI, architettura esagonale + DDD, PostgreSQL/PostGIS, PydanticAI per la visione (provider intercambiabile) |
-| Qualità | TDD, mypy strict, ruff, confini architetturali verificati con import-linter, CodeQL, bandit, pip-audit, Dependabot |
+| `frontend/` | Next.js 16 (App Router, SSR per la SEO), React 19, TypeScript strict, Tailwind CSS v4 con design token, next-intl (italiano di default), MapLibre GL + PMTiles, Serwist per l'offline |
+| `backend/` | Python 3.13, FastAPI, **architettura esagonale + DDD**, SQLAlchemy 2 + PostGIS, PydanticAI per la visione (provider intercambiabile) |
+| Qualità | **TDD**, mypy strict, ruff, confini architetturali verificati in CI con import-linter, CodeQL, bandit, pip-audit, Dependabot |
 
-Le decisioni sono documentate in [`docs/adr/`](docs/adr). Le regole di business sono in `backend/src/ecoqui/domain/` e sono testabili senza database.
+Le decisioni importanti sono documentate in [`docs/adr/`](docs/adr). Le regole di business vivono in [`backend/src/ecoqui/domain/`](backend/src/ecoqui/domain) e si testano in millisecondi, senza database.
 
-## Avvio rapido
+### Avvio rapido
 
 ```bash
-# backend
-cd backend && uv sync --all-extras --group dev && uv run pytest
-uv run uvicorn ecoqui.adapters.inbound.http.app:app --reload
+# API
+cd backend
+uv sync --all-extras --group dev
+uv run pytest
+uv run uvicorn ecoqui.config.app_factory:create_app --factory --reload
 
-# frontend
-cd frontend && pnpm install && pnpm dev
+# App
+cd frontend
+pnpm install
+pnpm dev
 ```
 
-## Roadmap
+## 🛣️ Roadmap
 
 - [x] Dominio delle segnalazioni, guida allo smaltimento, priorità d'intervento
-- [ ] API, PostGIS, upload sicuro delle foto, classificatore AI
-- [ ] App mobile: mappa, segnalazione in 3 passi, dettaglio, profilo e EcoPunti
-- [ ] Pannello per il Comune: priorità, costi evitati, esportazioni
+- [x] API sicura, PostGIS, foto senza metadati, classificatore AI
+- [ ] App mobile: mappa, segnalazione in 3 passi, dettaglio, profilo ed EcoPunti
+- [ ] Pannello per il Comune: priorità, statistiche, costi evitati, esportazioni
 - [ ] Giornate ecologiche e feste di paese con raccolta organizzata
 - [ ] Layout tablet e desktop
-- [ ] Mappa "nostra" con tile vettoriali proprie e ortofoto
-- [ ] Modello di visione addestrato sui dati raccolti (dataset aperto e anonimizzato)
+- [ ] Mappa "nostra": tile vettoriali proprie con dettagli dedicati al territorio
+- [ ] Modello di visione addestrato su un dataset aperto e anonimizzato
+- [ ] Pilota con il Comune di Bariano 🌾
 
-## Contribuire
+## 🤝 Contribuire
 
-Leggi [CONTRIBUTING.md](CONTRIBUTING.md). Per le vulnerabilità segui [SECURITY.md](SECURITY.md).
+Idee, segnalazioni di bug e pull request sono benvenute. Leggi prima [CONTRIBUTING.md](CONTRIBUTING.md). Per le vulnerabilità usa la [segnalazione privata](SECURITY.md), non le issue pubbliche.
 
 ## Licenza
 
-[AGPL-3.0-or-later](LICENSE): chiunque può usare, studiare e migliorare Ecoqui, ma chi lo offre come servizio deve condividere le proprie modifiche.
+Ecoqui è distribuito con licenza **[PolyForm Noncommercial 1.0.0](LICENSE.md)**: il codice è aperto e consultabile, ma **non è libero per usi commerciali**.
+
+| ✅ Puoi | ❌ Non puoi |
+|---|---|
+| studiarlo, provarlo, usarlo per progetti personali, didattici o di ricerca | venderlo, rivenderlo o offrirlo a pagamento, nemmeno modificato |
+| modificarlo e condividerlo per scopi non commerciali | usarlo dentro prodotti o servizi commerciali |
+| usarlo in associazioni ed enti non profit | togliere le note di copyright e il riferimento al progetto originale |
+
+Chi usa o ridistribuisce Ecoqui deve **mantenere le righe `Required Notice`** del file di licenza, che danno credito all'autore e al progetto originale. Per un uso commerciale o una licenza dedicata, contatta **[Dimensione 4](https://dimensione4.it)**.
+
+---
+
+<p align="center">
+  Ideato e sviluppato da <b>Dario Marco Bellini</b> · <a href="https://dimensione4.it">Dimensione 4</a><br>
+  <sub>Fatto con cura a Bariano, per ogni campo, fosso e sentiero che merita di tornare pulito. 🌿</sub>
+</p>
