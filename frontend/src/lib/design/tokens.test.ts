@@ -35,6 +35,13 @@ describe('generatore di token: CSS coerente con tokens.json', () => {
     }
   });
 
+  it('le spaziature non collidono con le taglie di Tailwind (max-w-md resta 28rem)', () => {
+    // In Tailwind v4 un token --spacing-md ridefinirebbe max-w-md / w-md a 1rem
+    // e schiaccerebbe i contenitori (bug visto negli screenshot del 2026-12-02).
+    expect(generated.css).not.toMatch(/--spacing-(xs|sm|md|lg|xl|[2-7]xl):/);
+    expect(generated.css).toContain('--spacing-space-md: 1rem;');
+  });
+
   it('spaziature e raggi sono in rem (seguono il testo ingrandito)', () => {
     expect(generated.css).toContain('--spacing-touch-target: 3rem;');
     expect(generated.css).toContain('--spacing-gutter: 1rem;');

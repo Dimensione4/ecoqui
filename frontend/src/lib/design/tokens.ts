@@ -252,11 +252,11 @@ export const typography = {
 } as const;
 
 export const spacing = {
-  "xs": "0.25rem",
-  "sm": "0.5rem",
-  "md": "1rem",
-  "lg": "1.5rem",
-  "xl": "2rem",
+  "space-xs": "0.25rem",
+  "space-sm": "0.5rem",
+  "space-md": "1rem",
+  "space-lg": "1.5rem",
+  "space-xl": "2rem",
   "margin": "1rem",
   "gutter": "1rem",
   "margin-tablet": "2rem",
