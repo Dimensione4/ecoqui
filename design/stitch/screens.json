@@ -1,0 +1,310 @@
+[
+  {
+    "id": "e8225c26cd684fd5b6cd0f63e588bc86",
+    "title": "EcoTrace - Report Waste Interface",
+    "description": "",
+    "width": "780",
+    "height": "2668",
+    "files": {
+      "html": "ecotrace-report-waste-interface-e8225c.html",
+      "png": "ecotrace-report-waste-interface-e8225c.png"
+    }
+  },
+  {
+    "id": "9cd1a97a2b65474e91c9c3e805e0e432",
+    "title": "EcoTrace - Map & Geolocation",
+    "description": "",
+    "width": "780",
+    "height": "1816",
+    "files": {
+      "html": "ecotrace-map-geolocation-9cd1a9.html",
+      "png": "ecotrace-map-geolocation-9cd1a9.png"
+    }
+  },
+  {
+    "id": "88d125a57e05429992486a9070c2b425",
+    "title": "EcoTrace - Municipality Operations Dashboard",
+    "description": "",
+    "width": "780",
+    "height": "3036",
+    "files": {
+      "html": "ecotrace-municipality-operations-dashboard-88d125.html",
+      "png": "ecotrace-municipality-operations-dashboard-88d125.png"
+    }
+  },
+  {
+    "id": "8ef62414adbb45cfaf4cd53c12f67589",
+    "title": "EcoTrace - Volunteer Cleanup Hub",
+    "description": "",
+    "width": "780",
+    "height": "4000",
+    "files": {
+      "html": "ecotrace-volunteer-cleanup-hub-8ef624.html",
+      "png": "ecotrace-volunteer-cleanup-hub-8ef624.png"
+    }
+  },
+  {
+    "id": "1cbe0621ca1e49cf89862f873678b219",
+    "title": "EcoTrace - Municipality Dashboard",
+    "description": "",
+    "width": "780",
+    "height": "3766",
+    "files": {
+      "html": "ecotrace-municipality-dashboard-1cbe06.html",
+      "png": "ecotrace-municipality-dashboard-1cbe06.png"
+    }
+  },
+  {
+    "id": "7cdfd5f691ce407f9359f2d2f7cff09c",
+    "title": "EcoTrace - Volunteer Community",
+    "description": "",
+    "width": "780",
+    "height": "4214",
+    "files": {
+      "html": "ecotrace-volunteer-community-7cdfd5.html",
+      "png": "ecotrace-volunteer-community-7cdfd5.png"
+    }
+  },
+  {
+    "id": "8f76951fdcb04b37a26719dc7ce27da3",
+    "title": "EcoTrace - Report Waste (EN)",
+    "description": "",
+    "width": "780",
+    "height": "2486",
+    "files": {
+      "html": "ecotrace-report-waste-en-8f7695.html",
+      "png": "ecotrace-report-waste-en-8f7695.png"
+    }
+  },
+  {
+    "id": "bba7bede3bad435dbae9a214d9f9d47b",
+    "title": "EcoTrace - Map (EN)",
+    "description": "",
+    "width": "780",
+    "height": "1832",
+    "files": {
+      "html": "ecotrace-map-en-bba7be.html",
+      "png": "ecotrace-map-en-bba7be.png"
+    }
+  },
+  {
+    "id": "18632876ff234bc08756059430c838be",
+    "title": "EcoTrace - Municipality Dashboard (EN)",
+    "description": "",
+    "width": "780",
+    "height": "3352",
+    "files": {
+      "html": "ecotrace-municipality-dashboard-en-186328.html",
+      "png": "ecotrace-municipality-dashboard-en-186328.png"
+    }
+  },
+  {
+    "id": "7b6f83f49646445dad07d3783a17e705",
+    "title": "EcoTrace - Volunteer Hub (EN)",
+    "description": "",
+    "width": "780",
+    "height": "3776",
+    "files": {
+      "html": "ecotrace-volunteer-hub-en-7b6f83.html",
+      "png": "ecotrace-volunteer-hub-en-7b6f83.png"
+    }
+  },
+  {
+    "id": "721a759dce264c759790cc142b0d04c3",
+    "title": "EcoTrace - Mappa (IT)",
+    "description": "",
+    "width": "780",
+    "height": "1832",
+    "files": {
+      "html": "ecotrace-mappa-it-721a75.html",
+      "png": "ecotrace-mappa-it-721a75.png"
+    }
+  },
+  {
+    "id": "d70f5100387e4665bcac1ae959cbe922",
+    "title": "EcoTrace - Segnala Rifiuto (IT)",
+    "description": "",
+    "width": "780",
+    "height": "2960",
+    "files": {
+      "html": "ecotrace-segnala-rifiuto-it-d70f51.html",
+      "png": "ecotrace-segnala-rifiuto-it-d70f51.png"
+    }
+  },
+  {
+    "id": "402b5728daa645a4b29326d610423621",
+    "title": "EcoTrace - Dashboard Municipale (IT)",
+    "description": "",
+    "width": "780",
+    "height": "3534",
+    "files": {
+      "html": "ecotrace-dashboard-municipale-it-402b57.html",
+      "png": "ecotrace-dashboard-municipale-it-402b57.png"
+    }
+  },
+  {
+    "id": "a3d1f56bc18f411ba901d9d5d83503cb",
+    "title": "EcoTrace - Hub Volontari (IT)",
+    "description": "",
+    "width": "780",
+    "height": "4210",
+    "files": {
+      "html": "ecotrace-hub-volontari-it-a3d1f5.html",
+      "png": "ecotrace-hub-volontari-it-a3d1f5.png"
+    }
+  },
+  {
+    "id": "bd77595269484ee094bd4611adf339ee",
+    "title": "EcoTrace - Welcome (EN)",
+    "description": "",
+    "width": "780",
+    "height": "1768",
+    "files": {
+      "html": "ecotrace-welcome-en-bd7759.html",
+      "png": "ecotrace-welcome-en-bd7759.png"
+    }
+  },
+  {
+    "id": "2bca0b8f30504ffdb6bab635d469e8ef",
+    "title": "EcoTrace - Benvenuto (IT)",
+    "description": "",
+    "width": "780",
+    "height": "1768",
+    "files": {
+      "html": "ecotrace-benvenuto-it-2bca0b.html",
+      "png": "ecotrace-benvenuto-it-2bca0b.png"
+    }
+  },
+  {
+    "id": "7097d7691a314f7ba001e4737959915f",
+    "title": "EcoTrace - Authentication (EN)",
+    "description": "",
+    "width": "780",
+    "height": "1842",
+    "files": {
+      "html": "ecotrace-authentication-en-7097d7.html",
+      "png": "ecotrace-authentication-en-7097d7.png"
+    }
+  },
+  {
+    "id": "c58c8f7d964f4532a041974a49f9e95b",
+    "title": "EcoTrace - Legal & Privacy (EN)",
+    "description": "",
+    "width": "780",
+    "height": "2012",
+    "files": {
+      "html": "ecotrace-legal-privacy-en-c58c8f.html",
+      "png": "ecotrace-legal-privacy-en-c58c8f.png"
+    }
+  },
+  {
+    "id": "a8e477912c294d32a0adb46571b623c8",
+    "title": "EcoTrace - Note Legali (IT)",
+    "description": "",
+    "width": "780",
+    "height": "4716",
+    "files": {
+      "html": "ecotrace-note-legali-it-a8e477.html",
+      "png": "ecotrace-note-legali-it-a8e477.png"
+    }
+  },
+  {
+    "id": "93b89ae2253a479bad6c6cb362f163b0",
+    "title": "EcoTrace - Autenticazione (IT)",
+    "description": "",
+    "width": "780",
+    "height": "2004",
+    "files": {
+      "html": "ecotrace-autenticazione-it-93b89a.html",
+      "png": "ecotrace-autenticazione-it-93b89a.png"
+    }
+  },
+  {
+    "id": "de976146f58840cc9c0ea397d9412e07",
+    "title": "EcoTrace - Account & Settings (EN)",
+    "description": "",
+    "width": "780",
+    "height": "3722",
+    "files": {
+      "html": "ecotrace-account-settings-en-de9761.html",
+      "png": "ecotrace-account-settings-en-de9761.png"
+    }
+  },
+  {
+    "id": "d23d2dd1eddd4eeca43a33e9a1e07cfb",
+    "title": "EcoTrace - Account e Impostazioni (IT)",
+    "description": "",
+    "width": "780",
+    "height": "4140",
+    "files": {
+      "html": "ecotrace-account-e-impostazioni-it-d23d2d.html",
+      "png": "ecotrace-account-e-impostazioni-it-d23d2d.png"
+    }
+  },
+  {
+    "id": "053fa42b4b3d46cc98b25a77ff6960b5",
+    "title": "EcoTrace Civic Logo",
+    "description": "",
+    "width": "512",
+    "height": "512",
+    "files": {
+      "html": "ecotrace-civic-logo-053fa4.html",
+      "png": "ecotrace-civic-logo-053fa4.png"
+    }
+  },
+  {
+    "id": "6d8df6d3093e40c28b8b2bade35581f2",
+    "title": "EcoTrace Logo - Proposta 2 (Monogramma ET Circolare)",
+    "description": "",
+    "width": "100",
+    "height": "100",
+    "files": {
+      "html": "ecotrace-logo-proposta-2-monogramma-et-circolare-6d8df6.html",
+      "png": "ecotrace-logo-proposta-2-monogramma-et-circolare-6d8df6.png"
+    }
+  },
+  {
+    "id": "3a7e13708a6f4f1f8950b8bc7877c19c",
+    "title": "EcoTrace Logo - Proposta 1 (Pin & Foglia)",
+    "description": "",
+    "width": "100",
+    "height": "100",
+    "files": {
+      "html": "ecotrace-logo-proposta-1-pin-foglia-3a7e13.html",
+      "png": "ecotrace-logo-proposta-1-pin-foglia-3a7e13.png"
+    }
+  },
+  {
+    "id": "1e93111fdcc44b7d9364320b094340a3",
+    "title": "EcoTrace Logo - Proposta 3 (Custodia Civica & Germoglio)",
+    "description": "",
+    "width": "100",
+    "height": "100",
+    "files": {
+      "html": "ecotrace-logo-proposta-3-custodia-civica-germoglio-1e9311.html",
+      "png": "ecotrace-logo-proposta-3-custodia-civica-germoglio-1e9311.png"
+    }
+  },
+  {
+    "id": "1a7d29366d6b401ba34942ebb2a00b44",
+    "title": "EcoTrace - Dettaglio Segnalazione (IT)",
+    "description": "",
+    "width": "780",
+    "height": "3040",
+    "files": {
+      "html": "ecotrace-dettaglio-segnalazione-it-1a7d29.html",
+      "png": "ecotrace-dettaglio-segnalazione-it-1a7d29.png"
+    }
+  },
+  {
+    "id": "04b6753f23a44be0b8bbb970dcf95631",
+    "title": "VerdeCivico - Scheda Presentazione Comune (One-Pager IT)",
+    "description": "",
+    "width": "2560",
+    "height": "6948",
+    "files": {
+      "html": "verdecivico-scheda-presentazione-comune-one-pager-it-04b675.html",
+      "png": "verdecivico-scheda-presentazione-comune-one-pager-it-04b675.png"
+    }
+  }
+]

@@ -1,0 +1,504 @@
+{
+  "screens": [
+    {
+      "deviceType": "MOBILE",
+      "height": "2668",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/e8225c26cd684fd5b6cd0f63e588bc86:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/e8225c26cd684fd5b6cd0f63e588bc86/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/e8225c26cd684fd5b6cd0f63e588bc86",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616da4370660023bc3e3823da723:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/e8225c26cd684fd5b6cd0f63e588bc86/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Report Waste Interface",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "1816",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/9cd1a97a2b65474e91c9c3e805e0e432:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/9cd1a97a2b65474e91c9c3e805e0e432/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/9cd1a97a2b65474e91c9c3e805e0e432",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616da4aab36f05f1036ad62212c5:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/9cd1a97a2b65474e91c9c3e805e0e432/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Map & Geolocation",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3036",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/88d125a57e05429992486a9070c2b425:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/88d125a57e05429992486a9070c2b425/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/88d125a57e05429992486a9070c2b425",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616da57ddbec04e74183112b6251:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/88d125a57e05429992486a9070c2b425/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Municipality Operations Dashboard",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "4000",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/8ef62414adbb45cfaf4cd53c12f67589:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/8ef62414adbb45cfaf4cd53c12f67589/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/8ef62414adbb45cfaf4cd53c12f67589",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616da5bbfe38023bd9b9a908d748:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/8ef62414adbb45cfaf4cd53c12f67589/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Volunteer Cleanup Hub",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3766",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/1cbe0621ca1e49cf89862f873678b219:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/1cbe0621ca1e49cf89862f873678b219/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/1cbe0621ca1e49cf89862f873678b219",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616da90e8bb205f1035d3a053ad3:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/1cbe0621ca1e49cf89862f873678b219/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Municipality Dashboard",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "4214",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/7cdfd5f691ce407f9359f2d2f7cff09c:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/7cdfd5f691ce407f9359f2d2f7cff09c/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/7cdfd5f691ce407f9359f2d2f7cff09c",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616daa0a50ef023bc3e3823da723:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/7cdfd5f691ce407f9359f2d2f7cff09c/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Volunteer Community",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "2486",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/8f76951fdcb04b37a26719dc7ce27da3:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/8f76951fdcb04b37a26719dc7ce27da3/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/8f76951fdcb04b37a26719dc7ce27da3",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dad64471904e74183112b6251:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/8f76951fdcb04b37a26719dc7ce27da3/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Report Waste (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "1832",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/bba7bede3bad435dbae9a214d9f9d47b:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/bba7bede3bad435dbae9a214d9f9d47b/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/bba7bede3bad435dbae9a214d9f9d47b",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dae0fa73304e74d7c852ffd27:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/bba7bede3bad435dbae9a214d9f9d47b/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Map (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3352",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/18632876ff234bc08756059430c838be:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/18632876ff234bc08756059430c838be/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/18632876ff234bc08756059430c838be",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dad3c29d7023bc3e3823da723:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/18632876ff234bc08756059430c838be/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Municipality Dashboard (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3776",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/7b6f83f49646445dad07d3783a17e705:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/7b6f83f49646445dad07d3783a17e705/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/7b6f83f49646445dad07d3783a17e705",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dadcb79ae023bd9b9a908d748:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/7b6f83f49646445dad07d3783a17e705/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Volunteer Hub (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "1832",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/721a759dce264c759790cc142b0d04c3:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/721a759dce264c759790cc142b0d04c3/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/721a759dce264c759790cc142b0d04c3",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616db0dabcdb0356cb517c14c08b:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/721a759dce264c759790cc142b0d04c3/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Mappa (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "2960",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/d70f5100387e4665bcac1ae959cbe922:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/d70f5100387e4665bcac1ae959cbe922/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/d70f5100387e4665bcac1ae959cbe922",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616db05d64090356e88f9a1b7feb:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/d70f5100387e4665bcac1ae959cbe922/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Segnala Rifiuto (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3534",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/402b5728daa645a4b29326d610423621:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/402b5728daa645a4b29326d610423621/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/402b5728daa645a4b29326d610423621",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616db0f9f0cb0356e88f9a1b7feb:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/402b5728daa645a4b29326d610423621/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Dashboard Municipale (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "4210",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/a3d1f56bc18f411ba901d9d5d83503cb:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/a3d1f56bc18f411ba901d9d5d83503cb/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/a3d1f56bc18f411ba901d9d5d83503cb",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616db0b9f77404e74183112b6251:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/a3d1f56bc18f411ba901d9d5d83503cb/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Hub Volontari (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "1768",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/bd77595269484ee094bd4611adf339ee:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/bd77595269484ee094bd4611adf339ee/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/bd77595269484ee094bd4611adf339ee",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dc8c2eed5023bc3e3823da723:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/bd77595269484ee094bd4611adf339ee/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Welcome (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "1768",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/2bca0b8f30504ffdb6bab635d469e8ef:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/2bca0b8f30504ffdb6bab635d469e8ef/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/2bca0b8f30504ffdb6bab635d469e8ef",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dc906734f023bc3e3823da723:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/2bca0b8f30504ffdb6bab635d469e8ef/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Benvenuto (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "1842",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/7097d7691a314f7ba001e4737959915f:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/7097d7691a314f7ba001e4737959915f/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/7097d7691a314f7ba001e4737959915f",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dca4a37ef09689cdc8d31adb5:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/7097d7691a314f7ba001e4737959915f/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Authentication (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "2012",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/c58c8f7d964f4532a041974a49f9e95b:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/c58c8f7d964f4532a041974a49f9e95b/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/c58c8f7d964f4532a041974a49f9e95b",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dca9e799c0968a094692b654d:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/c58c8f7d964f4532a041974a49f9e95b/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Legal & Privacy (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "4716",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/a8e477912c294d32a0adb46571b623c8:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/a8e477912c294d32a0adb46571b623c8/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/a8e477912c294d32a0adb46571b623c8",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dca67ef4a0968a094692b654d:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/a8e477912c294d32a0adb46571b623c8/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Note Legali (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "2004",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/93b89ae2253a479bad6c6cb362f163b0:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/93b89ae2253a479bad6c6cb362f163b0/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/93b89ae2253a479bad6c6cb362f163b0",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dc96b4565023bc3e3823da723:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/93b89ae2253a479bad6c6cb362f163b0/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Autenticazione (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3722",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/de976146f58840cc9c0ea397d9412e07:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/de976146f58840cc9c0ea397d9412e07/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/de976146f58840cc9c0ea397d9412e07",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dcb018ee6023bcdecdf043886:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/de976146f58840cc9c0ea397d9412e07/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Account & Settings (EN)",
+      "width": "780"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "4140",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/d23d2dd1eddd4eeca43a33e9a1e07cfb:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/d23d2dd1eddd4eeca43a33e9a1e07cfb/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/d23d2dd1eddd4eeca43a33e9a1e07cfb",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006616dcae4a7af0968a094692b654d:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/d23d2dd1eddd4eeca43a33e9a1e07cfb/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Account e Impostazioni (IT)",
+      "width": "780"
+    },
+    {
+      "height": "512",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/053fa42b4b3d46cc98b25a77ff6960b5:download",
+        "mimeType": "image/svg+xml",
+        "name": "projects/12270210442520811175/screens/053fa42b4b3d46cc98b25a77ff6960b5/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/053fa42b4b3d46cc98b25a77ff6960b5",
+      "screenType": "IMAGE",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006617bb788d28504e74183112b6251:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/053fa42b4b3d46cc98b25a77ff6960b5/fileEntries/screenshot"
+      },
+      "title": "EcoTrace Civic Logo",
+      "width": "512"
+    },
+    {
+      "height": "100",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/6d8df6d3093e40c28b8b2bade35581f2:download",
+        "mimeType": "image/svg+xml",
+        "name": "projects/12270210442520811175/screens/6d8df6d3093e40c28b8b2bade35581f2/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/6d8df6d3093e40c28b8b2bade35581f2",
+      "screenType": "IMAGE",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006617bf15d8474023bd9b9a908d748:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/6d8df6d3093e40c28b8b2bade35581f2/fileEntries/screenshot"
+      },
+      "title": "EcoTrace Logo - Proposta 2 (Monogramma ET Circolare)",
+      "width": "100"
+    },
+    {
+      "height": "100",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/3a7e13708a6f4f1f8950b8bc7877c19c:download",
+        "mimeType": "image/svg+xml",
+        "name": "projects/12270210442520811175/screens/3a7e13708a6f4f1f8950b8bc7877c19c/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/3a7e13708a6f4f1f8950b8bc7877c19c",
+      "screenType": "IMAGE",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006617bf17f27030356e88f9a1b7feb:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/3a7e13708a6f4f1f8950b8bc7877c19c/fileEntries/screenshot"
+      },
+      "title": "EcoTrace Logo - Proposta 1 (Pin & Foglia)",
+      "width": "100"
+    },
+    {
+      "height": "100",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/1e93111fdcc44b7d9364320b094340a3:download",
+        "mimeType": "image/svg+xml",
+        "name": "projects/12270210442520811175/screens/1e93111fdcc44b7d9364320b094340a3/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/1e93111fdcc44b7d9364320b094340a3",
+      "screenType": "IMAGE",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006617bf19cd62d0356c7ab85222c67:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/1e93111fdcc44b7d9364320b094340a3/fileEntries/screenshot"
+      },
+      "title": "EcoTrace Logo - Proposta 3 (Custodia Civica & Germoglio)",
+      "width": "100"
+    },
+    {
+      "deviceType": "MOBILE",
+      "height": "3040",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/1a7d29366d6b401ba34942ebb2a00b44:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/1a7d29366d6b401ba34942ebb2a00b44/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/1a7d29366d6b401ba34942ebb2a00b44",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006618fd0d6dd3a05f10a44e93329d7:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/1a7d29366d6b401ba34942ebb2a00b44/fileEntries/screenshot"
+      },
+      "title": "EcoTrace - Dettaglio Segnalazione (IT)",
+      "width": "780"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "6948",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/04b6753f23a44be0b8bbb970dcf95631:download",
+        "mimeType": "text/html",
+        "name": "projects/12270210442520811175/screens/04b6753f23a44be0b8bbb970dcf95631/fileEntries/html"
+      },
+      "name": "projects/12270210442520811175/screens/04b6753f23a44be0b8bbb970dcf95631",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/12270210442520811175/files/screenshot_0006618fd4b78f0d023bd8bfb226c5ce:download",
+        "mimeType": "image/png",
+        "name": "projects/12270210442520811175/screens/04b6753f23a44be0b8bbb970dcf95631/fileEntries/screenshot"
+      },
+      "title": "VerdeCivico - Scheda Presentazione Comune (One-Pager IT)",
+      "width": "2560"
+    }
+  ]
+}
