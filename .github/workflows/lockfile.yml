@@ -1,37 +1,58 @@
-name: Lockfile frontend
+name: Lockfile
 
-# Rigenera frontend/pnpm-lock.yaml e lo propone come pull request.
-# Si avvia a mano da Actions → "Lockfile frontend" → Run workflow.
+# Rigenera frontend/pnpm-lock.yaml e backend/uv.lock e li pubblica sul branch chore/lockfiles.
+# Avvio manuale da Actions → "Lockfile" → Run workflow; poi si apre la PR da GitHub.
+# Sicurezza: la risoluzione delle dipendenze gira senza permessi di scrittura e senza
+# eseguire script di installazione; solo il job finale può fare push.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  lockfile:
+  resolve:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           package_json_file: frontend/package.json
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
-      - name: Genera il lockfile
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - name: pnpm-lock.yaml
         working-directory: frontend
-        run: pnpm install --lockfile-only
-      - name: Apri la pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: pnpm install --lockfile-only --ignore-scripts
+      - name: uv.lock
+        working-directory: backend
+        run: uv lock
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: lockfiles
+          path: |
+            frontend/pnpm-lock.yaml
+            backend/uv.lock
+
+  publish:
+    needs: resolve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: lockfiles
+          path: .
+      - name: Pubblica su chore/lockfiles
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b chore/pnpm-lockfile
-          git add frontend/pnpm-lock.yaml
-          git commit -m "chore(frontend): aggiunge pnpm-lock.yaml"
-          git push -u origin chore/pnpm-lockfile --force
-          gh pr create --title "chore(frontend): aggiunge pnpm-lock.yaml" \
-            --body "Lockfile generato in CI per installazioni riproducibili." --base main || true
+          git checkout -b chore/lockfiles
+          git add frontend/pnpm-lock.yaml backend/uv.lock
+          git commit -m "chore: aggiorna i lockfile" || { echo "Lockfile già aggiornati"; exit 0; }
+          git push -f origin chore/lockfiles

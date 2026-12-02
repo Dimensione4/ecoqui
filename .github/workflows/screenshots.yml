@@ -2,14 +2,16 @@ name: Screenshot
 
 # Fotografa le schermate dell'app su telefono e le pubblica sul branch ci/screenshots,
 # per rivedere il design senza installare nulla. Avvio manuale da Actions.
+# Sicurezza: build e test girano SENZA permessi di scrittura; solo il job finale,
+# che non esegue codice di terze parti, può fare push.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  screenshots:
+  capture:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -17,12 +19,16 @@ jobs:
     env:
       SCREENSHOTS: "1"
       NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           package_json_file: frontend/package.json
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: pnpm
@@ -33,13 +39,30 @@ jobs:
       - name: Scatta le schermate
         run: pnpm exec playwright test e2e/screenshots.spec.ts --project=mobile --reporter=list
         continue-on-error: true
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: screenshots
+          path: docs/screenshots
+          retention-days: 7
+
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: screenshots
+          path: docs/screenshots
       - name: Pubblica su ci/screenshots
-        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          git init -q -b ci/screenshots
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan ci/screenshots
-          git rm -rq --cached .
-          git add -f docs/screenshots
+          git add docs/screenshots
           git commit -qm "Schermate da ${GITHUB_SHA::7}"
-          git push -f origin ci/screenshots
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" ci/screenshots
