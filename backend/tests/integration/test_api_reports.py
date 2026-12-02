@@ -17,7 +17,7 @@ pytest.importorskip("cryptography")
 from fastapi.testclient import TestClient
 
 from ecoqui.adapters.inbound.http.app import HttpOptions, build_app
-from ecoqui.adapters.inbound.http.auth import JwtVerifier
+from ecoqui.adapters.inbound.http.auth import JwtVerifier, TokenVerifier
 from ecoqui.adapters.inbound.http.deps import HttpDependencies
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.application.fakes import (
@@ -59,6 +59,7 @@ def make_client(  # noqa: PLR0913
     max_request_bytes: int = 5_000_000,
     cors_origins: tuple[str, ...] = (),
     prod: bool = False,
+    verifier: TokenVerifier | None = None,
 ) -> TestClient:
     service = ReportService(
         reports=repo or InMemoryReportRepository(),
@@ -73,7 +74,7 @@ def make_client(  # noqa: PLR0913
     deps = HttpDependencies(
         service=service,
         photos=service.photos,
-        verifier=JwtVerifier(signing_key.public_pem, issuer=ISSUER, audience=AUDIENCE),
+        verifier=verifier or JwtVerifier(signing_key.public_pem, issuer=ISSUER, audience=AUDIENCE),
         rate_limiter=InMemoryRateLimiter(limit=rate_limit),
         max_upload_bytes=1_000_000,
         rate_limit_per_minute=rate_limit,

@@ -7,8 +7,9 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ecoqui.adapters.inbound.http.app import HttpOptions
-from ecoqui.adapters.inbound.http.auth import JwtVerifier
+from ecoqui.adapters.inbound.http.auth import JwtVerifier, TokenVerifier
 from ecoqui.adapters.inbound.http.deps import HttpDependencies
+from ecoqui.adapters.inbound.http.oidc import JwksKeyProvider, OidcTokenVerifier
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.adapters.outbound.environment import NullEnvironment
 from ecoqui.adapters.outbound.municipality import (
@@ -48,7 +49,7 @@ class Container:
 
 def build_container(settings: Settings) -> Container:
     reports, engine = _build_repository(settings)
-    public_key, dev_private_key = _resolve_jwt_key(settings)
+    verifier, dev_private_key = _build_verifier(settings)
 
     service = ReportService(
         reports=reports,
@@ -65,9 +66,7 @@ def build_container(settings: Settings) -> Container:
     http = HttpDependencies(
         service=service,
         photos=service.photos,
-        verifier=JwtVerifier(
-            public_key=public_key, issuer=settings.jwt_issuer, audience=settings.jwt_audience
-        ),
+        verifier=verifier,
         rate_limiter=InMemoryRateLimiter(limit=settings.rate_limit_per_minute),
         max_upload_bytes=settings.max_upload_bytes,
         rate_limit_per_minute=settings.rate_limit_per_minute,
@@ -114,6 +113,23 @@ def _build_classifier(settings: Settings) -> WasteClassifier:
         return PydanticAiClassifier(model=settings.ai_model, timeout_s=settings.ai_timeout_s)
     logger.warning("Classificatore STUB attivo: le classificazioni sono finte (solo sviluppo)")
     return StubClassifier()
+
+
+def _build_verifier(settings: Settings) -> tuple[TokenVerifier, str | None]:
+    """Verificatore dei token: OIDC (produzione) oppure chiave statica (sviluppo e test)."""
+    if settings.oidc_issuer is not None and settings.oidc_audience is not None:
+        keys = JwksKeyProvider(issuer=settings.oidc_issuer, jwks_url=settings.oidc_jwks_url)
+        return (
+            OidcTokenVerifier(
+                issuer=settings.oidc_issuer, audience=settings.oidc_audience, keys=keys
+            ),
+            None,
+        )
+    public_key, dev_private_key = _resolve_jwt_key(settings)
+    verifier = JwtVerifier(
+        public_key=public_key, issuer=settings.jwt_issuer, audience=settings.jwt_audience
+    )
+    return verifier, dev_private_key
 
 
 def _resolve_jwt_key(settings: Settings) -> tuple[str, str | None]:

@@ -10,6 +10,11 @@ const EMPTY: RawPublicEnv = {
   NEXT_PUBLIC_ORTHO_TILES_URL: undefined,
   NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: undefined,
   NEXT_PUBLIC_CONTACT_EMAIL: undefined,
+  NEXT_PUBLIC_OIDC_ISSUER: undefined,
+  NEXT_PUBLIC_OIDC_CLIENT_ID: undefined,
+  NEXT_PUBLIC_OIDC_SCOPE: undefined,
+  NEXT_PUBLIC_OIDC_AUDIENCE: undefined,
+  NEXT_PUBLIC_OIDC_PROJECT_ID: undefined,
 };
 
 describe('configurazione pubblica', () => {
@@ -62,5 +67,30 @@ describe('absoluteTilesUrl', () => {
   it('lascia invariati gli URL già assoluti', () => {
     const url = 'https://cdn.example.org/italia.pmtiles';
     expect(absoluteTilesUrl(url, 'https://ecoqui.it')).toBe(url);
+  });
+
+  it('senza variabili OIDC il login risulta non configurato (null), senza errori', () => {
+    expect(resolvePublicConfig(EMPTY, 'development').oidc).toBeNull();
+    const env = {
+      ...EMPTY,
+      NEXT_PUBLIC_API_URL: 'https://a.example',
+      NEXT_PUBLIC_SITE_URL: 'https://s.example',
+    };
+    expect(resolvePublicConfig(env, 'production').oidc).toBeNull();
+  });
+
+  it('con issuer e client id costruisce la configurazione OIDC', () => {
+    const config = resolvePublicConfig(
+      {
+        ...EMPTY,
+        NEXT_PUBLIC_SITE_URL: 'https://ecoqui.example',
+        NEXT_PUBLIC_API_URL: 'https://api.ecoqui.example',
+        NEXT_PUBLIC_OIDC_ISSUER: 'https://auth.dimensione4.it/',
+        NEXT_PUBLIC_OIDC_CLIENT_ID: '123@ecoqui',
+      },
+      'production',
+    );
+    expect(config.oidc?.authority).toBe('https://auth.dimensione4.it');
+    expect(config.oidc?.redirectUri).toBe('https://ecoqui.example/auth/callback');
   });
 });

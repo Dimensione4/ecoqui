@@ -147,7 +147,7 @@
       "title": "Non sono riuscito a inviare",
       "network": "Sembra che manchi la connessione. Controlla la rete e riprova: la tua segnalazione non è andata persa.",
       "generic": "Qualcosa non ha funzionato. Riprova tra poco.",
-      "unauthorized": "Per inviare una segnalazione serve l'accesso. Accedi o crea un account: le foto e i dati che hai inserito restano qui.",
+      "unauthorized": "Per inviare una segnalazione serve l'accesso. Accedi e poi riprova: dopo l'accesso dovrai rifare la segnalazione.",
       "signIn": "Accedi"
     }
   },
@@ -155,23 +155,18 @@
     "pageTitle": "Accedi",
     "title": "Benvenuto in Ecoqui",
     "subtitle": "Monitora, proteggi e trasforma l'impatto ambientale della tua comunità.",
-    "tabsLabel": "Accedi o registrati",
-    "login": "Accedi",
-    "register": "Registrati",
-    "fields": {
-      "name": "Il tuo nome",
-      "email": "Email",
-      "password": "Password",
-      "passwordHint": "Almeno 10 caratteri"
-    },
-    "forgot": "Password dimenticata?",
-    "submitLogin": "Accedi",
-    "submitRegister": "Crea il mio account",
-    "notAvailable": "L'accesso con account sarà attivo a breve.",
-    "errors": {
-      "required": "Compila questo campo.",
-      "email": "Inserisci un indirizzo email valido.",
-      "password": "La password deve avere almeno 10 caratteri."
+    "signIn": "Accedi con Ecoqui ID",
+    "hint": "Verrai portato alla pagina sicura di Ecoqui ID: l'email e la password le inserisci solo lì.",
+    "notConfigured": "Accesso non ancora configurato",
+    "error": "Non sono riuscito ad avviare l'accesso. Riprova tra poco.",
+    "alreadySignedIn": "Sei già dentro come {name}.",
+    "continue": "Continua",
+    "callback": {
+      "title": "Accesso in corso",
+      "working": "Sto completando il tuo accesso…",
+      "errorTitle": "Accesso non riuscito",
+      "error": "Non è stato possibile completare l'accesso. Riprova: se il problema continua, contattaci.",
+      "retry": "Torna ad Accedi"
     }
   },
   "activity": {
@@ -184,7 +179,12 @@
     "pageTitle": "Profilo",
     "title": "Il tuo profilo",
     "body": "Con un account potrai seguire le tue segnalazioni e guadagnare EcoPunti.",
-    "cta": "Accedi o registrati"
+    "cta": "Accedi con Ecoqui ID",
+    "notConfigured": "Accesso non ancora configurato",
+    "name": "Nome",
+    "email": "Email",
+    "unknown": "Non disponibile",
+    "logout": "Esci"
   },
   "reportDetail": {
     "pageTitle": "Segnalazione",

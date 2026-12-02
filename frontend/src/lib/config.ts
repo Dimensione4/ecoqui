@@ -3,6 +3,8 @@
  * Gli accessi a process.env.NEXT_PUBLIC_* devono restare letterali, altrimenti Next non li inline.
  */
 
+import { resolveOidcConfig } from './auth/oidc-config';
+
 /**
  * Mappa base nostra: estratto OpenStreetMap (Protomaps) servito dallo stesso dominio.
  * Si genera con `pnpm tiles` (scripts/fetch-tiles.sh); in CI viene creato prima della build.
@@ -52,6 +54,11 @@ export interface RawPublicEnv {
   NEXT_PUBLIC_ORTHO_TILES_URL: string | undefined;
   NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: string | undefined;
   NEXT_PUBLIC_CONTACT_EMAIL: string | undefined;
+  NEXT_PUBLIC_OIDC_ISSUER: string | undefined;
+  NEXT_PUBLIC_OIDC_CLIENT_ID: string | undefined;
+  NEXT_PUBLIC_OIDC_SCOPE: string | undefined;
+  NEXT_PUBLIC_OIDC_AUDIENCE: string | undefined;
+  NEXT_PUBLIC_OIDC_PROJECT_ID: string | undefined;
 }
 
 /**
@@ -72,9 +79,23 @@ export function resolvePublicConfig(env: RawPublicEnv, nodeEnv: string | undefin
     }
     return fallback;
   };
+  const siteUrl = required('NEXT_PUBLIC_SITE_URL', DEV_SITE_URL);
+  const apiUrl = required('NEXT_PUBLIC_API_URL', DEV_API_URL);
+  const oidc = resolveOidcConfig(
+    {
+      issuer: env.NEXT_PUBLIC_OIDC_ISSUER,
+      clientId: env.NEXT_PUBLIC_OIDC_CLIENT_ID,
+      scope: env.NEXT_PUBLIC_OIDC_SCOPE,
+      audience: env.NEXT_PUBLIC_OIDC_AUDIENCE,
+      projectId: env.NEXT_PUBLIC_OIDC_PROJECT_ID,
+    },
+    siteUrl,
+  );
   return {
-    siteUrl: required('NEXT_PUBLIC_SITE_URL', DEV_SITE_URL),
-    apiUrl: required('NEXT_PUBLIC_API_URL', DEV_API_URL),
+    siteUrl,
+    apiUrl,
+    /** null = login non configurato (variabili OIDC mancanti): niente crash, pulsante disattivato. */
+    oidc,
     mediaUrl: clean(env.NEXT_PUBLIC_MEDIA_URL),
     pmtilesUrl: clean(env.NEXT_PUBLIC_PMTILES_URL) ?? DEFAULT_PMTILES_URL,
     glyphsUrl: clean(env.NEXT_PUBLIC_GLYPHS_URL) ?? DEFAULT_GLYPHS_URL,
@@ -95,6 +116,11 @@ export const publicConfig = resolvePublicConfig(
     NEXT_PUBLIC_ORTHO_TILES_URL: process.env.NEXT_PUBLIC_ORTHO_TILES_URL,
     NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: process.env.NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH,
     NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
+    NEXT_PUBLIC_OIDC_ISSUER: process.env.NEXT_PUBLIC_OIDC_ISSUER,
+    NEXT_PUBLIC_OIDC_CLIENT_ID: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID,
+    NEXT_PUBLIC_OIDC_SCOPE: process.env.NEXT_PUBLIC_OIDC_SCOPE,
+    NEXT_PUBLIC_OIDC_AUDIENCE: process.env.NEXT_PUBLIC_OIDC_AUDIENCE,
+    NEXT_PUBLIC_OIDC_PROJECT_ID: process.env.NEXT_PUBLIC_OIDC_PROJECT_ID,
   },
   process.env.NODE_ENV,
 );

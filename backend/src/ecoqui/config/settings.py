@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, SecretStr, field_validator, model_validat
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 MIB = 1024 * 1024
+_URL_RE = re.compile(r"^https?://[^\s/?#]+(/[^\s?#]*)?$")
 _ORIGIN_RE = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?$")
 _DEV_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]  # frontend Next.js
 
@@ -66,6 +67,12 @@ class Settings(BaseSettings):
     # ── autenticazione ─────────────────────────────────────────────────────
     # L'API *verifica* i token firmati da un identity provider: serve solo la chiave pubblica
     # (PEM, Ed25519 o P-256), passata in chiaro oppure come percorso di file.
+    # Modalità normale: un provider OIDC (Zitadel). Le chiavi si scaricano dal JWKS; se
+    # `oidc_jwks_url` manca si ricava dalla discovery `{issuer}/.well-known/openid-configuration`.
+    oidc_issuer: str | None = None  # es. https://auth.dimensione4.it (come nel claim `iss`)
+    oidc_audience: str | None = None  # ID del progetto (o del client) Zitadel, claim `aud`
+    oidc_jwks_url: str | None = None
+    # Modalità con chiave statica: solo sviluppo e test.
     jwt_public_key: str | None = None
     jwt_public_key_file: Path | None = None
     jwt_issuer: str = "ecoqui"
@@ -113,6 +120,31 @@ class Settings(BaseSettings):
         return origins
 
     @model_validator(mode="after")
+    def _check_identity_provider(self) -> Self:
+        if self.oidc_issuer is None:
+            stray = [
+                name.upper()
+                for name in ("oidc_audience", "oidc_jwks_url")
+                if getattr(self, name) is not None
+            ]
+            if stray:
+                raise ValueError(f"ECOQUI_{', ECOQUI_'.join(stray)} senza ECOQUI_OIDC_ISSUER")
+            return self
+        if self.oidc_audience is None:
+            raise ValueError("Con ECOQUI_OIDC_ISSUER serve anche ECOQUI_OIDC_AUDIENCE")
+        if self.has_static_key:
+            raise ValueError("Usa o il provider OIDC o la chiave statica, non entrambi")
+        for name in ("oidc_issuer", "oidc_jwks_url"):
+            url = getattr(self, name)
+            if url is None:
+                continue
+            if not _URL_RE.fullmatch(url):
+                raise ValueError(f"ECOQUI_{name.upper()} non è un URL http(s) valido")
+            if self.app_env == "prod" and not url.startswith("https://"):
+                raise ValueError(f"In produzione ECOQUI_{name.upper()} deve essere https")
+        return self
+
+    @model_validator(mode="after")
     def _apply_environment_rules(self) -> Self:
         if self.app_env == "dev" and "cors_origins" not in self.model_fields_set:
             self.cors_origins = list(_DEV_ORIGINS)
@@ -120,21 +152,30 @@ class Settings(BaseSettings):
             missing = []
             if self.database_url is None:
                 missing.append("ECOQUI_DATABASE_URL")
-            if self.jwt_public_key is None and self.jwt_public_key_file is None:
-                missing.append("ECOQUI_JWT_PUBLIC_KEY o ECOQUI_JWT_PUBLIC_KEY_FILE")
+            if not self.uses_oidc and not self.has_static_key:
+                missing.append("ECOQUI_OIDC_ISSUER (o, solo per prove, ECOQUI_JWT_PUBLIC_KEY)")
             if missing:
                 raise ValueError("In produzione sono obbligatori: " + ", ".join(missing))
-            for name in ("jwt_issuer", "jwt_audience"):
-                if name not in self.model_fields_set:
-                    raise ValueError(
-                        f"In produzione ECOQUI_{name.upper()} va impostata esplicitamente"
-                    )
+            if self.has_static_key:
+                for name in ("jwt_issuer", "jwt_audience"):
+                    if name not in self.model_fields_set:
+                        raise ValueError(
+                            f"In produzione ECOQUI_{name.upper()} va impostata esplicitamente"
+                        )
             if self.ai_provider == "stub":
                 raise ValueError(
                     "In produzione ECOQUI_AI_PROVIDER non può essere 'stub': "
                     "classificherebbe tutto come plastica"
                 )
         return self
+
+    @property
+    def has_static_key(self) -> bool:
+        return self.jwt_public_key is not None or self.jwt_public_key_file is not None
+
+    @property
+    def uses_oidc(self) -> bool:
+        return self.oidc_issuer is not None
 
     @property
     def is_prod(self) -> bool:

@@ -6,6 +6,8 @@
  *  - script-src: nonce + 'strict-dynamic'. Con il nonce le pagine sono renderizzate a ogni richiesta.
  *  - style-src: 'unsafe-inline' perché React/Next e MapLibre usano attributi style="…" che il nonce non copre.
  *    Gli script restano il vero bersaglio della CSP.
+ *  - OIDC: l'origine dell'issuer sta in connect-src (discovery, token endpoint, JWKS) e in form-action
+ *    (i redirect dopo l'invio di un form verso il provider).
  *  - worker-src blob: serve a MapLibre (web worker); connect-src/img-src elencano solo gli host delle tile.
  */
 
@@ -17,6 +19,8 @@ export interface CspOptions {
   pmtilesUrl: string;
   glyphsUrl: string;
   orthoTilesUrl: string;
+  /** Issuer OIDC (Zitadel): connect-src (discovery, token, JWKS) e form-action. */
+  oidcIssuer?: string | undefined;
 }
 
 /** Estrae l'origine da un URL, anche se è un template con {z}/{x}/{y}. Ritorna undefined se non valido. */
@@ -47,7 +51,9 @@ export function buildCsp(options: CspOptions): string {
   const scriptSrc = ["'self'", `'nonce-${options.nonce}'`, "'strict-dynamic'"];
   if (options.isDev) scriptSrc.push("'unsafe-eval'"); // richiesto da React in sviluppo
 
-  const connectSrc = unique(["'self'", api, media, ...tileHosts]);
+  const oidc = originOf(options.oidcIssuer);
+
+  const connectSrc = unique(["'self'", api, media, oidc, ...tileHosts]);
   if (options.isDev) connectSrc.push('ws:', 'wss:');
 
   const directives: Array<[string, string[]]> = [
@@ -62,7 +68,7 @@ export function buildCsp(options: CspOptions): string {
     ['manifest-src', ["'self'"]],
     ['object-src', ["'none'"]],
     ['base-uri', ["'self'"]],
-    ['form-action', ["'self'"]],
+    ['form-action', unique(["'self'", oidc])],
     ['frame-ancestors', ["'none'"]],
   ];
   if (!options.isDev) directives.push(['upgrade-insecure-requests', []]);

@@ -33,8 +33,22 @@ const securityHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
 
+/**
+ * `NEXT_OUTPUT=standalone` (impostato dal Dockerfile) produce `.next/standalone/server.js`, l'unico
+ * file da eseguire in produzione. Resta spento di default perché `next start` (usato da Playwright
+ * in CI) non è pensato per l'output standalone.
+ */
+const standalone = process.env.NEXT_OUTPUT === 'standalone';
+
 const config: NextConfig = {
   reactStrictMode: true,
+  ...(standalone
+    ? {
+        output: 'standalone' as const,
+        // La radice del tracciamento è la cartella del frontend (nessun workspace sopra).
+        outputFileTracingRoot: process.cwd(),
+      }
+    : {}),
   poweredByHeader: false,
   images: {
     // Solo l'API e lo storage media configurati: niente host arbitrari.
@@ -46,6 +60,13 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
+      {
+        // La mappa base (PMTiles) cambia di rado: cache lunga, con rivalidazione in background.
+        source: '/tiles/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
       {
         // Il service worker non deve restare in cache del browser/CDN.
         source: '/sw.js',

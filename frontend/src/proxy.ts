@@ -28,6 +28,7 @@ export function proxy(request: NextRequest) {
     pmtilesUrl: publicConfig.pmtilesUrl,
     glyphsUrl: publicConfig.glyphsUrl,
     orthoTilesUrl: publicConfig.orthoTilesUrl,
+    oidcIssuer: publicConfig.oidc?.authority,
   });
 
   const requestHeaders = new Headers(request.headers);

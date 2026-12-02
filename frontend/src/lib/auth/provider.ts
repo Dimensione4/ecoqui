@@ -1,23 +1,29 @@
 /**
- * Contratto con il provider di identità.
+ * Contratto con il provider di identità (oggi Zitadel via OIDC, vedi oidc-provider.ts).
  *
- * TODO(auth): il provider vero (OIDC: Keycloak, Authentik, Zitadel, un IdP del Comune…) lo sceglie
- * il progetto. Il backend accetta un JWT firmato (EdDSA o ES256) in `Authorization: Bearer`.
- * Quando il provider è scelto basta un'implementazione di `AuthProvider` che, dopo il login
- * (Authorization Code + PKCE), chiama `tokenStore.set(accessToken)`; il client API lo legge da lì.
- * Il token resta in memoria (vedi token-store.ts): per la sessione lunga usare il refresh
- * silenzioso o un cookie httpOnly gestito dal provider, mai localStorage.
+ * Il backend accetta un JWT firmato in `Authorization: Bearer`. Il provider, dopo il login
+ * (Authorization Code + PKCE), mette l'access token in `tokenStore` (solo memoria, mai
+ * localStorage); il client API lo legge da lì.
  */
+export interface AuthUser {
+  name: string | null;
+  email: string | null;
+}
+
 export interface AuthProvider {
-  /** Avvia l'accesso (di solito un redirect al provider). `returnTo` è un percorso interno. */
+  /** Avvia l'accesso: redirect al provider. `returnTo` è un percorso interno (validato). */
   signIn(options?: { returnTo?: string }): Promise<void>;
-  /** Registra un nuovo account, se il provider lo permette. */
-  signUp?(options?: { returnTo?: string }): Promise<void>;
-  /** Chiude la sessione e svuota il token in memoria. */
-  signOut(): Promise<void>;
   /**
-   * Restituisce un token valido (rinnovandolo se serve) o null se non c'è una sessione.
-   * È il `getAccessToken` da passare al client API.
+   * Completa il login sulla pagina di callback (scambio del codice) e dice dove tornare.
+   * Chiamarla più volte con lo stesso URL (React Strict Mode) dà lo stesso risultato.
    */
+  completeSignIn(): Promise<{ returnTo: string }>;
+  /** Chiude la sessione (svuota subito il token in memoria) e porta al logout del provider. */
+  signOut(): Promise<void>;
+  /** Token valido o null se non c'è una sessione. */
   getAccessToken(): Promise<string | null>;
+  /** Utente della sessione corrente (da id_token), o null. Riferimento stabile tra due cambi. */
+  getUser(): AuthUser | null;
+  /** Avvisa a ogni cambio di sessione; restituisce la funzione per smettere di ascoltare. */
+  subscribe(listener: () => void): () => void;
 }

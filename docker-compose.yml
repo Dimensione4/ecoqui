@@ -1,0 +1,76 @@
+# Ecoqui su Coolify (Docker Compose dal repository GitHub).
+#
+# Coolify genera da solo le variabili SERVICE_PASSWORD_* e gestisce domini e certificati:
+# nell'interfaccia assegna `https://ecoqui.dimensione4.it` al servizio `web` (porta 3000)
+# e `https://api.ecoqui.dimensione4.it` al servizio `api` (porta 8000).
+# Le altre variabili ${...} compaiono nella scheda "Environment Variables" di Coolify.
+# Guida completa: docs/deploy-coolify.md
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ecoqui
+      POSTGRES_DB: ecoqui
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - ecoqui-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecoqui -d ecoqui"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Aggiorna lo schema del database a ogni deploy, poi termina.
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment:
+      ECOQUI_DATABASE_URL: postgresql://ecoqui:${SERVICE_PASSWORD_POSTGRES}@db:5432/ecoqui
+    depends_on:
+      db:
+        condition: service_healthy
+    exclude_from_hc: true
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      ECOQUI_APP_ENV: prod
+      ECOQUI_DATABASE_URL: postgresql://ecoqui:${SERVICE_PASSWORD_POSTGRES}@db:5432/ecoqui
+      ECOQUI_STORAGE_DIR: /data/photos
+      ECOQUI_CORS_ORIGINS: ${ECOQUI_CORS_ORIGINS:-https://ecoqui.dimensione4.it}
+      ECOQUI_OIDC_ISSUER: ${ECOQUI_OIDC_ISSUER:-https://auth.dimensione4.it}
+      ECOQUI_OIDC_AUDIENCE: ${ECOQUI_OIDC_AUDIENCE:?ID del progetto Zitadel}
+      ECOQUI_AI_PROVIDER: pydantic_ai
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:?Chiave Gemini (Google AI Studio)}
+      # Rete interna Docker del proxy di Coolify: serve per leggere l'IP reale dei client.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.16.0.0/12}
+    volumes:
+      - ecoqui-photos:/data/photos
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ecoqui.dimensione4.it}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.ecoqui.dimensione4.it}
+        NEXT_PUBLIC_OIDC_ISSUER: ${NEXT_PUBLIC_OIDC_ISSUER:-https://auth.dimensione4.it}
+        NEXT_PUBLIC_OIDC_CLIENT_ID: ${NEXT_PUBLIC_OIDC_CLIENT_ID:-}
+        NEXT_PUBLIC_OIDC_PROJECT_ID: ${NEXT_PUBLIC_OIDC_PROJECT_ID:-}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        ECOQUI_TILES_BBOX: ${ECOQUI_TILES_BBOX:-9.50,45.42,9.80,45.60}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    depends_on:
+      - api
+
+volumes:
+  ecoqui-db:
+  ecoqui-photos:

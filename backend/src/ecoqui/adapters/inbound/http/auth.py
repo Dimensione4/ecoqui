@@ -18,16 +18,37 @@ MAX_SUBJECT_LEN = 128
 
 
 class AuthenticationError(Exception):
-    """Token assente, scaduto, firmato male o con claim non accettabili."""
+    """Token assente, scaduto, firmato male o con claim non accettabili.
+
+    `public_message` (se presente) è un testo sicuro da mostrare al client; altrimenti
+    l'API risponde con un messaggio generico, senza rivelare perché il token è stato rifiutato.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "auth.invalid_token",
+        public_message: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.public_message = public_message
+
+
+class AuthServiceUnavailable(Exception):
+    """Non si riesce a ottenere le chiavi dall'identity provider (rete, provider spento)."""
 
 
 class TokenVerifier(Protocol):
-    def verify(self, token: str) -> Actor: ...
+    async def verify(self, token: str) -> Actor: ...
 
 
 @dataclass(frozen=True, slots=True)
 class JwtVerifier:
-    """Verifica firma, scadenza (`exp`), emittente (`iss`) e destinatario (`aud`).
+    """Verifica con una chiave pubblica statica (sviluppo e test; in produzione si usa OIDC).
+
+    Controlla firma, scadenza (`exp`), emittente (`iss`) e destinatario (`aud`).
 
     Claim usati: `sub` (id utente), `role` (citizen | municipality | admin, default citizen),
     `municipality_code` (ISTAT, 6 cifre: obbligatorio per `municipality`).
@@ -38,7 +59,7 @@ class JwtVerifier:
     audience: str
     leeway_s: int = 30
 
-    def verify(self, token: str) -> Actor:
+    async def verify(self, token: str) -> Actor:
         try:
             claims = jwt.decode(
                 token,

@@ -8,8 +8,22 @@ import { initialWizardState, type WizardState } from './model';
 import { wizardReducer } from './wizard-reducer';
 
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
-    <a href={href} {...rest}>
+  Link: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string | { pathname: string; query?: Record<string, string> };
+    children: React.ReactNode;
+  }) => (
+    <a
+      href={
+        typeof href === 'string'
+          ? href
+          : `${href.pathname}?${new URLSearchParams(href.query).toString()}`
+      }
+      {...rest}
+    >
       {children}
     </a>
   ),
@@ -89,7 +103,11 @@ describe('DetailsStep (passo 2 di Stitch)', () => {
   it('con un 401 spiega che serve l\'accesso e porta ad Accedi', () => {
     renderWithIntl(<Harness submit={{ status: 'error', kind: 'unauthorized' }} />);
     expect(screen.getByRole('alert')).toHaveTextContent('serve l\'accesso');
-    expect(screen.getByRole('link', { name: 'Accedi' })).toHaveAttribute('href', '/accedi');
+    // Dopo il login si torna alla pagina di partenza.
+    expect(screen.getByRole('link', { name: 'Accedi' })).toHaveAttribute(
+      'href',
+      '/accedi?returnTo=%2Fsegnala',
+    );
   });
 
   it('con un errore generico non propone il link di accesso', () => {

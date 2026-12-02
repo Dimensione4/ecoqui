@@ -71,6 +71,21 @@ describe('buildCsp', () => {
     const connect = directive(csp, 'connect-src');
     expect(new Set(connect).size).toBe(connect.length);
   });
+
+  it("con OIDC aggiunge l'origine dell'issuer a connect-src e form-action (solo l'origine)", () => {
+    const csp = buildCsp({ ...base, oidcIssuer: 'https://auth.dimensione4.it/oauth/v2' });
+    expect(directive(csp, 'connect-src')).toContain('https://auth.dimensione4.it');
+    expect(directive(csp, 'form-action')).toEqual(["'self'", 'https://auth.dimensione4.it']);
+    // Lo script e le immagini non si allargano.
+    expect(directive(csp, 'script-src')).not.toContain('https://auth.dimensione4.it');
+    expect(directive(csp, 'img-src')).not.toContain('https://auth.dimensione4.it');
+  });
+
+  it('senza OIDC (o con un issuer non valido) non cambia nulla', () => {
+    const plain = buildCsp(base);
+    expect(buildCsp({ ...base, oidcIssuer: undefined })).toBe(plain);
+    expect(buildCsp({ ...base, oidcIssuer: 'non un url' })).toBe(plain);
+  });
 });
 
 describe('originOf', () => {

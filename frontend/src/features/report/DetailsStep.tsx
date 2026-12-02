@@ -100,7 +100,7 @@ function SubmitError({ kind }: { kind: SubmitErrorKind }) {
       <p className="mt-1 type-body-lg">{t(kind)}</p>
       {kind === 'unauthorized' ? (
         <Link
-          href="/accedi"
+          href={{ pathname: '/accedi', query: { returnTo: '/segnala' } }}
           className={cn(buttonStyles({ variant: 'tonal', size: 'lg' }), 'mt-3')}
         >
           {t('signIn')}

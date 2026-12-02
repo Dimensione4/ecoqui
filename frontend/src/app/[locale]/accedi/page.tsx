@@ -2,11 +2,15 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { AppHeader } from '@/components/shell/AppHeader';
 import { LogoMark } from '@/components/ui/logo';
-import { AuthForm } from '@/features/auth/AuthForm';
+import { SignInPanel } from '@/features/auth/SignInPanel';
 import { resolveLocale } from '@/i18n/params';
+import { sanitizeReturnTo } from '@/lib/auth/return-to';
 import { buildPageMetadata } from '@/lib/seo/site';
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -21,8 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function SignInPage({ params }: Props) {
+export default async function SignInPage({ params, searchParams }: Props) {
   const locale = await resolveLocale(params);
+  const { returnTo } = await searchParams;
+  // Solo percorsi interni: un returnTo esterno o strano diventa "/".
+  const safeReturnTo = sanitizeReturnTo(Array.isArray(returnTo) ? returnTo[0] : returnTo);
   const t = await getTranslations({ locale, namespace: 'auth' });
   return (
     <>
@@ -38,7 +45,7 @@ export default async function SignInPage({ params }: Props) {
           <h1 className="type-headline-lg-mobile text-on-surface">{t('title')}</h1>
           <p className="type-body-lg text-on-surface-variant">{t('subtitle')}</p>
         </div>
-        <AuthForm />
+        <SignInPanel returnTo={safeReturnTo} />
       </main>
     </>
   );

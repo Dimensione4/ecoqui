@@ -147,7 +147,7 @@
       "title": "I couldn't send it",
       "network": "You seem to be offline. Check your network and try again: your report has not been lost.",
       "generic": "Something went wrong. Please try again shortly.",
-      "unauthorized": "You need to sign in to send a report. Sign in or create an account: your photos and details stay here.",
+      "unauthorized": "You need to sign in to send a report. Sign in and try again: after signing in you will have to redo the report.",
       "signIn": "Sign in"
     }
   },
@@ -155,23 +155,18 @@
     "pageTitle": "Sign in",
     "title": "Welcome to Ecoqui",
     "subtitle": "Monitor, protect and transform your community's environmental impact.",
-    "tabsLabel": "Sign in or sign up",
-    "login": "Sign in",
-    "register": "Sign up",
-    "fields": {
-      "name": "Your name",
-      "email": "Email",
-      "password": "Password",
-      "passwordHint": "At least 10 characters"
-    },
-    "forgot": "Forgot your password?",
-    "submitLogin": "Sign in",
-    "submitRegister": "Create my account",
-    "notAvailable": "Sign-in with an account will be available soon.",
-    "errors": {
-      "required": "Fill in this field.",
-      "email": "Enter a valid email address.",
-      "password": "The password must have at least 10 characters."
+    "signIn": "Sign in with Ecoqui ID",
+    "hint": "You will be taken to the secure Ecoqui ID page: you enter your email and password only there.",
+    "notConfigured": "Sign-in is not configured yet",
+    "error": "I couldn't start the sign-in. Please try again shortly.",
+    "alreadySignedIn": "You are signed in as {name}.",
+    "continue": "Continue",
+    "callback": {
+      "title": "Signing you in",
+      "working": "Completing your sign-in…",
+      "errorTitle": "Sign-in failed",
+      "error": "We couldn't complete the sign-in. Please try again: if the problem continues, contact us.",
+      "retry": "Back to sign in"
     }
   },
   "activity": {
@@ -184,7 +179,12 @@
     "pageTitle": "Profile",
     "title": "Your profile",
     "body": "With an account you can follow your reports and earn EcoPoints.",
-    "cta": "Sign in or sign up"
+    "cta": "Sign in with Ecoqui ID",
+    "notConfigured": "Sign-in is not configured yet",
+    "name": "Name",
+    "email": "Email",
+    "unknown": "Not available",
+    "logout": "Sign out"
   },
   "reportDetail": {
     "pageTitle": "Report",

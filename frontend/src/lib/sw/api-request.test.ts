@@ -26,6 +26,12 @@ describe('service worker: richieste che non vanno in cache', () => {
     expect(isApiRequest(req(), new URL('https://app.example/v1/photos/a.webp'), null)).toBe(true);
   });
 
+  it('non mette mai in cache la callback del login (codice nell\'URL)', () => {
+    for (const path of ['/auth/callback?code=abc&state=x', '/en/auth/callback?code=abc']) {
+      expect(isApiRequest(req(), new URL(`https://app.example${path}`), ORIGIN)).toBe(true);
+    }
+  });
+
   it('lascia passare tile e pagine alla cache normale', () => {
     expect(isApiRequest(req(), new URL('https://tiles.maps.eox.at/z/1/2/3.jpg'), ORIGIN)).toBe(
       false,

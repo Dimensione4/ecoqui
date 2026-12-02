@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import hashlib
 import hmac
@@ -44,8 +45,18 @@ def token(private=ED_PRIVATE, alg="EdDSA", **overrides):
     return jwt.encode(claims, private, algorithm=alg)
 
 
+class SyncVerifier:
+    """Adatta `JwtVerifier.verify` (async) ai test, che sono sincroni."""
+
+    def __init__(self, public):
+        self._inner = JwtVerifier(public_key=public, issuer=ISS, audience=AUD)
+
+    def verify(self, raw):
+        return asyncio.run(self._inner.verify(raw))
+
+
 def verifier(public=ED_PUBLIC):
-    return JwtVerifier(public_key=public, issuer=ISS, audience=AUD)
+    return SyncVerifier(public)
 
 
 def b64(data):

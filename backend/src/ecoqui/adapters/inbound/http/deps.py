@@ -8,7 +8,11 @@ from typing import Annotated
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from ecoqui.adapters.inbound.http.auth import AuthenticationError, TokenVerifier
+from ecoqui.adapters.inbound.http.auth import (
+    AuthenticationError,
+    AuthServiceUnavailable,
+    TokenVerifier,
+)
 from ecoqui.adapters.inbound.http.errors import ApiError
 from ecoqui.adapters.inbound.http.rate_limit import RateLimiter, client_identity
 from ecoqui.application.ports import PhotoStorage
@@ -53,9 +57,15 @@ async def optional_actor(credentials: Credentials, deps: Deps) -> Actor | None:
     if credentials is None:
         return None
     try:
-        return deps.verifier.verify(credentials.credentials)
+        return await deps.verifier.verify(credentials.credentials)
     except AuthenticationError as exc:
-        raise _unauthorized("auth.invalid_token", "Token non valido o scaduto") from exc
+        message = exc.public_message or "Token non valido o scaduto"
+        raise _unauthorized(exc.code, message) from exc
+    except AuthServiceUnavailable as exc:
+        # Non è colpa del client e non è un 401: il provider di identità non risponde.
+        raise ApiError(
+            503, "auth.unavailable", "Servizio di autenticazione non disponibile"
+        ) from exc
 
 
 async def current_actor(actor: Annotated[Actor | None, Depends(optional_actor)]) -> Actor:

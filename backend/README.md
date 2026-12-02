@@ -33,8 +33,11 @@ Qualità: `ruff check`, `mypy`, `lint-imports`, `bandit -r src`.
 |---|---|---|
 | `APP_ENV` | `dev` | `dev` / `test` / `prod`. In `prod` DB e chiave JWT sono obbligatori |
 | `DATABASE_URL` | – | `postgresql://...` (convertito per asyncpg). Vuota = memoria, solo dev |
-| `JWT_PUBLIC_KEY` / `JWT_PUBLIC_KEY_FILE` | – | Chiave pubblica PEM (Ed25519 o P-256) dell'identity provider |
-| `JWT_ISSUER`, `JWT_AUDIENCE` | `ecoqui`, `ecoqui-api` | Verificati su ogni token, insieme a `exp`. In prod vanno impostati esplicitamente. Gli operatori (`role=municipality`) devono avere il claim `municipality_code` (ISTAT, 6 cifre) |
+| `OIDC_ISSUER` | – | Provider di identità (Zitadel), es. `https://auth.dimensione4.it`; identico al claim `iss`. **In prod è obbligatoria** (in alternativa alla chiave statica) |
+| `OIDC_AUDIENCE` | – | ID del progetto Zitadel (claim `aud`). Obbligatoria con `OIDC_ISSUER` |
+| `OIDC_JWKS_URL` | dalla discovery | Facoltativa: se manca si legge `jwks_uri` da `{issuer}/.well-known/openid-configuration` |
+| `JWT_PUBLIC_KEY` / `JWT_PUBLIC_KEY_FILE` | – | Solo sviluppo/test: chiave pubblica PEM statica, alternativa a OIDC (non insieme) |
+| `JWT_ISSUER`, `JWT_AUDIENCE` | `ecoqui`, `ecoqui-api` | Solo con la chiave statica: claim `iss`/`aud` attesi, e claim `role` + `municipality_code` (6 cifre, obbligatorio per `municipality`) |
 | `CORS_ORIGINS` | `localhost:3000` in dev | Elenco esplicito, separato da virgole. Mai `*` |
 | `RATE_LIMIT_PER_MINUTE` | `30` | Scritture (POST), per utente autenticato |
 | `RATE_LIMIT_READ_PER_MINUTE` | `120` | Letture, per utente o per IP (IPv6: /64) |
@@ -48,6 +51,33 @@ Qualità: `ruff check`, `mypy`, `lint-imports`, `bandit -r src`.
 
 Dietro un reverse proxy avviare uvicorn con `--proxy-headers` e `FORWARDED_ALLOW_IPS` ristretto
 al proxy (l'immagine Docker lo fa già per il flag): serve per il rate limiting per IP.
+
+## Identità: Zitadel (OIDC)
+
+L'API non emette token: verifica quelli di Zitadel. Le chiavi pubbliche si scaricano dal JWKS
+(cache di 1 ora, ricaricate se arriva un `kid` sconosciuto, al massimo una volta ogni 30 s;
+timeout 5 s, mai bloccanti). Accettati: `RS256`, `ES256`, `EdDSA`; mai `HS*` né `none`.
+Obbligatori `exp`, `iss`, `aud`, `sub` (tolleranza di clock 30 s). Se il provider non risponde
+e non ci sono chiavi in cache, l'API risponde 503 (`auth.unavailable`), non 401.
+
+Lato Zitadel: nel progetto abilita **Assert Roles on Authentication**; nell'applicazione imposta
+**Auth Token Type = JWT** (con token opaque questa verifica non funziona) e richiedi gli scope
+`openid` e `urn:zitadel:iam:org:project:id:<projectId>:aud` (così l'`aud` contiene il progetto).
+Il frontend deve inviare all'API l'**access token**. `OIDC_AUDIENCE` è l'ID del progetto.
+
+Ruoli di progetto (claim `urn:zitadel:iam:org:project:roles`, oppure
+`urn:zitadel:iam:org:project:<projectId>:roles` per il progetto configurato):
+
+| Ruolo Zitadel | Ruolo in Ecoqui |
+|---|---|
+| `admin` | amministratore, governa ogni Comune |
+| `municipality.<ISTAT 6 cifre>`, es. `municipality.016018` | operatore di quel Comune |
+| nessuno dei due | cittadino |
+
+Con più ruoli prevale `admin`. Due ruoli `municipality.*` con codici diversi sono ambigui e
+`municipality.<altro>` malformato è un errore: in entrambi i casi 401 con un messaggio chiaro
+(`auth.ambiguous_roles`, `auth.invalid_roles`). Gli altri ruoli del progetto sono ignorati. I
+claim `role` e `municipality_code` valgono solo con la chiave statica.
 
 ## Architettura (esagonale)
 

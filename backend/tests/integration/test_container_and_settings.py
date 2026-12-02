@@ -82,7 +82,54 @@ def test_production_requires_database_key_and_real_classifier():
     assert "p@db" not in repr(ok)  # SecretStr: la password non finisce nei log
 
 
-def test_production_requires_explicit_issuer_and_audience():
+OIDC = {"oidc_issuer": "https://auth.example.test", "oidc_audience": "290000000000000001"}
+PROD = {
+    "app_env": "prod",
+    "database_url": "postgresql://u:p@db/ecoqui",
+    "ai_provider": "pydantic_ai",
+}
+
+
+def test_production_with_oidc_needs_no_static_key_nor_jwt_issuer():
+    ok = settings(**PROD, **OIDC)
+    assert ok.uses_oidc and not ok.has_static_key
+    assert ok.oidc_jwks_url is None  # si ricava dalla discovery
+
+
+def test_production_requires_oidc_or_a_static_key():
+    with pytest.raises(ValidationError, match="ECOQUI_OIDC_ISSUER"):
+        settings(**PROD)
+
+
+def test_oidc_settings_are_validated():
+    with pytest.raises(ValidationError, match="OIDC_AUDIENCE"):
+        settings(oidc_issuer="https://auth.example.test")
+    with pytest.raises(ValidationError, match="senza ECOQUI_OIDC_ISSUER"):
+        settings(oidc_audience="x")
+    with pytest.raises(ValidationError, match="senza ECOQUI_OIDC_ISSUER"):
+        settings(oidc_jwks_url="https://auth.example.test/keys")
+    with pytest.raises(ValidationError, match="non entrambi"):
+        settings(**OIDC, jwt_public_key="PEM")
+    with pytest.raises(ValidationError, match="URL"):
+        settings(oidc_issuer="auth.example.test", oidc_audience="x")
+    with pytest.raises(ValidationError, match="https"):
+        settings(**PROD, oidc_issuer="http://auth.example.test", oidc_audience="x")
+    with pytest.raises(ValidationError, match="https"):
+        settings(**PROD, **OIDC, oidc_jwks_url="http://auth.example.test/keys")
+    # in sviluppo http va bene (Zitadel in locale)
+    assert settings(oidc_issuer="http://localhost:8080", oidc_audience="x").uses_oidc
+
+
+def test_container_builds_the_oidc_verifier_without_touching_the_network(tmp_path):
+    from ecoqui.adapters.inbound.http.oidc import OidcTokenVerifier
+
+    container = build_container(settings(storage_dir=tmp_path, **OIDC))
+
+    assert isinstance(container.http.verifier, OidcTokenVerifier)
+    assert container.dev_private_key_pem is None  # niente chiave effimera con OIDC
+
+
+def test_production_with_a_static_key_requires_explicit_issuer_and_audience():
     base = {
         "app_env": "prod",
         "database_url": "postgresql://u:p@db/ecoqui",

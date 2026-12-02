@@ -45,6 +45,7 @@ export const ICON_NAMES = [
   'location_on',
   'lock',
   'login',
+  'logout',
   'mail',
   'map',
   'more_horiz',

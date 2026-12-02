@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+# generati: si rifanno nel build
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+public/swe-worker-*.js.map
+public/tiles
+e2e
+README.md
+Dockerfile
+.dockerignore
+.git
+.gitignore
+.DS_Store
