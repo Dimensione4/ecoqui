@@ -73,7 +73,7 @@ class ReportService:
         try:
             cleaned = [await self.photos.read(p.key) for p in stored]
             classification = await self.classifier.classify(cleaned, hint=report.description)
-        except Exception:  # noqa: BLE001 - qualsiasi guasto esterno degrada con grazia
+        except Exception:  # qualsiasi guasto esterno degrada con grazia
             classification = None
         if classification is not None:
             report.attach_classification(classification, now=now)

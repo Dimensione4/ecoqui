@@ -115,11 +115,11 @@ class Report(EventRecorder):
     def attach_classification(self, classification: Classification, *, now: datetime) -> None:
         self._ensure_open()
         # Una revisione umana non viene mai sovrascritta da una successiva stima automatica.
-        if self.classification is not None and self.classification.by_human:
-            if not classification.by_human:
-                raise DomainRuleViolation(
-                    "Classificazione già rivista da una persona", code="report.human_reviewed"
-                )
+        already_reviewed = self.classification is not None and self.classification.by_human
+        if already_reviewed and not classification.by_human:
+            raise DomainRuleViolation(
+                "Classificazione già rivista da una persona", code="report.human_reviewed"
+            )
         self.classification = classification
         self._touch(now)
         self._record(

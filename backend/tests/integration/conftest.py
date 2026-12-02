@@ -10,6 +10,7 @@ import pytest
 
 from integration_support import AUDIENCE, ISSUER, SigningKey, generate_ed25519
 
+
 @pytest.fixture(scope="session")
 def signing_key() -> SigningKey:
     return generate_ed25519()

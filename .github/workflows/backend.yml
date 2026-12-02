@@ -40,19 +40,26 @@ jobs:
           python-version: "3.13"
           enable-cache: true
       - name: Installa dipendenze
+        id: install
         run: uv sync --all-extras --group dev
       - name: Lint (ruff)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run ruff check . && uv run ruff format --check .
       - name: Tipi (mypy strict)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run mypy
       - name: Architettura esagonale (import-linter)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run lint-imports
       - name: Test + copertura
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run pytest --cov=ecoqui --cov-report=term-missing
       - name: Sicurezza codice (bandit)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run bandit -q -r src -c pyproject.toml
       - name: Vulnerabilità dipendenze (pip-audit)
-        run: uv run pip-audit --strict --progress-spinner off
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run pip-audit --strict --skip-editable --progress-spinner off
 
   codeql:
     name: CodeQL

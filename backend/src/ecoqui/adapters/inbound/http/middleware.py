@@ -98,4 +98,3 @@ def _content_length(scope: MutableMapping[str, Any]) -> int | None:
 async def _reject(scope: Scope, receive: Receive, send: Send) -> None:
     response = error_response(413, "http.413", "Richiesta troppo grande")
     await response(scope, receive, send)
-

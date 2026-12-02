@@ -101,9 +101,7 @@ async def reject_report(
     report_id: ReportIdPath, body: RejectIn, actor: CurrentActor, deps: Deps
 ) -> ReportOut:
     """Respinge la segnalazione con una motivazione (solo Comune)."""
-    view = await deps.service.reject(
-        report_id=ReportId(report_id), actor=actor, reason=body.reason
-    )
+    view = await deps.service.reject(report_id=ReportId(report_id), actor=actor, reason=body.reason)
     return to_report_out(view, actor)
 
 

@@ -61,13 +61,25 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "N", "ASYNC", "PT", "DTZ"]
-ignore = ["PLR2004"]
+ignore = [
+    "PLR2004",
+    "N818",     # nel dominio i nomi seguono il linguaggio del business (DomainRuleViolation)
+    "RUF001", "RUF002", "RUF003",  # testi in italiano: apostrofi tipografici e trattini sono voluti
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ecoqui", "integration_support"]
+
+[tool.ruff.lint.pylint]
+max-args = 8             # i parametri keyword-only rendono leggibili factory e route FastAPI
+max-positional-args = 8
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004", "S105", "S106"]
+"tests/**" = ["S101", "PLR2004", "S105", "S106", "PLC0415", "PT018"]
+"tests/**/test_jwt_verifier.py" = ["E402"]
 "tests/integration/**" = ["E402"]  # importorskip prima degli import
 "migrations/**" = ["E402", "N999"]
-"src/ecoqui/adapters/inbound/http/routers/*.py" = ["PLR0913"]  # le route FastAPI hanno molti parametri
+
 
 [tool.mypy]
 python_version = "3.13"
@@ -99,3 +111,6 @@ forbidden_modules = ["ecoqui.adapters", "ecoqui.config", "fastapi", "sqlalchemy"
 name = "Strati esagonali"
 type = "layers"
 layers = ["ecoqui.config", "ecoqui.adapters", "ecoqui.application", "ecoqui.domain"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "migrations"]

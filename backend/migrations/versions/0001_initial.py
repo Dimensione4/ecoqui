@@ -70,9 +70,7 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint("version >= 0", name="ck_reports_version"),
     )
-    op.create_index(
-        "ix_reports_location_gist", "reports", ["location"], postgresql_using="gist"
-    )
+    op.create_index("ix_reports_location_gist", "reports", ["location"], postgresql_using="gist")
     op.create_index("ix_reports_status", "reports", ["status"])
 
 

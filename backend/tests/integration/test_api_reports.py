@@ -32,7 +32,6 @@ from ecoqui.application.fakes import (
 from ecoqui.application.ports import ConcurrencyError
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
-
 from integration_support import AUDIENCE, ISSUER, SigningKey, generate_ed25519
 
 pytestmark = pytest.mark.integration
@@ -100,9 +99,7 @@ def submit(client: TestClient, headers: dict[str, str], **extra) -> dict:
 
 # ── invio e riservatezza ───────────────────────────────────────────────────
 def test_submit_requires_authentication(client):
-    response = client.post(
-        "/v1/reports", data={"lat": "45", "lon": "9"}, files=[("photos", JPEG)]
-    )
+    response = client.post("/v1/reports", data={"lat": "45", "lon": "9"}, files=[("photos", JPEG)])
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "auth.required"
     assert response.headers["WWW-Authenticate"] == "Bearer"
@@ -132,9 +129,7 @@ def test_submit_returns_coarse_location_and_hides_reporter_from_citizens(client,
 def test_municipality_sees_exact_location_and_reporter(client, bearer):
     created = submit(client, bearer("u-1"))
 
-    seen = client.get(
-        f"/v1/reports/{created['id']}", headers=bearer("m-1", "municipality")
-    ).json()
+    seen = client.get(f"/v1/reports/{created['id']}", headers=bearer("m-1", "municipality")).json()
 
     assert seen["location"] == {"lat": LAT, "lon": LON, "precise": True}
     assert seen["reporter_id"] == "u-1"
@@ -190,9 +185,7 @@ def test_full_lifecycle(client, bearer):
     assert taken["location"]["precise"] is True  # l'assegnatario vede la posizione esatta
     assert taken["assignee_id"] is None  # ...ma non ottiene campi riservati al Comune
 
-    cleaned = client.post(
-        f"{url}/cleaned", files={"photo": JPEG}, headers=bearer("u-5")
-    ).json()
+    cleaned = client.post(f"{url}/cleaned", files={"photo": JPEG}, headers=bearer("u-5")).json()
     assert cleaned["status"] == "cleaned"
     assert cleaned["after_photo_url"]
 
@@ -322,9 +315,7 @@ def test_unexpected_errors_do_not_leak_details(signing_key, bearer):
         async def get(self, report_id):
             raise RuntimeError("password=segretissima host=db.interno")
 
-    client = TestClient(
-        make_client(signing_key, repo=Boom()).app, raise_server_exceptions=False
-    )
+    client = TestClient(make_client(signing_key, repo=Boom()).app, raise_server_exceptions=False)
     response = client.get("/v1/reports/x")
 
     assert response.status_code == 500
@@ -350,8 +341,15 @@ def _forged(signing_key: SigningKey, kind: str) -> str:
 @pytest.mark.parametrize(
     "case",
     [
-        "expired", "issuer", "audience", "other_key", "no_exp",
-        "bad_role", "alg_none", "hs256", "junk",
+        "expired",
+        "issuer",
+        "audience",
+        "other_key",
+        "no_exp",
+        "bad_role",
+        "alg_none",
+        "hs256",
+        "junk",
     ],
 )
 def test_invalid_tokens_are_rejected(client, make_token, signing_key, case):

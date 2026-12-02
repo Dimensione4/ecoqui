@@ -132,9 +132,7 @@ class PydanticAiClassifier:
         # `hint` (descrizione dell'utente) non viene inviato al provider: vedi docstring modulo.
         if not images:
             raise ValueError("Serve almeno un'immagine da classificare")
-        clean = [
-            await asyncio.to_thread(self._sanitizer, raw) for raw in list(images)[:MAX_IMAGES]
-        ]
+        clean = [await asyncio.to_thread(self._sanitizer, raw) for raw in list(images)[:MAX_IMAGES]]
 
         agent = self._get_agent()
         prompt: list[Any] = ["Classifica il rifiuto in queste fotografie."]
