@@ -34,7 +34,7 @@ jobs:
     env:
       ECOQUI_TEST_DATABASE_URL: postgresql+asyncpg://ecoqui:ecoqui@localhost:5432/ecoqui_test
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.13"
@@ -71,7 +71,7 @@ jobs:
       matrix:
         language: [python]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
