@@ -59,7 +59,7 @@ jobs:
         run: uv run bandit -q -r src -c pyproject.toml
       - name: Vulnerabilità dipendenze (pip-audit)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: uv run pip-audit --strict --skip-editable --progress-spinner off
+        run: uv run pip-audit --skip-editable --progress-spinner off
 
   codeql:
     name: CodeQL

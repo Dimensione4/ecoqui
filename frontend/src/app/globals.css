@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+
+@layer base {
+  html {
+    /* 100%: rispetta la dimensione del testo scelta nel sistema (tutto è in rem). */
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Focus sempre visibile, con contrasto sufficiente su sfondi chiari e scuri. */
+  :focus-visible {
+    outline: 3px solid var(--color-tertiary-container);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Area di tocco minima (token space.touch-target = 48px, in rem). */
+@utility touch-target {
+  min-height: var(--spacing-touch-target);
+  min-width: var(--spacing-touch-target);
+}
+
+/* Spazio per la barra di sistema (notch / home indicator). */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Sfondo: blob sfocati verde menta su #f7f9ff. Solo gradienti: leggero da disegnare. */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      36rem 30rem at 8% -6%,
+      color-mix(in srgb, var(--color-secondary-container) 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30rem 28rem at 104% 22%,
+      color-mix(in srgb, var(--color-brand-mint-wash) 95%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      32rem 26rem at -4% 104%,
+      color-mix(in srgb, var(--color-primary-fixed) 40%, transparent),
+      transparent 70%
+    );
+}
+
+/* MapLibre: i controlli rispettano i token (angoli, area di tocco). */
+.maplibregl-ctrl-group {
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: var(--spacing-touch-target) !important;
+  height: var(--spacing-touch-target) !important;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 0.75rem;
+}
+
+/* Controlli e attribuzione sopra al pannello inferiore (variabile impostata da MapView). */
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  bottom: var(--map-bottom-inset, 0px);
+  transition: bottom var(--motion-duration-base) var(--ease-standard);
+}

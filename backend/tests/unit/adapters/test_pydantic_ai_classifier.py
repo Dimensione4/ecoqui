@@ -63,7 +63,9 @@ def test_sends_only_sanitized_images_and_never_the_user_hint():
     classify(agent, images=[b"a", b"b"], hint="Via Roma 5, chiamare Mario 333 1234567")
 
     (prompt,) = agent.prompts
-    assert prompt[1:] == [b"CLEAN:a", b"CLEAN:b"]
+    # Con pydantic-ai installato le immagini arrivano come BinaryContent, non come bytes.
+    sent = [getattr(part, "data", part) for part in prompt[1:]]
+    assert sent == [b"CLEAN:a", b"CLEAN:b"]
     assert all("Mario" not in str(part) and "Roma" not in str(part) for part in prompt)
 
 

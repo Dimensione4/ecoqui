@@ -1,0 +1,64 @@
+import type { IconName } from '@/components/ui/icon';
+import type { CategoryHint, Point, Severity } from '@/lib/api/schemas';
+
+export const WIZARD_STEPS = ['photo', 'details', 'confirm'] as const;
+export type WizardStep = (typeof WIZARD_STEPS)[number];
+
+export const MAX_PHOTOS = 5; // come MAX_PHOTOS del backend
+export const MAX_DESCRIPTION = 1000; // come MAX_DESCRIPTION del backend
+/** Sotto questa incertezza (metri) la posizione GPS è "alta precisione". */
+export const PRECISE_ACCURACY_M = 50;
+
+export interface PhotoItem {
+  id: string;
+  /** File già ridimensionato (max 2048 px, WebP) e senza metadati EXIF. */
+  file: File;
+  /** URL temporaneo (blob:) per l'anteprima: va revocato quando la foto esce dallo stato. */
+  previewUrl: string;
+}
+
+export type LocationState =
+  | { status: 'locating' }
+  | { status: 'ready'; point: Point; accuracyM: number | null; source: 'gps' | 'manual' }
+  | { status: 'denied' }
+  | { status: 'unavailable' };
+
+export type SubmitState =
+  | { status: 'idle' }
+  | { status: 'submitting' }
+  | { status: 'success'; reportId: string }
+  | { status: 'error'; kind: 'network' | 'generic' };
+
+export interface WizardState {
+  step: WizardStep;
+  photos: PhotoItem[];
+  location: LocationState;
+  category: CategoryHint | null;
+  severity: Severity;
+  description: string;
+  anonymous: boolean;
+  /** true mentre l'utente corregge la posizione sulla mappa. */
+  pickingLocation: boolean;
+  submit: SubmitState;
+}
+
+export const initialWizardState: WizardState = {
+  step: 'photo',
+  photos: [],
+  location: { status: 'locating' },
+  category: null,
+  severity: 'medium',
+  description: '',
+  anonymous: false,
+  pickingLocation: false,
+  submit: { status: 'idle' },
+};
+
+/** Categorie mostrate nel selettore (Stitch). Le chiavi dei testi sono report.details.category.<value>. */
+export const CATEGORY_OPTIONS: ReadonlyArray<{ value: CategoryHint; icon: IconName }> = [
+  { value: 'plastic', icon: 'recycling' },
+  { value: 'weee', icon: 'devices_other' },
+  { value: 'hazardous', icon: 'warning' },
+  { value: 'bulky', icon: 'chair' },
+  { value: 'other', icon: 'more_horiz' },
+];

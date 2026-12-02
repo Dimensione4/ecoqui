@@ -1,0 +1,357 @@
+{
+  "meta": {
+    "siteName": "Ecoqui",
+    "tagline": "Ecco qui! Report abandoned waste",
+    "description": "Report abandoned waste with a photo: AI classifies it, tells you where it should be disposed of and helps you organise the clean-up with volunteers and your municipality. First pilot in Bariano (BG), Italy.",
+    "homeTitle": "Ecoqui: report abandoned waste and clean up with your community",
+    "ogAlt": "Ecoqui: report abandoned waste"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "back": "Back",
+    "continue": "Continue",
+    "close": "Close",
+    "optional": "optional",
+    "error": "Something went wrong. Please try again shortly."
+  },
+  "header": {
+    "homeLabel": "Ecoqui, go to the map"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "map": "Map",
+    "report": "Report",
+    "activity": "Activity",
+    "profile": "Profile"
+  },
+  "languageSwitch": {
+    "label": "Language",
+    "comingSoon": "Coming soon",
+    "it": "Italiano",
+    "en": "English"
+  },
+  "map": {
+    "title": "Map of abandoned waste reports",
+    "regionLabel": "Interactive map. Nearby reports are also listed below, in the “Near you” panel.",
+    "loading": "Loading the map…",
+    "loadError": "I can't load the map. Check your connection and try again.",
+    "layerGroup": "Map type",
+    "satellite": "Satellite",
+    "standardMap": "Map",
+    "controls": {
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetBearing": "Reset north to the top",
+      "findMyLocation": "Show my location",
+      "locationNotAvailable": "Location not available",
+      "toggleAttribution": "Show or hide attributions",
+      "mapFeedback": "Report a map problem"
+    },
+    "nearby": {
+      "title": "Near you",
+      "count": "{count, plural, =0 {No reports} one {# report} other {# reports}}",
+      "expand": "Show the list",
+      "collapse": "Hide the list",
+      "empty": "No reports in this area. If you see abandoned waste, report it with the “Report” button.",
+      "loadError": "I can't load the reports.",
+      "openReport": "Open the report: {category}, {status}"
+    },
+    "pick": {
+      "hint": "Move the map: the pin in the middle shows where the waste is.",
+      "pinLabel": "Chosen location"
+    }
+  },
+  "report": {
+    "pageTitle": "Report waste",
+    "stepperLabel": "Report progress",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "photo": "Photo",
+      "details": "Details",
+      "confirm": "Confirm"
+    },
+    "photo": {
+      "title": "Take a photo of the waste",
+      "subtitle": "A good photo helps the AI and the volunteers understand what is needed. If it looks dangerous, do not get close.",
+      "take": "Take a photo",
+      "gallery": "Choose from gallery",
+      "processing": "Preparing the photo…",
+      "empty": "No photo yet. At least one is needed.",
+      "readError": "I can't read this image. Try another photo.",
+      "limit": "You can add at most {max} photos.",
+      "alt": "Photo {index} of the waste",
+      "remove": "Remove photo {index}",
+      "privacyNote": "The photo is resized on your phone and hidden data (such as the location in its metadata) is removed before sending."
+    },
+    "details": {
+      "title": "Tell us what you saw",
+      "photoCard": {
+        "title": "Your photo",
+        "retake": "Retake photo",
+        "add": "Add (+)",
+        "alt": "Photo {index} of the waste"
+      },
+      "location": {
+        "title": "Location",
+        "locating": "Looking for your position…",
+        "precise": "GPS position found (high accuracy)",
+        "approximate": "Position found (reduced accuracy, about {meters} m)",
+        "manual": "Position chosen on the map",
+        "denied": "I don't have permission to use your location. Pick the spot on the map.",
+        "unavailable": "Location not available. Pick the spot on the map.",
+        "fix": "Correct on the map",
+        "pickTitle": "Where is the waste?",
+        "confirm": "Confirm this location",
+        "cancel": "Cancel"
+      },
+      "category": {
+        "legend": "What kind of waste is it?",
+        "plastic": "Plastic and packaging",
+        "weee": "Electronics (WEEE)",
+        "hazardous": "Hazardous/chemical",
+        "bulky": "Bulky items/tyres",
+        "other": "Other"
+      },
+      "hazard": {
+        "title": "Do not touch: the municipality will handle it",
+        "body": "Asbestos, paint, oil, batteries and chemicals are dangerous. Keep your distance and report it: we will alert the municipality."
+      },
+      "severity": {
+        "legend": "How serious is it?",
+        "low": "Low",
+        "medium": "Medium",
+        "critical": "Critical"
+      },
+      "description": {
+        "label": "Describe the situation",
+        "placeholder": "Describe the situation (amount, whether it is in bags or buckets, whether it blocks a path…)",
+        "counter": "{count} of {max} characters"
+      },
+      "anonymous": {
+        "label": "Report anonymously",
+        "hint": "Your name will not be visible to other users."
+      },
+      "submit": "Send to the municipality and volunteers",
+      "submitting": "Sending…",
+      "points": "+50 EcoPoints when verified",
+      "needPhoto": "Add at least one photo to send.",
+      "needLocation": "A location is needed: pick the spot on the map."
+    },
+    "confirm": {
+      "title": "Report sent, thank you!",
+      "body": "The municipality and the volunteers in your area will see it shortly. You will get the 50 EcoPoints once it is verified.",
+      "view": "View the report",
+      "another": "Make another report",
+      "toMap": "Back to the map"
+    },
+    "error": {
+      "title": "I couldn't send it",
+      "network": "You seem to be offline. Check your network and try again: your report has not been lost.",
+      "generic": "Something went wrong. Please try again shortly."
+    }
+  },
+  "auth": {
+    "pageTitle": "Sign in",
+    "title": "Welcome to Ecoqui",
+    "subtitle": "Monitor, protect and transform your community's environmental impact.",
+    "tabsLabel": "Sign in or sign up",
+    "login": "Sign in",
+    "register": "Sign up",
+    "fields": {
+      "name": "Your name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 10 characters"
+    },
+    "forgot": "Forgot your password?",
+    "submitLogin": "Sign in",
+    "submitRegister": "Create my account",
+    "notAvailable": "Signing in with an account will be available soon. Meanwhile you can already report without signing up.",
+    "reportWithoutAccount": "Report without an account",
+    "errors": {
+      "required": "Fill in this field.",
+      "email": "Enter a valid email address.",
+      "password": "The password must have at least 10 characters."
+    }
+  },
+  "activity": {
+    "pageTitle": "Activity",
+    "title": "Your activity",
+    "empty": "Here you will see your reports and the clean-ups you join. There is nothing yet.",
+    "cta": "Make your first report"
+  },
+  "profile": {
+    "pageTitle": "Profile",
+    "title": "Your profile",
+    "body": "With an account you can follow your reports and earn EcoPoints.",
+    "cta": "Sign in or sign up"
+  },
+  "reportDetail": {
+    "pageTitle": "Report",
+    "titleFallback": "Abandoned waste",
+    "metaTitle": "{category}: report",
+    "metaDescriptionFallback": "Abandoned waste report on Ecoqui.",
+    "status": "Status",
+    "category": "Type of waste",
+    "location": "Area (approximate location)",
+    "openMap": "Open the area on OpenStreetMap",
+    "description": "Description",
+    "submittedAt": "Reported on",
+    "photos": "Photos",
+    "photoAlt": "Photo {index} of the report",
+    "advice": "What to do",
+    "safety": "For your safety",
+    "confirmations": "{count, plural, =0 {No confirmations from the community} one {# confirmation from the community} other {# confirmations from the community}}",
+    "backToMap": "Back to the map",
+    "unavailable": "I can't load this report right now. Please try again shortly.",
+    "locationPrivacy": "To protect the reporter, the location is rounded to about 100 metres."
+  },
+  "comuni": {
+    "pageTitle": "Ecoqui for municipalities",
+    "metaDescription": "Ecoqui helps municipalities receive abandoned waste reports that are already geolocated, classified and prioritised, and coordinate volunteers. Open source, first pilot in Bariano (BG), Italy.",
+    "eyebrow": "For municipalities",
+    "title": "Abandoned waste: clearer reports, faster action",
+    "lead": "Ecoqui turns a citizen's photo into a report ready to handle: location, type of waste, priority and what to do. Fewer phone calls, fewer wasted inspections, more community helping out.",
+    "cta": "Let's talk",
+    "ctaHint": "Write to us to start a pilot in your municipality.",
+    "ctaFallback": "Try the app",
+    "pilot": "First pilot: Bariano (BG)",
+    "featuresTitle": "Why adopt Ecoqui",
+    "features": {
+      "classified": {
+        "title": "Reports already classified",
+        "body": "The AI proposes the type and amount of waste; when it is not sure, it asks a person to check."
+      },
+      "priority": {
+        "title": "Automatic priority",
+        "body": "Reports are ranked by type of waste, amount, time elapsed and proximity to watercourses and schools."
+      },
+      "safe": {
+        "title": "Hazardous: citizens do not touch",
+        "body": "Asbestos, chemicals and similar waste are flagged with a “Do not touch” warning. Action stays with the municipality."
+      },
+      "volunteers": {
+        "title": "Organised volunteers",
+        "body": "People who want to help can take on simple clean-ups and document the before and after."
+      },
+      "open": {
+        "title": "Open and licence-free",
+        "body": "Open source software and OpenStreetMap maps: no map licence fees and no vendor lock-in."
+      },
+      "privacy": {
+        "title": "Reporter privacy",
+        "body": "Online, the location is rounded to about 100 metres; only the municipality and those who intervene see the exact one."
+      }
+    },
+    "howTitle": "How it works",
+    "how": {
+      "one": {
+        "title": "A citizen takes a photo",
+        "body": "From their phone, in a few taps: photo, location and a short description."
+      },
+      "two": {
+        "title": "Ecoqui classifies",
+        "body": "Type of waste, priority and where it should be disposed of."
+      },
+      "three": {
+        "title": "We clean up together",
+        "body": "The municipality or volunteers take charge and close it with an after photo."
+      }
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "cost": {
+        "q": "How much does Ecoqui cost?",
+        "a": "Ecoqui is an open source project: the software is free. We define the terms for activating it in your municipality together during the pilot."
+      },
+      "privacy": {
+        "q": "Who sees the exact location of reports?",
+        "a": "Publicly, the location is rounded to about 100 metres. The exact location is visible only to the municipality and to those who take charge of the clean-up."
+      },
+      "hazard": {
+        "q": "What happens with hazardous waste?",
+        "a": "If a report concerns hazardous waste, the app warns people not to touch it and handling stays with the municipality."
+      },
+      "install": {
+        "q": "Do citizens have to download an app?",
+        "a": "No. Ecoqui is an installable web app (PWA): it opens in the browser and can be added to the Home screen, without app stores."
+      },
+      "maps": {
+        "q": "Which maps does it use?",
+        "a": "Open OpenStreetMap maps, with a satellite layer from open sources. No dependence on Google Maps."
+      }
+    }
+  },
+  "categories": {
+    "plastic": "Plastic and cans",
+    "paper": "Paper and cardboard",
+    "glass": "Glass",
+    "metal": "Metals",
+    "organic": "Organic and green waste",
+    "residual": "Residual waste",
+    "bulky": "Bulky items",
+    "weee": "WEEE (electrical and electronic)",
+    "tyres": "Tyres",
+    "construction": "Construction rubble",
+    "hazardous": "Hazardous waste",
+    "mixed": "Mixed waste",
+    "unknown": "Waste to be classified"
+  },
+  "status": {
+    "submitted": "Reported",
+    "verified": "Verified",
+    "in_progress": "In progress",
+    "cleaned": "Cleaned up",
+    "closed": "Closed",
+    "rejected": "Rejected"
+  },
+  "destination": {
+    "door_to_door": "Door-to-door collection",
+    "collection_centre": "Collection centre",
+    "booked_pickup": "Pickup by appointment",
+    "municipality": "Municipality intervenes",
+    "do_not_touch": "Do not touch"
+  },
+  "disposal": {
+    "plastic": "Goes in the plastic collection.",
+    "paper": "Goes in the paper and cardboard collection.",
+    "glass": "Goes in the glass collection.",
+    "metal": "Take it to the collection centre.",
+    "organic": "Goes in the organic waste collection.",
+    "residual": "Goes in the residual waste.",
+    "bulky": "Needs a bulky-item pickup by appointment.",
+    "weee": "Take it to the collection centre, WEEE area.",
+    "tyres": "Take it to the collection centre.",
+    "construction": "Take it to the collection centre as rubble.",
+    "hazardous": "Dangerous: do not touch. The municipality intervenes.",
+    "mixed": "It must be sorted and taken to the collection centre.",
+    "unknown": "To be checked: the municipality will handle it.",
+    "illegal_dump": "Illegal dump: the municipality needs to intervene."
+  },
+  "safety": {
+    "gloves": "Wear sturdy gloves.",
+    "sharp_objects": "Beware of sharp objects.",
+    "bag_it_first": "Put it in a bag first.",
+    "do_not_touch": "Do not touch the waste.",
+    "keep_distance": "Keep your distance.",
+    "call_authority": "Alert the municipality or the authorities."
+  },
+  "offline": {
+    "pageTitle": "You are offline",
+    "title": "You are offline",
+    "body": "There is no connection. As soon as the network is back you can see the map and send reports again.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "pageTitle": "Page not found",
+    "title": "Nothing here",
+    "body": "The page you are looking for does not exist or has moved.",
+    "home": "Back to the map"
+  },
+  "footer": {
+    "forMunicipalities": "For municipalities"
+  }
+}

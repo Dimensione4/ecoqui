@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+playwright-report
+test-results
+# generati da Serwist in fase di build
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+public/swe-worker-*.js.map
+.DS_Store

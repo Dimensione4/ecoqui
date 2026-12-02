@@ -1,0 +1,12 @@
+.next
+node_modules
+pnpm-lock.yaml
+coverage
+playwright-report
+test-results
+public/sw.js
+public/swe-worker-*.js
+src/styles/tokens.css
+src/lib/design/tokens.ts
+src/components/ui/icons.generated.ts
+design-tokens/tokens.json

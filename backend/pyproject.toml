@@ -94,6 +94,7 @@ show_missing = true
 # L'architettura esagonale è una regola, non un'intenzione: la CI la verifica.
 [tool.importlinter]
 root_package = "ecoqui"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Il dominio non dipende da nulla di esterno"

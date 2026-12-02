@@ -1,0 +1,320 @@
+/* GENERATO da scripts/build-tokens.mjs a partire da design-tokens/tokens.json. Non modificare a mano. */
+
+/* static: tutte le variabili restano disponibili (mappa, valori arbitrari), non solo quelle usate da una utility. */
+@theme static {
+  /* Colori */
+  --color-primary: #005823;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #137333;
+  --color-on-primary-container: #9bf5a6;
+  --color-primary-fixed: #9cf7a7;
+  --color-primary-fixed-dim: #81da8d;
+  --color-inverse-primary: #81da8d;
+  --color-surface-tint: #076d2e;
+  --color-secondary: #006e2c;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #86f898;
+  --color-on-secondary-container: #00722f;
+  --color-tertiary: #00499d;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #0060ca;
+  --color-on-tertiary-container: #d5e1ff;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-background: #f7f9ff;
+  --color-on-background: #181c20;
+  --color-surface: #f7f9ff;
+  --color-surface-dim: #d7dae0;
+  --color-surface-bright: #f7f9ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f1f4fa;
+  --color-surface-container: #ebeef4;
+  --color-surface-container-high: #e5e8ee;
+  --color-surface-container-highest: #dfe3e8;
+  --color-surface-variant: #dfe3e8;
+  --color-on-surface: #181c20;
+  --color-on-surface-variant: #3f493f;
+  --color-outline: #6f7a6e;
+  --color-outline-variant: #bfcabb;
+  --color-inverse-surface: #2d3135;
+  --color-inverse-on-surface: #eef1f7;
+  --color-brand-forest: #137333;
+  --color-brand-emerald: #34a853;
+  --color-brand-mint-wash: #e6f4ea;
+  --color-brand-sky-wash: #e8f0fe;
+  --color-brand-info: #1a73e8;
+  --color-brand-neutral: #5f6368;
+  --color-brand-canvas: #f8faf8;
+  --color-status-submitted: #1a73e8;
+  --color-status-verified: #0060ca;
+  --color-status-in-progress: #b26a00;
+  --color-status-cleaned: #137333;
+  --color-status-closed: #5f6368;
+  --color-status-rejected: #ba1a1a;
+  --color-waste-plastic: #f2b800;
+  --color-waste-paper: #1a73e8;
+  --color-waste-glass: #1e8e3e;
+  --color-waste-metal: #80868b;
+  --color-waste-organic: #8d6e63;
+  --color-waste-residual: #5f6368;
+  --color-waste-bulky: #7b1fa2;
+  --color-waste-weee: #00838f;
+  --color-waste-tyres: #37474f;
+  --color-waste-construction: #a1887f;
+  --color-waste-hazardous: #d93025;
+  --color-waste-mixed: #ef6c00;
+  --color-waste-unknown: #9aa0a6;
+
+  /* Spaziature (rem: seguono il testo ingrandito del sistema) */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-margin: 1rem;
+  --spacing-gutter: 1rem;
+  --spacing-margin-tablet: 2rem;
+  --spacing-gutter-tablet: 1.5rem;
+  --spacing-margin-desktop: 3rem;
+  --spacing-touch-target: 3rem;
+
+  /* Raggi */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 2rem;
+  --radius-xl: 3rem;
+  --radius-full: 9999px;
+
+  /* Dimensioni del testo (con altezza di riga, peso e tracking) */
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 3.25rem;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 2.5rem;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg--letter-spacing: -0.015em;
+  --text-headline-lg-mobile: 1.625rem;
+  --text-headline-lg-mobile--line-height: 2.125rem;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-lg-mobile--letter-spacing: -0.015em;
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 2rem;
+  --text-headline-md--font-weight: 600;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-sm: 1.25rem;
+  --text-headline-sm--line-height: 1.75rem;
+  --text-headline-sm--font-weight: 600;
+  --text-headline-sm--letter-spacing: 0;
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--font-weight: 600;
+  --text-title-md--letter-spacing: 0.005em;
+  --text-title-sm: 0.875rem;
+  --text-title-sm--line-height: 1.25rem;
+  --text-title-sm--font-weight: 600;
+  --text-title-sm--letter-spacing: 0.01em;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-body-lg--font-weight: 400;
+  --text-body-lg--letter-spacing: -0.005em;
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.25rem;
+  --text-body-md--font-weight: 400;
+  --text-body-md--letter-spacing: 0;
+  --text-body-sm: 0.75rem;
+  --text-body-sm--line-height: 1rem;
+  --text-body-sm--font-weight: 400;
+  --text-body-sm--letter-spacing: 0;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 600;
+  --text-label-lg--letter-spacing: 0.02em;
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--font-weight: 500;
+  --text-label-md--letter-spacing: 0.025em;
+  --text-label-sm: 0.6875rem;
+  --text-label-sm--line-height: 0.875rem;
+  --text-label-sm--font-weight: 600;
+  --text-label-sm--letter-spacing: 0.03em;
+
+  /* Easing */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+
+  /* Breakpoint */
+  --breakpoint-tablet: 600px;
+  --breakpoint-desktop: 1024px;
+
+  /* Font: usano la variabile di next/font se presente (classe sull'elemento <html>) */
+  --font-display: var(--font-plus-jakarta-sans, "Plus Jakarta Sans"), system-ui, sans-serif;
+  --font-body: var(--font-inter, "Inter"), system-ui, sans-serif;
+}
+
+:root {
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 250ms;
+  --motion-duration-slow: 400ms;
+  --size-container-max: 1280px;
+}
+
+/* Livelli di vetro (Elevation & Depth) */
+@utility glass-1 {
+  /* Fallback senza backdrop-filter: stessa luce, più opaco, così il testo resta leggibile. */
+  background: rgba(255,255,255,0.95);
+  border: 1px solid rgba(255,255,255,0.8);
+  box-shadow: 0 4px 20px -2px rgba(19,115,51,0.04);
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: rgba(255,255,255,0.65);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: rgba(255,255,255,0.95);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility glass-2 {
+  /* Fallback senza backdrop-filter: stessa luce, più opaco, così il testo resta leggibile. */
+  background: rgba(255,255,255,0.98);
+  border: 1px solid rgba(255,255,255,0.95);
+  box-shadow: 0 8px 32px -4px rgba(15,81,50,0.08);
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: rgba(255,255,255,0.85);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: rgba(255,255,255,0.98);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility glass-3 {
+  /* Fallback senza backdrop-filter: stessa luce, più opaco, così il testo resta leggibile. */
+  background: rgba(255,255,255,0.98);
+  border: 1px solid rgba(255,255,255,0.95);
+  box-shadow: 0 16px 48px -8px rgba(11,21,14,0.12);
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: rgba(255,255,255,0.92);
+    -webkit-backdrop-filter: blur(28px);
+    backdrop-filter: blur(28px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: rgba(255,255,255,0.98);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Stili tipografici completi: famiglia + dimensione + riga + peso + tracking */
+@utility type-display-lg {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  line-height: 3.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@utility type-headline-lg {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+@utility type-headline-lg-mobile {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+@utility type-headline-md {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@utility type-headline-sm {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@utility type-title-md {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+@utility type-title-sm {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@utility type-body-lg {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+@utility type-body-md {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@utility type-body-sm {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@utility type-label-lg {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+@utility type-label-md {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+
+@utility type-label-sm {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+

@@ -1,0 +1,65 @@
+{
+  "name": "ecoqui-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN ../LICENSE.md",
+  "author": "Dario Marco Bellini — Dimensione 4 (https://dimensione4.it)",
+  "description": "Ecoqui: PWA per segnalare rifiuti abbandonati, classificarli con l'AI e organizzare la pulizia con volontari e Comune.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "brand": "node scripts/build-icons.mjs",
+    "material-icons": "node scripts/build-material-icons.mjs",
+    "predev": "node scripts/build-tokens.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/build-tokens.mjs && node scripts/build-icons.mjs",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:prod": "pnpm audit --prod --audit-level high"
+  },
+  "dependencies": {
+    "@serwist/next": "^9.2.0",
+    "maplibre-gl": "^5.6.0",
+    "next": "^16.0.0",
+    "next-intl": "^4.4.0",
+    "pmtiles": "^4.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "serwist": "^9.2.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^9.36.0",
+    "eslint-config-next": "^16.0.0",
+    "jsdom": "^27.0.0",
+    "prettier": "^3.6.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "unrs-resolver"
+    ]
+  }
+}

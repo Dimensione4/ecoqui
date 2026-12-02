@@ -1,0 +1,357 @@
+{
+  "meta": {
+    "siteName": "Ecoqui",
+    "tagline": "Ecco qui! Segnala i rifiuti abbandonati",
+    "description": "Segnala i rifiuti abbandonati con una foto: l'AI li classifica, ti dice dove smaltirli e ti aiuta a organizzare la pulizia con volontari e Comune. Primo pilota a Bariano (BG).",
+    "homeTitle": "Ecoqui: segnala i rifiuti abbandonati, pulisci con la tua comunità",
+    "ogAlt": "Ecoqui: segnala i rifiuti abbandonati"
+  },
+  "common": {
+    "skipToContent": "Vai al contenuto",
+    "loading": "Caricamento…",
+    "retry": "Riprova",
+    "cancel": "Annulla",
+    "back": "Indietro",
+    "continue": "Continua",
+    "close": "Chiudi",
+    "optional": "facoltativo",
+    "error": "Qualcosa è andato storto. Riprova tra poco."
+  },
+  "header": {
+    "homeLabel": "Ecoqui, vai alla mappa"
+  },
+  "nav": {
+    "label": "Navigazione principale",
+    "map": "Mappa",
+    "report": "Segnala",
+    "activity": "Attività",
+    "profile": "Profilo"
+  },
+  "languageSwitch": {
+    "label": "Lingua",
+    "comingSoon": "Presto disponibile",
+    "it": "Italiano",
+    "en": "English"
+  },
+  "map": {
+    "title": "Mappa delle segnalazioni di rifiuti abbandonati",
+    "regionLabel": "Mappa interattiva. Le segnalazioni vicine sono elencate anche sotto, nel pannello «Vicino a te».",
+    "loading": "Caricamento della mappa…",
+    "loadError": "Non riesco a caricare la mappa. Controlla la connessione e riprova.",
+    "layerGroup": "Tipo di mappa",
+    "satellite": "Satellite",
+    "standardMap": "Mappa",
+    "controls": {
+      "zoomIn": "Ingrandisci la mappa",
+      "zoomOut": "Riduci la mappa",
+      "resetBearing": "Riporta il nord in alto",
+      "findMyLocation": "Mostra la mia posizione",
+      "locationNotAvailable": "Posizione non disponibile",
+      "toggleAttribution": "Mostra o nascondi le attribuzioni",
+      "mapFeedback": "Segnala un problema della mappa"
+    },
+    "nearby": {
+      "title": "Vicino a te",
+      "count": "{count, plural, =0 {Nessuna segnalazione} one {# segnalazione} other {# segnalazioni}}",
+      "expand": "Mostra l'elenco",
+      "collapse": "Nascondi l'elenco",
+      "empty": "Nessuna segnalazione in questa zona. Se vedi rifiuti abbandonati, segnalali con il pulsante «Segnala».",
+      "loadError": "Non riesco a caricare le segnalazioni.",
+      "openReport": "Apri la segnalazione: {category}, {status}"
+    },
+    "pick": {
+      "hint": "Sposta la mappa: il segnaposto al centro indica dove sono i rifiuti.",
+      "pinLabel": "Posizione scelta"
+    }
+  },
+  "report": {
+    "pageTitle": "Segnala un rifiuto",
+    "stepperLabel": "Avanzamento della segnalazione",
+    "stepOf": "Passo {current} di {total}",
+    "steps": {
+      "photo": "Foto",
+      "details": "Dettagli",
+      "confirm": "Conferma"
+    },
+    "photo": {
+      "title": "Fotografa i rifiuti",
+      "subtitle": "Una buona foto aiuta l'AI e i volontari a capire cosa serve. Se è pericoloso, non avvicinarti.",
+      "take": "Scatta una foto",
+      "gallery": "Scegli dalla galleria",
+      "processing": "Preparo la foto…",
+      "empty": "Nessuna foto ancora. Ne serve almeno una.",
+      "readError": "Non riesco a leggere questa immagine. Prova con un'altra foto.",
+      "limit": "Puoi aggiungere al massimo {max} foto.",
+      "alt": "Foto {index} dei rifiuti",
+      "remove": "Rimuovi la foto {index}",
+      "privacyNote": "La foto viene ridimensionata sul tuo telefono e i dati nascosti (come la posizione nei metadati) vengono rimossi prima dell'invio."
+    },
+    "details": {
+      "title": "Racconta cosa hai visto",
+      "photoCard": {
+        "title": "La tua foto",
+        "retake": "Rifai foto",
+        "add": "Aggiungi (+)",
+        "alt": "Foto {index} dei rifiuti"
+      },
+      "location": {
+        "title": "Posizione",
+        "locating": "Sto cercando la tua posizione…",
+        "precise": "Posizione GPS rilevata (alta precisione)",
+        "approximate": "Posizione rilevata (precisione ridotta, circa {meters} m)",
+        "manual": "Posizione scelta sulla mappa",
+        "denied": "Non ho il permesso di usare la posizione. Scegli il punto sulla mappa.",
+        "unavailable": "Posizione non disponibile. Scegli il punto sulla mappa.",
+        "fix": "Correggi sulla mappa",
+        "pickTitle": "Dove sono i rifiuti?",
+        "confirm": "Conferma questa posizione",
+        "cancel": "Annulla"
+      },
+      "category": {
+        "legend": "Che tipo di rifiuto è?",
+        "plastic": "Plastica e imballaggi",
+        "weee": "RAEE elettronici",
+        "hazardous": "Pericolosi/chimici",
+        "bulky": "Ingombranti/pneumatici",
+        "other": "Altro"
+      },
+      "hazard": {
+        "title": "Non toccare: ci pensa il Comune",
+        "body": "Amianto, vernici, oli, batterie e prodotti chimici sono pericolosi. Resta a distanza e segnala: avvisiamo noi il Comune."
+      },
+      "severity": {
+        "legend": "Quanto è grave?",
+        "low": "Bassa",
+        "medium": "Media",
+        "critical": "Critica"
+      },
+      "description": {
+        "label": "Descrivi la situazione",
+        "placeholder": "Descrivi la situazione (quantità, se è in sacchi o secchi, se blocca un sentiero…)",
+        "counter": "{count} su {max} caratteri"
+      },
+      "anonymous": {
+        "label": "Segnala in forma anonima",
+        "hint": "Il tuo nome non sarà visibile agli altri utenti."
+      },
+      "submit": "Invia al Comune e ai volontari",
+      "submitting": "Invio in corso…",
+      "points": "+50 EcoPunti alla verifica",
+      "needPhoto": "Aggiungi almeno una foto per inviare.",
+      "needLocation": "Serve la posizione: scegli il punto sulla mappa."
+    },
+    "confirm": {
+      "title": "Segnalazione inviata, grazie!",
+      "body": "Il Comune e i volontari della tua zona la vedranno a breve. Riceverai i 50 EcoPunti quando verrà verificata.",
+      "view": "Vedi la segnalazione",
+      "another": "Fai un'altra segnalazione",
+      "toMap": "Torna alla mappa"
+    },
+    "error": {
+      "title": "Non sono riuscito a inviare",
+      "network": "Sembra che manchi la connessione. Controlla la rete e riprova: la tua segnalazione non è andata persa.",
+      "generic": "Qualcosa non ha funzionato. Riprova tra poco."
+    }
+  },
+  "auth": {
+    "pageTitle": "Accedi",
+    "title": "Benvenuto in Ecoqui",
+    "subtitle": "Monitora, proteggi e trasforma l'impatto ambientale della tua comunità.",
+    "tabsLabel": "Accedi o registrati",
+    "login": "Accedi",
+    "register": "Registrati",
+    "fields": {
+      "name": "Il tuo nome",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "Almeno 10 caratteri"
+    },
+    "forgot": "Password dimenticata?",
+    "submitLogin": "Accedi",
+    "submitRegister": "Crea il mio account",
+    "notAvailable": "L'accesso con account sarà attivo a breve. Intanto puoi già segnalare senza registrarti.",
+    "reportWithoutAccount": "Segnala senza account",
+    "errors": {
+      "required": "Compila questo campo.",
+      "email": "Inserisci un indirizzo email valido.",
+      "password": "La password deve avere almeno 10 caratteri."
+    }
+  },
+  "activity": {
+    "pageTitle": "Attività",
+    "title": "La tua attività",
+    "empty": "Qui vedrai le tue segnalazioni e le pulizie a cui partecipi. Per ora non c'è ancora niente.",
+    "cta": "Fai la prima segnalazione"
+  },
+  "profile": {
+    "pageTitle": "Profilo",
+    "title": "Il tuo profilo",
+    "body": "Con un account potrai seguire le tue segnalazioni e guadagnare EcoPunti.",
+    "cta": "Accedi o registrati"
+  },
+  "reportDetail": {
+    "pageTitle": "Segnalazione",
+    "titleFallback": "Rifiuti abbandonati",
+    "metaTitle": "{category}: segnalazione",
+    "metaDescriptionFallback": "Segnalazione di rifiuti abbandonati su Ecoqui.",
+    "status": "Stato",
+    "category": "Tipo di rifiuto",
+    "location": "Zona (posizione approssimata)",
+    "openMap": "Apri la zona su OpenStreetMap",
+    "description": "Descrizione",
+    "submittedAt": "Segnalata il",
+    "photos": "Foto",
+    "photoAlt": "Foto {index} della segnalazione",
+    "advice": "Cosa fare",
+    "safety": "Per la tua sicurezza",
+    "confirmations": "{count, plural, =0 {Nessuna conferma dalla comunità} one {# conferma dalla comunità} other {# conferme dalla comunità}}",
+    "backToMap": "Torna alla mappa",
+    "unavailable": "Non riesco a caricare questa segnalazione ora. Riprova tra poco.",
+    "locationPrivacy": "Per tutelare chi segnala, la posizione è arrotondata a circa 100 metri."
+  },
+  "comuni": {
+    "pageTitle": "Ecoqui per i Comuni",
+    "metaDescription": "Ecoqui aiuta il Comune a ricevere segnalazioni di rifiuti abbandonati già geolocalizzate, classificate e in ordine di priorità, e a coordinare i volontari. Open source, primo pilota a Bariano (BG).",
+    "eyebrow": "Per i Comuni",
+    "title": "Rifiuti abbandonati: segnalazioni chiare, interventi più rapidi",
+    "lead": "Ecoqui trasforma una foto del cittadino in una segnalazione pronta da gestire: posizione, tipo di rifiuto, priorità e cosa fare. Meno telefonate, meno sopralluoghi a vuoto, più comunità che aiuta.",
+    "cta": "Parliamone",
+    "ctaHint": "Scrivici per attivare un pilota nel tuo Comune.",
+    "ctaFallback": "Prova l'app",
+    "pilot": "Primo pilota: Bariano (BG)",
+    "featuresTitle": "Perché adottare Ecoqui",
+    "features": {
+      "classified": {
+        "title": "Segnalazioni già classificate",
+        "body": "L'AI propone il tipo di rifiuto e la quantità; quando non è sicura, chiede una verifica a una persona."
+      },
+      "priority": {
+        "title": "Priorità automatica",
+        "body": "Le segnalazioni vengono ordinate per tipo di rifiuto, quantità, tempo trascorso e vicinanza a corsi d'acqua e scuole."
+      },
+      "safe": {
+        "title": "Pericolosi: i cittadini non toccano",
+        "body": "Amianto, chimici e simili vengono segnalati con l'avviso «Non toccare». L'intervento resta al Comune."
+      },
+      "volunteers": {
+        "title": "Volontari organizzati",
+        "body": "Chi vuole aiutare può prendere in carico le pulizie semplici e documentare il prima e il dopo."
+      },
+      "open": {
+        "title": "Aperto e senza licenze",
+        "body": "Software open source e mappe di OpenStreetMap: nessun costo di licenza per le mappe e nessun vincolo verso un fornitore."
+      },
+      "privacy": {
+        "title": "Privacy di chi segnala",
+        "body": "Online la posizione è arrotondata a circa 100 metri; quella esatta la vedono solo il Comune e chi interviene."
+      }
+    },
+    "howTitle": "Come funziona",
+    "how": {
+      "one": {
+        "title": "Il cittadino fotografa",
+        "body": "Dal telefono, in pochi tocchi: foto, posizione e una breve descrizione."
+      },
+      "two": {
+        "title": "Ecoqui classifica",
+        "body": "Tipo di rifiuto, priorità e indicazioni su dove va smaltito."
+      },
+      "three": {
+        "title": "Si pulisce insieme",
+        "body": "Il Comune o i volontari prendono in carico e chiudono con la foto del dopo."
+      }
+    },
+    "faqTitle": "Domande frequenti",
+    "faq": {
+      "cost": {
+        "q": "Quanto costa Ecoqui?",
+        "a": "Ecoqui è un progetto open source: il software è libero. Le condizioni per attivarlo nel tuo Comune le definiamo insieme nella fase pilota."
+      },
+      "privacy": {
+        "q": "Chi vede la posizione esatta delle segnalazioni?",
+        "a": "Pubblicamente la posizione è arrotondata a circa 100 metri. La posizione esatta è visibile solo al Comune e a chi prende in carico la pulizia."
+      },
+      "hazard": {
+        "q": "Cosa succede con i rifiuti pericolosi?",
+        "a": "Se la segnalazione riguarda rifiuti pericolosi, l'app avvisa di non toccarli e la gestione resta in capo al Comune."
+      },
+      "install": {
+        "q": "I cittadini devono scaricare un'app?",
+        "a": "No. Ecoqui è una web app installabile (PWA): si apre dal browser e si può aggiungere alla schermata Home, senza passare dagli store."
+      },
+      "maps": {
+        "q": "Che mappe usa?",
+        "a": "Mappe aperte di OpenStreetMap, con un livello satellitare da fonti aperte. Nessuna dipendenza da Google Maps."
+      }
+    }
+  },
+  "categories": {
+    "plastic": "Plastica e lattine",
+    "paper": "Carta e cartone",
+    "glass": "Vetro",
+    "metal": "Metalli",
+    "organic": "Umido e sfalci",
+    "residual": "Secco indifferenziato",
+    "bulky": "Ingombranti",
+    "weee": "RAEE (elettrici ed elettronici)",
+    "tyres": "Pneumatici",
+    "construction": "Inerti da demolizione",
+    "hazardous": "Rifiuti pericolosi",
+    "mixed": "Rifiuti misti",
+    "unknown": "Rifiuti da classificare"
+  },
+  "status": {
+    "submitted": "Segnalata",
+    "verified": "Verificata",
+    "in_progress": "In carico",
+    "cleaned": "Ripulita",
+    "closed": "Chiusa",
+    "rejected": "Respinta"
+  },
+  "destination": {
+    "door_to_door": "Raccolta porta a porta",
+    "collection_centre": "Centro di raccolta",
+    "booked_pickup": "Ritiro su prenotazione",
+    "municipality": "Interviene il Comune",
+    "do_not_touch": "Non toccare"
+  },
+  "disposal": {
+    "plastic": "Va nella raccolta della plastica.",
+    "paper": "Va nella raccolta di carta e cartone.",
+    "glass": "Va nella raccolta del vetro.",
+    "metal": "Va portato al centro di raccolta.",
+    "organic": "Va nella raccolta dell'umido.",
+    "residual": "Va nel secco indifferenziato.",
+    "bulky": "Serve il ritiro degli ingombranti su prenotazione.",
+    "weee": "Va portato al centro di raccolta, nella zona RAEE.",
+    "tyres": "Va portato al centro di raccolta.",
+    "construction": "Va portato al centro di raccolta come inerte.",
+    "hazardous": "Pericoloso: non toccare. Interviene il Comune.",
+    "mixed": "Va separato e portato al centro di raccolta.",
+    "unknown": "Da verificare: ci pensa il Comune.",
+    "illegal_dump": "Discarica abusiva: serve un intervento del Comune."
+  },
+  "safety": {
+    "gloves": "Usa guanti robusti.",
+    "sharp_objects": "Attenzione a oggetti taglienti.",
+    "bag_it_first": "Raccogli prima in un sacco.",
+    "do_not_touch": "Non toccare i rifiuti.",
+    "keep_distance": "Tieniti a distanza.",
+    "call_authority": "Avvisa il Comune o le autorità."
+  },
+  "offline": {
+    "pageTitle": "Sei offline",
+    "title": "Sei offline",
+    "body": "Non c'è connessione. Appena torna la rete potrai di nuovo vedere la mappa e inviare le segnalazioni.",
+    "retry": "Riprova"
+  },
+  "notFound": {
+    "pageTitle": "Pagina non trovata",
+    "title": "Qui non c'è niente",
+    "body": "La pagina che cerchi non esiste o è stata spostata.",
+    "home": "Torna alla mappa"
+  },
+  "footer": {
+    "forMunicipalities": "Per i Comuni"
+  }
+}
