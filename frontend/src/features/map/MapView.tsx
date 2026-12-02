@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import type { Point, Report } from '@/lib/api/schemas';
-import { MAP_DEFAULTS, publicConfig } from '@/lib/config';
+import { absoluteTilesUrl, MAP_DEFAULTS, publicConfig } from '@/lib/config';
 import { cn } from '@/lib/cn';
 import {
   BASE_GROUP,
@@ -110,7 +110,7 @@ export function MapView({
     const map = new MapLibreMap({
       container,
       style: buildMapStyle({
-        pmtilesUrl: publicConfig.pmtilesUrl,
+        pmtilesUrl: absoluteTilesUrl(publicConfig.pmtilesUrl, window.location.origin),
         glyphsUrl: publicConfig.glyphsUrl,
         orthoTilesUrl: publicConfig.orthoTilesUrl,
       }),

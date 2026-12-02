@@ -28,6 +28,18 @@ Richiede Node 20+ e pnpm 10 (vedi `packageManager`). L'app e' su `http://localho
 | `pnpm format` / `format:check` | Prettier |
 | `pnpm audit:prod` | Audit delle dipendenze di produzione |
 
+## Mappa base
+
+La mappa è **nostra**: un estratto di OpenStreetMap (build giornaliera Protomaps) per l'area del pilota, salvato in `public/tiles/ecoqui.pmtiles` e servito dallo stesso dominio dell'app. Niente chiavi, niente limiti di terzi, niente problemi di CORS.
+
+```bash
+# richiede il comando pmtiles: https://github.com/protomaps/go-pmtiles/releases
+pnpm tiles                                        # Bariano e Comuni vicini
+ECOQUI_TILES_BBOX=9.2,45.3,10.2,45.9 pnpm tiles   # area più ampia
+```
+
+Per servire un'area grande (regione, Italia) basta caricare il file su un CDN e impostare `NEXT_PUBLIC_PMTILES_URL`.
+
 ## Variabili d'ambiente
 
 Sono elencate e commentate in `.env.example`. In produzione `NEXT_PUBLIC_API_URL` e `NEXT_PUBLIC_SITE_URL` sono obbligatorie: senza, la build fallisce con un errore chiaro (nessun default su localhost). Le principali: URL pubblico del sito, URL delle API del backend, URL del file PMTiles, `NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH` (default `false`: il selettore lingua e' disabilitato con tooltip "Presto disponibile").

@@ -25,7 +25,8 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "audit:prod": "pnpm audit --prod --audit-level high"
+    "audit:prod": "pnpm audit --prod --audit-level high",
+    "tiles": "bash scripts/fetch-tiles.sh"
   },
   "dependencies": {
     "@serwist/next": "^9.2.0",

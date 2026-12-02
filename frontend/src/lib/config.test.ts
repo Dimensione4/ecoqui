@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEV_API_URL, resolvePublicConfig, type RawPublicEnv } from './config';
+import { absoluteTilesUrl, DEV_API_URL, resolvePublicConfig, type RawPublicEnv } from './config';
 
 const EMPTY: RawPublicEnv = {
   NEXT_PUBLIC_SITE_URL: undefined,
@@ -49,5 +49,18 @@ describe('configurazione pubblica', () => {
     );
     expect(config.apiUrl).toBe('https://api.ecoqui.example');
     expect(config.siteUrl).toBe('https://ecoqui.example');
+  });
+});
+
+describe('absoluteTilesUrl', () => {
+  it("risolve il file di tile locale sull'origine della pagina", () => {
+    expect(absoluteTilesUrl('/tiles/ecoqui.pmtiles', 'https://ecoqui.it')).toBe(
+      'https://ecoqui.it/tiles/ecoqui.pmtiles',
+    );
+  });
+
+  it('lascia invariati gli URL già assoluti', () => {
+    const url = 'https://cdn.example.org/italia.pmtiles';
+    expect(absoluteTilesUrl(url, 'https://ecoqui.it')).toBe(url);
   });
 });

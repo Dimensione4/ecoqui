@@ -3,7 +3,16 @@
  * Gli accessi a process.env.NEXT_PUBLIC_* devono restare letterali, altrimenti Next non li inline.
  */
 
-export const DEFAULT_PMTILES_URL = 'https://demo-bucket.protomaps.com/v4.pmtiles';
+/**
+ * Mappa base nostra: estratto OpenStreetMap (Protomaps) servito dallo stesso dominio.
+ * Si genera con `pnpm tiles` (scripts/fetch-tiles.sh); in CI viene creato prima della build.
+ */
+export const DEFAULT_PMTILES_URL = '/tiles/ecoqui.pmtiles';
+
+/** PMTiles vuole un URL assoluto: i percorsi relativi vengono risolti sull'origine della pagina. */
+export function absoluteTilesUrl(url: string, origin: string): string {
+  return url.startsWith('/') ? new URL(url, origin).toString() : url;
+}
 export const DEFAULT_GLYPHS_URL =
   'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf';
 /** Sentinel-2 cloudless di EOX (CC BY 4.0). WMTS in EPSG:3857, ordine {z}/{y}/{x}. */

@@ -14,3 +14,6 @@ public/sw.js.map
 public/swe-worker-*.js
 public/swe-worker-*.js.map
 .DS_Store
+
+# mappa base generata (pnpm tiles)
+public/tiles/
