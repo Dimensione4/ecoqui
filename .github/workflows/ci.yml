@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: ecoqui
+          POSTGRES_PASSWORD: ecoqui
+          POSTGRES_DB: ecoqui_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ecoqui" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ECOQUI_TEST_DATABASE_URL: postgresql+asyncpg://ecoqui:ecoqui@localhost:5432/ecoqui_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Installa dipendenze
+        run: uv sync --all-extras --group dev
+      - name: Lint (ruff)
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Tipi (mypy strict)
+        run: uv run mypy
+      - name: Architettura esagonale (import-linter)
+        run: uv run lint-imports
+      - name: Test + copertura
+        run: uv run pytest --cov=ecoqui --cov-report=term-missing
+      - name: Sicurezza codice (bandit)
+        run: uv run bandit -q -r src -c pyproject.toml
+      - name: Vulnerabilità dipendenze (pip-audit)
+        run: uv run pip-audit --strict --progress-spinner off
+
+  frontend:
+    name: Frontend (Next.js PWA)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Installa dipendenze
+        run: pnpm install --frozen-lockfile=false
+      - name: Lint
+        run: pnpm lint
+      - name: Tipi
+        run: pnpm typecheck
+      - name: Test unitari
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Audit dipendenze
+        run: pnpm audit --prod --audit-level high
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    strategy:
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@v4

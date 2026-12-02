@@ -1,0 +1,93 @@
+[project]
+name = "ecoqui-api"
+version = "0.1.0"
+description = "Ecoqui — API per segnalare, classificare e ripulire i rifiuti abbandonati"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.162,<0.200",
+    "uvicorn[standard]>=0.38",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.11",
+    "sqlalchemy[asyncio]>=2.0.44",
+    "asyncpg>=0.31",
+    "geoalchemy2>=0.18",
+    "alembic>=1.17",
+    "pillow>=12",
+    "pyjwt[crypto]>=2.10",
+    "argon2-cffi>=25.1",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+ai = ["pydantic-ai-slim[google,openai]>=1.0"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "pytest-asyncio>=1.2",
+    "pytest-cov>=7",
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "import-linter>=2.5",
+    "bandit>=1.8",
+    "pip-audit>=2.9",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ecoqui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+markers = ["integration: richiede FastAPI/DB installati"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "N", "ASYNC", "PT", "DTZ"]
+ignore = ["PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "src"
+packages = ["ecoqui"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+# L'architettura esagonale è una regola, non un'intenzione: la CI la verifica.
+[tool.importlinter]
+root_package = "ecoqui"
+
+[[tool.importlinter.contracts]]
+name = "Il dominio non dipende da nulla di esterno"
+type = "forbidden"
+source_modules = ["ecoqui.domain"]
+forbidden_modules = ["ecoqui.application", "ecoqui.adapters", "ecoqui.config", "fastapi", "sqlalchemy", "pydantic", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "L'applicazione dipende solo dal dominio"
+type = "forbidden"
+source_modules = ["ecoqui.application"]
+forbidden_modules = ["ecoqui.adapters", "ecoqui.config", "fastapi", "sqlalchemy", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "Strati esagonali"
+type = "layers"
+layers = ["ecoqui.config", "ecoqui.adapters", "ecoqui.application", "ecoqui.domain"]

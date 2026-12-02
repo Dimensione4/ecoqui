@@ -1,0 +1,121 @@
+"""Implementazioni in memoria delle porte: per i test e per la modalità demo senza database."""
+
+from __future__ import annotations
+
+import copy
+import itertools
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+from ecoqui.application.ports import ConcurrencyError, StoredPhoto
+from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
+from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
+from ecoqui.domain.shared.events import DomainEvent
+
+
+@dataclass
+class FixedClock:
+    current: datetime = field(default_factory=lambda: datetime(2026, 12, 2, 10, tzinfo=UTC))
+
+    def now(self) -> datetime:
+        return self.current
+
+
+@dataclass
+class SequentialIds:
+    _counter: itertools.count[int] = field(default_factory=lambda: itertools.count(1))
+
+    def new_report_id(self) -> ReportId:
+        return ReportId(f"r-{next(self._counter)}")
+
+
+@dataclass
+class InMemoryReportRepository:
+    _items: dict[str, Report] = field(default_factory=dict)
+
+    async def get(self, report_id: ReportId) -> Report | None:
+        found = self._items.get(report_id)
+        return copy.deepcopy(found) if found is not None else None
+
+    async def add(self, report: Report) -> None:
+        self._items[report.id] = copy.deepcopy(report)
+
+    async def save(self, report: Report) -> None:
+        current = self._items.get(report.id)
+        if current is None or current.version != report.version:
+            raise ConcurrencyError(report.id)
+        report.version += 1
+        self._items[report.id] = copy.deepcopy(report)
+
+    async def find_nearby(
+        self,
+        center: GeoPoint,
+        radius_m: float,
+        *,
+        statuses: Sequence[ReportStatus] | None = None,
+        limit: int = 100,
+    ) -> list[Report]:
+        hits = [
+            r
+            for r in self._items.values()
+            if r.location.distance_m(center) <= radius_m
+            and (statuses is None or r.status in statuses)
+        ]
+        hits.sort(key=lambda r: r.location.distance_m(center))
+        return [copy.deepcopy(r) for r in hits[:limit]]
+
+
+@dataclass
+class InMemoryPhotoStorage:
+    blobs: dict[str, bytes] = field(default_factory=dict)
+
+    async def store(self, *, owner_id: str, data: bytes) -> StoredPhoto:
+        key = f"photos/{owner_id}/{len(self.blobs) + 1}.webp"
+        self.blobs[key] = data
+        return StoredPhoto(key=key, content_type="image/webp", width=1, height=1)
+
+    async def read(self, key: str) -> bytes:
+        return self.blobs[key]
+
+
+@dataclass
+class StubClassifier:
+    """Classificatore finto e deterministico. `fail=True` simula un provider AI irraggiungibile."""
+
+    result: Classification = field(
+        default_factory=lambda: Classification(
+            category=WasteCategory.PLASTIC,
+            confidence=0.9,
+            volume=Volume.SMALL,
+            packaging=Packaging.BAGGED,
+            model_version="stub-1",
+        )
+    )
+    fail: bool = False
+
+    async def classify(self, images: Sequence[bytes], *, hint: str = "") -> Classification:
+        if self.fail:
+            raise ConnectionError("provider AI non raggiungibile")
+        return self.result
+
+
+@dataclass
+class StaticEnvironment:
+    water_m: float | None = None
+    school_m: float | None = None
+
+    async def distance_to_water_m(self, point: GeoPoint) -> float | None:
+        return self.water_m
+
+    async def distance_to_school_m(self, point: GeoPoint) -> float | None:
+        return self.school_m
+
+
+@dataclass
+class RecordingPublisher:
+    published: list[DomainEvent] = field(default_factory=list)
+
+    async def publish(self, events: Sequence[DomainEvent]) -> None:
+        self.published.extend(events)
