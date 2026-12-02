@@ -1,6 +1,6 @@
 # Messa online su Coolify
 
-Ecoqui gira come **un unico Docker Compose** (`docker-compose.yml`): `web` (Next.js), `api` (FastAPI), `db` (PostgreSQL + PostGIS) e `migrate` (aggiorna lo schema a ogni deploy). Il login è affidato a **Zitadel**, un servizio separato e riutilizzabile da più progetti.
+Ecoqui gira come **un unico Docker Compose** (`docker-compose.yml`): `web` (Next.js), `api` (FastAPI), `db` (PostgreSQL + PostGIS); l'`api` aggiorna lo schema del database a ogni avvio. Il login è affidato a **Zitadel**, un servizio separato e riutilizzabile da più progetti.
 
 ## 1. DNS
 

@@ -1,4 +1,4 @@
-# Ecoqui su Coolify (Docker Compose dal repository GitHub).
+# Ecoqui su Coolify (Docker Compose dal repository GitHub): web, api (con migrazioni all'avvio), db.
 #
 # Coolify genera da solo le variabili SERVICE_PASSWORD_* e gestisce domini e certificati:
 # nell'interfaccia assegna `https://ecoqui.dimensione4.it` al servizio `web` (porta 3000)
@@ -22,21 +22,17 @@ services:
       timeout: 5s
       retries: 20
 
-  # Aggiorna lo schema del database a ogni deploy, poi termina.
-  migrate:
-    build: ./backend
-    command: ["alembic", "upgrade", "head"]
-    restart: "no"
-    environment:
-      ECOQUI_DATABASE_URL: postgresql://ecoqui:${SERVICE_PASSWORD_POSTGRES}@db:5432/ecoqui
-    depends_on:
-      db:
-        condition: service_healthy
-    exclude_from_hc: true
-
   api:
     build: ./backend
     restart: unless-stopped
+    # A ogni avvio: prima aggiorna lo schema del database (idempotente), poi parte il server.
+    command:
+      - sh
+      - -c
+      - >-
+        alembic upgrade head &&
+        exec uvicorn ecoqui.config.app_factory:create_app --factory
+        --host 0.0.0.0 --port 8000 --proxy-headers --no-server-header
     environment:
       ECOQUI_APP_ENV: prod
       ECOQUI_DATABASE_URL: postgresql://ecoqui:${SERVICE_PASSWORD_POSTGRES}@db:5432/ecoqui
@@ -51,8 +47,8 @@ services:
     volumes:
       - ecoqui-photos:/data/photos
     depends_on:
-      migrate:
-        condition: service_completed_successfully
+      db:
+        condition: service_healthy
 
   web:
     build:
