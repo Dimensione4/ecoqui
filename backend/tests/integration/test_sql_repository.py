@@ -263,7 +263,11 @@ async def test_find_nearby_filters_by_status(repo):
     await repo.add(new_report("b"))
     b = await repo.get(ReportId("b"))
     assert b is not None
-    b.reject(Actor("m-1", Role.MUNICIPALITY), reason="Duplicato", now=NOW + timedelta(minutes=1))
+    b.reject(
+        Actor("m-1", Role.MUNICIPALITY, "016018"),
+        reason="Duplicato",
+        now=NOW + timedelta(minutes=1),
+    )
     await repo.save(b)
 
     rejected = await repo.find_nearby(BARIANO, 1_000, statuses=[ReportStatus.REJECTED])
@@ -292,7 +296,8 @@ def test_migration_0002_backfills_location_public_and_keeps_old_rows(migrated_sc
         engine = create_engine(DATABASE_URL)
         try:
             async with engine.begin() as connection:
-                return (await connection.execute(text(statement))).all()
+                result = await connection.execute(text(statement))
+                return result.all() if result.returns_rows else []
         finally:
             await engine.dispose()
 
