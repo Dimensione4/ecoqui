@@ -38,7 +38,19 @@ test.describe('galleria', () => {
       });
       const response = await p.goto(page.url, { waitUntil: 'networkidle' });
       expect(response?.status() ?? 0).toBeLessThan(500);
-      await p.waitForTimeout(1500); // tile della mappa e font
+      await p.waitForTimeout(4000); // tile della mappa e font
+      const diag = await p.evaluate(() => {
+        const box = (sel: string) => {
+          const el = document.querySelector(sel);
+          if (!el) return `${sel}: assente`;
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return `${sel}: ${Math.round(r.width)}x${Math.round(r.height)} @${Math.round(r.top)} z=${cs.zIndex} pos=${cs.position} vis=${cs.visibility} op=${cs.opacity}`;
+        };
+        const gl = document.createElement('canvas').getContext('webgl2') ? 'webgl2 ok' : 'webgl2 NO';
+        return [gl, box('.maplibregl-map'), box('.maplibregl-canvas'), box('main')].join('\n');
+      });
+      problems.push(`[diag]\n${diag}`);
       await p.screenshot({
         path: path.join(OUT, `${page.name}-${info.project.name}.png`),
         fullPage: true,
