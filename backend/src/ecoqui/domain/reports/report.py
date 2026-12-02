@@ -170,7 +170,9 @@ class Report(EventRecorder):
 
     def mark_cleaned(self, actor: Actor, *, after_photo_key: str, now: datetime) -> None:
         if self.status is not ReportStatus.IN_PROGRESS:
-            raise DomainRuleViolation("La segnalazione non è in carico", code="report.not_in_progress")
+            raise DomainRuleViolation(
+                "La segnalazione non è in carico", code="report.not_in_progress"
+            )
         if self.assignee is None or (
             actor.user_id != self.assignee.user_id and not actor.is_authority
         ):

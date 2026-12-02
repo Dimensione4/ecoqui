@@ -1,0 +1,64 @@
+"""Autenticazione Bearer JWT. L'API verifica i token, non li emette."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Final, Protocol
+
+import jwt
+
+from ecoqui.domain.reports.actor import Actor, Role
+
+# Elenco esplicito: niente "none", niente HS* (evita l'attacco di confusione degli algoritmi,
+# in cui una chiave pubblica verrebbe usata come segreto HMAC).
+ALLOWED_ALGORITHMS: Final = ["EdDSA", "ES256"]
+REQUIRED_CLAIMS: Final = ["exp", "iss", "aud", "sub"]
+MAX_SUBJECT_LEN = 128
+
+
+class AuthenticationError(Exception):
+    """Token assente, scaduto, firmato male o con claim non accettabili."""
+
+
+class TokenVerifier(Protocol):
+    def verify(self, token: str) -> Actor: ...
+
+
+@dataclass(frozen=True, slots=True)
+class JwtVerifier:
+    """Verifica firma, scadenza (`exp`), emittente (`iss`) e destinatario (`aud`).
+
+    Claim usati: `sub` (id utente), `role` (citizen | municipality | admin, default citizen),
+    `municipality_code` (codice ISTAT, per gli operatori).
+    """
+
+    public_key: str
+    issuer: str
+    audience: str
+    leeway_s: int = 30
+
+    def verify(self, token: str) -> Actor:
+        try:
+            claims = jwt.decode(
+                token,
+                self.public_key,
+                algorithms=ALLOWED_ALGORITHMS,
+                issuer=self.issuer,
+                audience=self.audience,
+                leeway=self.leeway_s,
+                options={"require": REQUIRED_CLAIMS},
+            )
+        except (jwt.PyJWTError, ValueError, TypeError) as exc:
+            raise AuthenticationError("Token non valido") from exc
+
+        subject = claims.get("sub")
+        if not isinstance(subject, str) or not subject or len(subject) > MAX_SUBJECT_LEN:
+            raise AuthenticationError("Soggetto del token non valido")
+        try:
+            role = Role(claims.get("role", Role.CITIZEN.value))
+        except ValueError as exc:
+            raise AuthenticationError("Ruolo del token non valido") from exc
+        municipality = claims.get("municipality_code")
+        if municipality is not None and not isinstance(municipality, str):
+            raise AuthenticationError("Codice Comune non valido")
+        return Actor(user_id=subject, role=role, municipality_code=municipality)

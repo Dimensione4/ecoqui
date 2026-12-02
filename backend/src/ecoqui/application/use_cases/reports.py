@@ -69,8 +69,10 @@ class ReportService:
 
         # La classificazione è un aiuto, non un requisito: se il provider AI è giù,
         # la segnalazione viene comunque registrata e finisce in revisione umana.
+        # Al classificatore vanno le foto già ripulite (senza EXIF/GPS), mai l'upload originale.
         try:
-            classification = await self.classifier.classify(images, hint=report.description)
+            cleaned = [await self.photos.read(p.key) for p in stored]
+            classification = await self.classifier.classify(cleaned, hint=report.description)
         except Exception:  # noqa: BLE001 - qualsiasi guasto esterno degrada con grazia
             classification = None
         if classification is not None:

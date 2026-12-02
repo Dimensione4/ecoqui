@@ -18,10 +18,12 @@ dependencies = [
     "pyjwt[crypto]>=2.10",
     "argon2-cffi>=25.1",
     "httpx>=0.28",
+    "python-multipart>=0.0.20",  # richiesto da FastAPI per Form/File
 ]
 
 [project.optional-dependencies]
 ai = ["pydantic-ai-slim[google,openai]>=1.0"]
+heic = ["pillow-heif>=0.21"]  # accetta le foto HEIC di iPhone
 
 [dependency-groups]
 dev = [
@@ -47,7 +49,10 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
 addopts = "-ra --strict-markers"
-markers = ["integration: richiede FastAPI/DB installati"]
+markers = [
+    "integration: richiede FastAPI/SQLAlchemy/Pillow installati",
+    "db: richiede un PostGIS raggiungibile (ECOQUI_TEST_DATABASE_URL)",
+]
 
 [tool.ruff]
 line-length = 100
@@ -60,6 +65,9 @@ ignore = ["PLR2004"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004", "S105", "S106"]
+"tests/integration/**" = ["E402"]  # importorskip prima degli import
+"migrations/**" = ["E402", "N999"]
+"src/ecoqui/adapters/inbound/http/routers/*.py" = ["PLR0913"]  # le route FastAPI hanno molti parametri
 
 [tool.mypy]
 python_version = "3.13"

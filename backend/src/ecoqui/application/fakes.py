@@ -73,7 +73,7 @@ class InMemoryPhotoStorage:
 
     async def store(self, *, owner_id: str, data: bytes) -> StoredPhoto:
         key = f"photos/{owner_id}/{len(self.blobs) + 1}.webp"
-        self.blobs[key] = data
+        self.blobs[key] = b"clean:" + data  # simula la ripulitura (EXIF/GPS rimossi)
         return StoredPhoto(key=key, content_type="image/webp", width=1, height=1)
 
     async def read(self, key: str) -> bytes:
@@ -94,8 +94,10 @@ class StubClassifier:
         )
     )
     fail: bool = False
+    received: list[bytes] = field(default_factory=list)
 
     async def classify(self, images: Sequence[bytes], *, hint: str = "") -> Classification:
+        self.received.extend(images)
         if self.fail:
             raise ConnectionError("provider AI non raggiungibile")
         return self.result

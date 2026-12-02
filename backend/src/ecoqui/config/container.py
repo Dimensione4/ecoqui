@@ -1,0 +1,132 @@
+"""Container: l'unico punto in cui gli adapter vengono scelti e composti con l'applicazione."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from ecoqui.adapters.inbound.http.app import HttpOptions
+from ecoqui.adapters.inbound.http.auth import JwtVerifier
+from ecoqui.adapters.inbound.http.deps import HttpDependencies
+from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
+from ecoqui.adapters.outbound.environment import NullEnvironment
+from ecoqui.adapters.outbound.storage.local_photos import LocalPhotoStorage
+from ecoqui.adapters.outbound.system import LoggingEventPublisher, SystemClock, UuidIdGenerator
+from ecoqui.application.fakes import InMemoryReportRepository, StubClassifier
+from ecoqui.application.ports import ReportRepository, WasteClassifier
+from ecoqui.application.use_cases.reports import ReportService
+from ecoqui.config.settings import MIB, Settings
+from ecoqui.domain.reports.report import MAX_PHOTOS
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncEngine
+
+logger = logging.getLogger(__name__)
+
+MULTIPART_OVERHEAD_BYTES = MIB  # campi del form e delimitatori, oltre alle foto
+
+
+@dataclass(slots=True)
+class Container:
+    settings: Settings
+    http: HttpDependencies
+    http_options: HttpOptions
+    engine: AsyncEngine | None = None
+    # Solo dev/test, e solo se non è configurata alcuna chiave: permette di firmare token
+    # in locale. Resta in memoria, non viene mai scritta né loggata.
+    dev_private_key_pem: str | None = None
+
+    async def aclose(self) -> None:
+        if self.engine is not None:
+            await self.engine.dispose()
+
+
+def build_container(settings: Settings) -> Container:
+    reports, engine = _build_repository(settings)
+    public_key, dev_private_key = _resolve_jwt_key(settings)
+
+    service = ReportService(
+        reports=reports,
+        photos=LocalPhotoStorage(settings.storage_dir, max_bytes=settings.max_upload_bytes),
+        classifier=_build_classifier(settings),
+        environment=NullEnvironment(),
+        events=LoggingEventPublisher(),
+        clock=SystemClock(),
+        ids=UuidIdGenerator(),
+    )
+    http = HttpDependencies(
+        service=service,
+        photos=service.photos,
+        verifier=JwtVerifier(
+            public_key=public_key, issuer=settings.jwt_issuer, audience=settings.jwt_audience
+        ),
+        rate_limiter=InMemoryRateLimiter(limit=settings.rate_limit_per_minute),
+        max_upload_bytes=settings.max_upload_bytes,
+        rate_limit_per_minute=settings.rate_limit_per_minute,
+    )
+    options = HttpOptions(
+        cors_origins=tuple(settings.cors_origins),
+        max_request_bytes=settings.max_upload_bytes * MAX_PHOTOS + MULTIPART_OVERHEAD_BYTES,
+        docs_enabled=not settings.is_prod,
+        hsts_enabled=settings.is_prod,
+    )
+    return Container(
+        settings=settings,
+        http=http,
+        http_options=options,
+        engine=engine,
+        dev_private_key_pem=dev_private_key,
+    )
+
+
+def _build_repository(settings: Settings) -> tuple[ReportRepository, AsyncEngine | None]:
+    if settings.database_url is None:
+        logger.warning("ECOQUI_DATABASE_URL non impostata: repository in memoria, dati volatili")
+        return InMemoryReportRepository(), None
+
+    # Import pigro: SQLAlchemy serve solo se c'è davvero un database.
+    from ecoqui.adapters.outbound.persistence.repository import SqlReportRepository  # noqa: PLC0415
+    from ecoqui.adapters.outbound.persistence.session import (  # noqa: PLC0415
+        create_engine,
+        create_session_factory,
+    )
+
+    engine = create_engine(settings.database_url.get_secret_value())
+    return SqlReportRepository(create_session_factory(engine)), engine
+
+
+def _build_classifier(settings: Settings) -> WasteClassifier:
+    if settings.ai_provider == "pydantic_ai":
+        from ecoqui.adapters.outbound.ai.pydantic_ai_classifier import (  # noqa: PLC0415
+            PydanticAiClassifier,
+        )
+
+        return PydanticAiClassifier(model=settings.ai_model, timeout_s=settings.ai_timeout_s)
+    logger.warning("Classificatore STUB attivo: le classificazioni sono finte (solo sviluppo)")
+    return StubClassifier()
+
+
+def _resolve_jwt_key(settings: Settings) -> tuple[str, str | None]:
+    """Chiave pubblica per verificare i JWT; in dev senza configurazione ne crea una effimera."""
+    configured = settings.load_jwt_public_key()
+    if configured:
+        return configured, None
+
+    from cryptography.hazmat.primitives import serialization  # noqa: PLC0415
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: PLC0415
+
+    logger.warning(
+        "Nessuna chiave JWT configurata: ne genero una effimera (solo sviluppo). "
+        "Nessun token esterno sarà accettato; imposta ECOQUI_JWT_PUBLIC_KEY."
+    )
+    private = Ed25519PrivateKey.generate()
+    public_pem = private.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    private_pem = private.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+    return public_pem.decode(), private_pem.decode()

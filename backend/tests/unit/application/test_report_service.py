@@ -124,3 +124,9 @@ def test_concurrent_updates_are_detected():
     assert stale is not None
     with pytest.raises(ConcurrencyError):
         run(repo.save(stale))
+
+
+def test_classifier_receives_only_cleaned_photos():
+    classifier = StubClassifier()
+    _submit(_service(classifier=classifier))
+    assert classifier.received == [b"clean:jpeg"]
