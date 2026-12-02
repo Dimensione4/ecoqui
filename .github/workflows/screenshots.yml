@@ -1,0 +1,45 @@
+name: Screenshot
+
+# Fotografa le schermate dell'app su telefono e le pubblica sul branch ci/screenshots,
+# per rivedere il design senza installare nulla. Avvio manuale da Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SCREENSHOTS: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Scatta le schermate
+        run: pnpm exec playwright test e2e/screenshots.spec.ts --project=mobile --reporter=list
+        continue-on-error: true
+      - name: Pubblica su ci/screenshots
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci/screenshots
+          git rm -rq --cached .
+          git add -f docs/screenshots
+          git commit -qm "Schermate da ${GITHUB_SHA::7}"
+          git push -f origin ci/screenshots
