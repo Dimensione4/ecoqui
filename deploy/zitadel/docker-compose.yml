@@ -1,0 +1,69 @@
+# Zitadel (login unico OIDC) per Ecoqui e gli altri progetti di Dimensione 4.
+#
+# In Coolify: risorsa "Public Repository" → questo repo, build pack Docker Compose,
+# percorso del compose `/deploy/zitadel/docker-compose.yml`, dominio del servizio
+# `zitadel` = https://auth.dimensione4.it:8080 (Coolify instrada la porta 8080 del container).
+#
+# Segreti generati da Coolify (mai scritti a mano né nel repo):
+#   SERVICE_BASE64_MASTERKEY        chiave di cifratura di Zitadel (32 caratteri, NON cambiarla dopo l'avvio)
+#   SERVICE_PASSWORD_POSTGRES       password del database
+#   SERVICE_PASSWORD_ZITADELADMIN   password iniziale dell'amministratore (da cambiare al primo accesso)
+#
+# Primo accesso: https://auth.dimensione4.it/ui/console
+#   utente: admin@zitadel.auth.dimensione4.it  — password: valore di SERVICE_PASSWORD_ZITADELADMIN + "Aa1!"
+#
+# Nota: si usa la pagina di login integrata (Login V1). Il nuovo Login V2 richiede un secondo
+# container e un instradamento per percorso; si potrà attivare più avanti.
+
+services:
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v4.15.3
+    restart: unless-stopped
+    command: start-from-init --masterkeyFromEnv --tlsMode external
+    environment:
+      ZITADEL_MASTERKEY: ${SERVICE_BASE64_MASTERKEY}
+      ZITADEL_EXTERNALDOMAIN: ${ZITADEL_EXTERNALDOMAIN:-auth.dimensione4.it}
+      ZITADEL_EXTERNALSECURE: "true"
+      ZITADEL_EXTERNALPORT: "443"
+      ZITADEL_TLS_ENABLED: "false"
+      ZITADEL_DATABASE_POSTGRES_HOST: db
+      ZITADEL_DATABASE_POSTGRES_PORT: "5432"
+      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: disable
+      ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME: postgres
+      ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      ZITADEL_DATABASE_POSTGRES_ADMIN_SSL_MODE: disable
+      ZITADEL_FIRSTINSTANCE_ORG_NAME: Dimensione 4
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: ${SERVICE_PASSWORD_ZITADELADMIN}Aa1!
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: "true"
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: "false"
+    healthcheck:
+      test: ["CMD", "/app/zitadel", "ready"]
+      interval: 10s
+      timeout: 30s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: zitadel
+    volumes:
+      - zitadel-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d zitadel"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  zitadel-db:
