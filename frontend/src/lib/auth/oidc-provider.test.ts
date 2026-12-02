@@ -76,7 +76,11 @@ describe('provider OIDC (Zitadel)', () => {
     expect(result).toEqual({ returnTo: '/segnala' });
     expect(store.get()).toBe('jwt-1');
     expect(await provider.getAccessToken()).toBe('jwt-1');
-    expect(provider.getUser()).toEqual({ name: 'Ada Lovelace', email: 'ada@example.it' });
+    expect(provider.getUser()).toEqual({
+      name: 'Ada Lovelace',
+      email: 'ada@example.it',
+      roles: [],
+    });
     expect(JSON.stringify({ ...globalThis.localStorage })).not.toContain('jwt-1');
   });
 

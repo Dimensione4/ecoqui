@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { AppHeader } from '@/components/shell/AppHeader';
 import { LogoMark } from '@/components/ui/logo';
 import { SignInPanel } from '@/features/auth/SignInPanel';
+import { Link } from '@/i18n/navigation';
 import { resolveLocale } from '@/i18n/params';
 import { sanitizeReturnTo } from '@/lib/auth/return-to';
 import { buildPageMetadata } from '@/lib/seo/site';
@@ -46,6 +47,15 @@ export default async function SignInPage({ params, searchParams }: Props) {
           <p className="type-body-lg text-on-surface-variant">{t('subtitle')}</p>
         </div>
         <SignInPanel returnTo={safeReturnTo} />
+        <p className="text-center type-body-md text-on-surface-variant">
+          {t.rich('terms', {
+            legal: (chunks) => (
+              <Link href="/note-legali" className="font-bold text-primary underline">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
       </main>
     </>
   );

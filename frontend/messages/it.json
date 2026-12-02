@@ -62,6 +62,16 @@
     "pick": {
       "hint": "Sposta la mappa: il segnaposto al centro indica dove sono i rifiuti.",
       "pinLabel": "Posizione scelta"
+    },
+    "filters": {
+      "label": "Filtra per tipo di rifiuto",
+      "all": "Tutte ({count})"
+    },
+    "preview": {
+      "label": "Anteprima della segnalazione",
+      "hazard": "Pericoloso: non toccare",
+      "directions": "Indicazioni",
+      "open": "Apri i dettagli"
     }
   },
   "report": {
@@ -167,24 +177,104 @@
       "errorTitle": "Accesso non riuscito",
       "error": "Non è stato possibile completare l'accesso. Riprova: se il problema continua, contattaci.",
       "retry": "Torna ad Accedi"
-    }
+    },
+    "secure": "Accesso sicuro con Ecoqui ID",
+    "terms": "Accedendo accetti le <legal>Note legali</legal> di Ecoqui."
   },
   "activity": {
     "pageTitle": "Attività",
     "title": "La tua attività",
     "empty": "Qui vedrai le tue segnalazioni e le pulizie a cui partecipi. Per ora non c'è ancora niente.",
-    "cta": "Fai la prima segnalazione"
+    "cta": "Fai la prima segnalazione",
+    "lead": "Qui trovi cosa puoi fare vicino a te per ripulire la zona.",
+    "impact": {
+      "eyebrow": "Impatto della comunità",
+      "title": "{count, plural, =0 {Nessuna pulizia ancora completata} one {# luogo ripulito} other {# luoghi ripuliti}}",
+      "titleLoading": "Sto contando le pulizie…",
+      "body": "{open, plural, =0 {Nessuna segnalazione aperta} one {# segnalazione ancora aperta} other {# segnalazioni ancora aperte}} nel raggio di {radius} km."
+    },
+    "quick": {
+      "title": "Azioni rapide",
+      "report": "Segnala un rifiuto",
+      "map": "Apri la mappa"
+    },
+    "toClean": {
+      "title": "Da ripulire vicino a te",
+      "count": "{count, plural, =0 {Nessuna segnalazione} one {# segnalazione} other {# segnalazioni}}",
+      "empty": "Per ora non ci sono segnalazioni da ripulire in zona. Grazie per esserti fatto avanti!",
+      "open": "Apri"
+    },
+    "soon": {
+      "title": "In arrivo",
+      "badge": "In arrivo",
+      "events": {
+        "title": "Eventi di pulizia",
+        "body": "Giornate organizzate in cui ritrovarsi con altri volontari."
+      },
+      "karma": {
+        "title": "Punti e riconoscimenti",
+        "body": "Un modo per ringraziare chi si impegna con regolarità."
+      },
+      "leaderboard": {
+        "title": "Classifica",
+        "body": "Una classifica amichevole dei volontari della zona."
+      },
+      "squads": {
+        "title": "Squadre",
+        "body": "Gruppi di quartiere, scuole e associazioni che puliscono insieme."
+      }
+    }
   },
   "profile": {
     "pageTitle": "Profilo",
     "title": "Il tuo profilo",
-    "body": "Con un account potrai seguire le tue segnalazioni e guadagnare EcoPunti.",
+    "body": "Con un account puoi confermare le segnalazioni e prendere in carico le pulizie.",
     "cta": "Accedi con Ecoqui ID",
     "notConfigured": "Accesso non ancora configurato",
     "name": "Nome",
     "email": "Email",
     "unknown": "Non disponibile",
-    "logout": "Esci"
+    "logout": "Esci",
+    "role": {
+      "citizen": "Cittadino",
+      "municipality": "Comune",
+      "admin": "Amministratore"
+    },
+    "openMunicipality": "Apri la dashboard del Comune",
+    "identity": {
+      "title": "Il tuo Ecoqui ID",
+      "managed": "Nome ed email sono gestiti da Ecoqui ID.",
+      "manage": "Gestisci l'account"
+    },
+    "privacy": {
+      "title": "La tua privacy",
+      "location": "La posizione pubblicata è arrotondata a circa 100 metri.",
+      "photos": "Prima dell'invio le foto vengono ridotte e i dati nascosti (come la posizione) vengono rimossi.",
+      "name": "Il tuo nome non compare sulle segnalazioni pubbliche."
+    },
+    "soon": {
+      "title": "In arrivo",
+      "badge": "In arrivo",
+      "notifications": {
+        "title": "Notifiche",
+        "body": "Ti avviseremo quando una tua segnalazione cambia stato."
+      },
+      "export": {
+        "title": "Esporta i tuoi dati",
+        "body": "Potrai scaricare una copia dei dati collegati al tuo account."
+      },
+      "delete": {
+        "title": "Elimina l'account",
+        "body": "Per ora la cancellazione si richiede via email.",
+        "contact": "Scrivici"
+      }
+    },
+    "links": {
+      "label": "Informazioni",
+      "legal": "Note legali e privacy",
+      "municipalities": "Ecoqui per i Comuni",
+      "source": "Codice sorgente su GitHub"
+    }
   },
   "reportDetail": {
     "pageTitle": "Segnalazione",
@@ -204,7 +294,42 @@
     "confirmations": "{count, plural, =0 {Nessuna conferma dalla comunità} one {# conferma dalla comunità} other {# conferme dalla comunità}}",
     "backToMap": "Torna alla mappa",
     "unavailable": "Non riesco a caricare questa segnalazione ora. Riprova tra poco.",
-    "locationPrivacy": "Per tutelare chi segnala, la posizione è arrotondata a circa 100 metri."
+    "locationPrivacy": "Per tutelare chi segnala, la posizione è arrotondata a circa 100 metri.",
+    "idLabel": "Segnalazione n. {id}",
+    "urgency": "Urgenza",
+    "urgencyHazard": "Alta: rifiuto pericoloso",
+    "urgencyNormal": "Ordinaria",
+    "coordinates": "Coordinate (approssimate)",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyAria": "Copia le coordinate negli appunti",
+    "compare": "Prima e dopo",
+    "beforeAfter": "Confronto fotografico",
+    "before": "Prima",
+    "after": "Dopo",
+    "afterAlt": "Foto del luogo dopo la pulizia",
+    "afterPending": "La foto del dopo arriverà a pulizia conclusa.",
+    "details": "Dettagli",
+    "volume": "Quantità",
+    "packaging": "Confezionamento",
+    "notes": "Note",
+    "timeline": "Come procede",
+    "rejected": "Questa segnalazione è stata respinta.",
+    "rejectedWhy": "Motivo: {reason}",
+    "actions": {
+      "confirm": "Confermo, c'è ancora",
+      "takeCharge": "Me ne occupo io",
+      "close": "Chiudi la segnalazione",
+      "done": {
+        "confirm": "Grazie, la tua conferma è stata registrata.",
+        "takeCharge": "Grazie! Ora la segnalazione è in carico a te.",
+        "close": "Segnalazione chiusa."
+      },
+      "error": "Non sono riuscito a completare l'azione. Riprova tra poco.",
+      "sessionExpired": "La sessione è scaduta: accedi di nuovo per continuare.",
+      "signIn": "Accedi per partecipare",
+      "signInHint": "Per confermare o prendere in carico una segnalazione serve un account Ecoqui."
+    }
   },
   "comuni": {
     "pageTitle": "Ecoqui per i Comuni",
@@ -280,7 +405,34 @@
         "q": "Che mappe usa?",
         "a": "Mappe aperte di OpenStreetMap, con un livello satellitare da fonti aperte. Nessuna dipendenza da Google Maps."
       }
-    }
+    },
+    "compareTitle": "Com'è oggi e come cambia con Ecoqui",
+    "compareToday": "Oggi",
+    "compareEcoqui": "Con Ecoqui",
+    "compare": {
+      "report": {
+        "today": "Telefonate e messaggi senza indirizzo preciso.",
+        "ecoqui": "Una foto con posizione già indicata sulla mappa."
+      },
+      "triage": {
+        "today": "Un sopralluogo per capire di cosa si tratta.",
+        "ecoqui": "Il tipo di rifiuto è già proposto, con una verifica umana nei casi dubbi."
+      },
+      "hazard": {
+        "today": "Il cittadino può avvicinarsi senza saperlo.",
+        "ecoqui": "Per i rifiuti pericolosi compare l'avviso «Non toccare»."
+      },
+      "volunteers": {
+        "today": "Le offerte di aiuto restano informali.",
+        "ecoqui": "I volontari possono prendere in carico le pulizie semplici."
+      },
+      "proof": {
+        "today": "Difficile sapere se e quando è stato ripulito.",
+        "ecoqui": "Foto del prima e del dopo su ogni segnalazione."
+      }
+    },
+    "soonTitle": "In preparazione",
+    "soonBody": "Stiamo valutando con i Comuni pilota strumenti per incentivare i cittadini virtuosi, report per gli uffici e tempi di risposta. Sono idee in fase di studio, non ancora disponibili."
   },
   "categories": {
     "plastic": "Plastica e lattine",
@@ -350,5 +502,192 @@
   },
   "footer": {
     "forMunicipalities": "Per i Comuni"
+  },
+  "welcome": {
+    "pageTitle": "Benvenuto",
+    "tagline": "Ecco qui! Segnala i rifiuti abbandonati e pulisci con la tua comunità.",
+    "steps": {
+      "report": {
+        "title": "Segnala",
+        "body": "Una foto, la posizione e due parole: Ecoqui capisce di che rifiuto si tratta e dove va smaltito."
+      },
+      "clean": {
+        "title": "Pulisci insieme",
+        "body": "Volontari e Comune prendono in carico le segnalazioni e organizzano la pulizia."
+      },
+      "proof": {
+        "title": "Verifica il risultato",
+        "body": "Il prima e il dopo restano consultabili: tutti vedono che il posto è tornato pulito."
+      }
+    },
+    "soon": "In arrivo",
+    "start": "Inizia",
+    "haveAccount": "Hai già un account?",
+    "signIn": "Accedi",
+    "openAndPrivate": "Software aperto. La posizione online è arrotondata a circa 100 metri per proteggere chi segnala."
+  },
+  "time": {
+    "minutes": "{count, plural, one {# minuto fa} other {# minuti fa}}",
+    "hours": "{count, plural, one {# ora fa} other {# ore fa}}",
+    "days": "{count, plural, one {# giorno fa} other {# giorni fa}}"
+  },
+  "volume": {
+    "small": "Piccola",
+    "medium": "Media",
+    "large": "Grande",
+    "very_large": "Molto grande"
+  },
+  "packaging": {
+    "loose": "Sfusi",
+    "bagged": "In sacchi",
+    "container": "In contenitori"
+  },
+  "municipality": {
+    "pageTitle": "Dashboard del Comune",
+    "eyebrow": "Area riservata",
+    "title": "Dashboard del Comune",
+    "lead": "Una vista d'insieme delle segnalazioni nella zona del pilota, per decidere dove intervenire per primi.",
+    "guard": {
+      "signinTitle": "Accedi per continuare",
+      "signinBody": "Quest'area è riservata al personale del Comune. Accedi con il tuo Ecoqui ID.",
+      "notConfigured": "L'accesso non è ancora configurato su questo sito.",
+      "signin": "Accedi con Ecoqui ID",
+      "forbiddenTitle": "Area riservata al Comune",
+      "forbiddenBody": "Il tuo account non ha i permessi per vedere questa pagina. Se pensi sia un errore, contatta chi gestisce Ecoqui nel tuo Comune.",
+      "backToMap": "Torna alla mappa"
+    },
+    "kpi": {
+      "title": "Situazione attuale",
+      "refresh": "Aggiorna",
+      "open": "Segnalazioni aperte",
+      "toVerify": "Da verificare",
+      "inProgress": "In carico",
+      "cleaned": "Ripulite",
+      "radius": "Nel raggio di {radius} km",
+      "limited": "Sono mostrate al massimo {limit} segnalazioni: i numeri potrebbero essere parziali."
+    },
+    "queue": {
+      "title": "Da gestire per prime",
+      "count": "{count, plural, =0 {Nessuna segnalazione} one {# segnalazione} other {# segnalazioni}}",
+      "filters": "Filtra la coda",
+      "filter": {
+        "all": "Tutte ({count})",
+        "hazardous": "Pericolosi ({count})",
+        "toVerify": "Da verificare ({count})"
+      },
+      "empty": "Nessuna segnalazione da gestire con questo filtro.",
+      "critical": "Pericoloso",
+      "open": "Apri"
+    },
+    "soon": {
+      "title": "In arrivo",
+      "badge": "In arrivo",
+      "response": {
+        "title": "Tempi di risposta",
+        "body": "Quanto passa in media dalla segnalazione alla pulizia."
+      },
+      "routes": {
+        "title": "Percorsi ottimizzati",
+        "body": "Un giro di raccolta ordinato per tappe vicine."
+      },
+      "fleet": {
+        "title": "Mezzi e squadre",
+        "body": "Assegnare mezzi e operatori alle segnalazioni."
+      },
+      "export": {
+        "title": "Esportazione dei dati",
+        "body": "Report scaricabili per uffici e amministratori."
+      }
+    }
+  },
+  "legal": {
+    "pageTitle": "Note legali e privacy",
+    "metaDescription": "Condizioni d'uso, informazioni sulla privacy, licenza e crediti di Ecoqui, l'app open source per segnalare i rifiuti abbandonati.",
+    "eyebrow": "Trasparenza",
+    "title": "Note legali e privacy",
+    "version": "Bozza informativa, aggiornata a dicembre 2026",
+    "navLabel": "Sezioni della pagina",
+    "nav": {
+      "terms": "Condizioni d'uso",
+      "privacy": "Privacy",
+      "license": "Licenza e crediti"
+    },
+    "keyPoints": {
+      "title": "In breve",
+      "body": "Ecoqui raccoglie solo ciò che serve a gestire una segnalazione. La posizione pubblica è arrotondata a circa 100 metri, le foto vengono ridotte e ripulite dai dati nascosti prima dell'invio, e il codice è pubblico."
+    },
+    "terms": {
+      "title": "Condizioni d'uso",
+      "items": {
+        "good": {
+          "title": "Usa Ecoqui in buona fede",
+          "body": "Segnala solo rifiuti realmente presenti. Segnalazioni false o offensive possono essere respinte."
+        },
+        "photos": {
+          "title": "Foto e persone",
+          "body": "Evita di fotografare persone, volti e targhe. Pubblichi solo foto scattate da te."
+        },
+        "hazard": {
+          "title": "Rifiuti pericolosi",
+          "body": "Se vedi amianto, sostanze chimiche o rifiuti sanitari, non toccarli: segnalali e lascia intervenire il Comune."
+        },
+        "authority": {
+          "title": "Non siamo un servizio di emergenza",
+          "body": "Ecoqui non sostituisce le autorità. Per un pericolo immediato chiama il numero unico di emergenza 112."
+        },
+        "availability": {
+          "title": "Servizio sperimentale",
+          "body": "Ecoqui è in fase pilota: può cambiare o essere interrotto e viene offerto senza garanzie di disponibilità."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "items": {
+        "controller": {
+          "title": "Chi tratta i dati",
+          "body": "Il titolare del trattamento è Dario Marco Bellini — Dimensione 4."
+        },
+        "data": {
+          "title": "Quali dati",
+          "body": "Foto, posizione, descrizione e categoria della segnalazione; per chi accede, nome ed email gestiti da Ecoqui ID."
+        },
+        "location": {
+          "title": "Posizione e foto",
+          "body": "Pubblicamente la posizione è arrotondata a circa 100 metri; quella esatta resta al Comune e a chi interviene. Le foto sono ridotte e i metadati (EXIF) rimossi dal tuo telefono prima dell'invio."
+        },
+        "retention": {
+          "title": "Classificazione automatica",
+          "body": "Un sistema di intelligenza artificiale propone la categoria del rifiuto. Una persona può sempre correggerla."
+        },
+        "rights": {
+          "title": "I tuoi diritti",
+          "body": "Puoi chiedere accesso, correzione o cancellazione dei tuoi dati scrivendoci."
+        },
+        "storage": {
+          "title": "Accesso e account",
+          "body": "L'accesso passa da Ecoqui ID (auth.dimensione4.it): la password non arriva mai a questa app."
+        }
+      },
+      "contact": "Per esercitare i tuoi diritti scrivi a"
+    },
+    "license": {
+      "title": "Licenza e crediti",
+      "body": "Il codice di Ecoqui è pubblico con licenza <license>PolyForm Noncommercial 1.0.0</license>.",
+      "commercial": "Si può usare, studiare e modificare per scopi non commerciali. Per usi commerciali serve un accordo con l'autore.",
+      "source": "Codice sorgente su GitHub"
+    },
+    "credits": {
+      "title": "Crediti",
+      "author": "Ideato e sviluppato da Dario Marco Bellini — Dimensione 4.",
+      "items": {
+        "osm": "dati della mappa © contributori di OpenStreetMap",
+        "protomaps": "mappe vettoriali e caratteri",
+        "eox": "immagini satellitari (CC BY 4.0, con dati Copernicus Sentinel modificati)",
+        "maplibre": "libreria di mappe aperta",
+        "icons": "icone dell'interfaccia"
+      }
+    },
+    "back": "Torna alla mappa"
   }
 }

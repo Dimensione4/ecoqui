@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: 'profile' });
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-4 px-4 pt-6 pb-nav-clearance">
+    <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-6 px-4 pt-6 pb-nav-clearance">
       <h1 className="type-headline-md text-on-surface">{t('title')}</h1>
       <ProfileSession />
     </div>

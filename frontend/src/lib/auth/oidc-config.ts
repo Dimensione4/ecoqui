@@ -3,7 +3,10 @@
  * Funzioni pure: leggono solo i parametri, così si testano senza browser né librerie.
  */
 
-export const DEFAULT_SCOPES = ['openid', 'profile', 'email', 'offline_access'] as const;
+/** Scope che chiede a Zitadel i ruoli del progetto nei token (claim urn:zitadel:iam:org:project:roles). */
+export const ROLES_SCOPE = 'urn:zitadel:iam:org:project:roles';
+
+export const DEFAULT_SCOPES = ['openid', 'profile', 'email', 'offline_access', ROLES_SCOPE] as const;
 
 export interface OidcEnv {
   issuer: string | undefined;

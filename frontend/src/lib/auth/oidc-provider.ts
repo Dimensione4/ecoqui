@@ -1,4 +1,5 @@
 import type { AuthProvider, AuthUser } from './provider';
+import { readRoles } from './roles';
 import { sanitizeReturnTo } from './return-to';
 import type { OidcConfig } from './oidc-config';
 import type { TokenStore } from './token-store';
@@ -41,7 +42,11 @@ export interface OidcProviderDeps {
 }
 
 function toAuthUser(user: OidcUser): AuthUser {
-  return { name: user.profile.name?.trim() || null, email: user.profile.email?.trim() || null };
+  return {
+    name: user.profile.name?.trim() || null,
+    email: user.profile.email?.trim() || null,
+    roles: readRoles(user.access_token),
+  };
 }
 
 /** `returnTo` salvato nello `state` del login: lo rivalidiamo anche al ritorno. */

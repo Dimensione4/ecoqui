@@ -62,6 +62,16 @@
     "pick": {
       "hint": "Move the map: the pin in the middle shows where the waste is.",
       "pinLabel": "Chosen location"
+    },
+    "filters": {
+      "label": "Filter by type of waste",
+      "all": "All ({count})"
+    },
+    "preview": {
+      "label": "Report preview",
+      "hazard": "Hazardous: do not touch",
+      "directions": "Directions",
+      "open": "Open details"
     }
   },
   "report": {
@@ -167,24 +177,104 @@
       "errorTitle": "Sign-in failed",
       "error": "We couldn't complete the sign-in. Please try again: if the problem continues, contact us.",
       "retry": "Back to sign in"
-    }
+    },
+    "secure": "Secure sign-in with Ecoqui ID",
+    "terms": "By signing in you accept Ecoqui's <legal>Legal notes</legal>."
   },
   "activity": {
     "pageTitle": "Activity",
     "title": "Your activity",
     "empty": "Here you will see your reports and the clean-ups you join. There is nothing yet.",
-    "cta": "Make your first report"
+    "cta": "Make your first report",
+    "lead": "Here is what you can do near you to clean up the area.",
+    "impact": {
+      "eyebrow": "Community impact",
+      "title": "{count, plural, =0 {No clean-up completed yet} one {# place cleaned} other {# places cleaned}}",
+      "titleLoading": "Counting clean-ups…",
+      "body": "{open, plural, =0 {No open reports} one {# report still open} other {# reports still open}} within {radius} km."
+    },
+    "quick": {
+      "title": "Quick actions",
+      "report": "Report waste",
+      "map": "Open the map"
+    },
+    "toClean": {
+      "title": "To clean near you",
+      "count": "{count, plural, =0 {No reports} one {# report} other {# reports}}",
+      "empty": "There is nothing to clean up in the area for now. Thank you for stepping up!",
+      "open": "Open"
+    },
+    "soon": {
+      "title": "Coming soon",
+      "badge": "Coming soon",
+      "events": {
+        "title": "Clean-up events",
+        "body": "Organised days to meet other volunteers."
+      },
+      "karma": {
+        "title": "Points and recognition",
+        "body": "A way to thank people who contribute regularly."
+      },
+      "leaderboard": {
+        "title": "Leaderboard",
+        "body": "A friendly ranking of local volunteers."
+      },
+      "squads": {
+        "title": "Squads",
+        "body": "Neighbourhood groups, schools and associations cleaning together."
+      }
+    }
   },
   "profile": {
     "pageTitle": "Profile",
     "title": "Your profile",
-    "body": "With an account you can follow your reports and earn EcoPoints.",
+    "body": "With an account you can confirm reports and take on clean-ups.",
     "cta": "Sign in with Ecoqui ID",
     "notConfigured": "Sign-in is not configured yet",
     "name": "Name",
     "email": "Email",
     "unknown": "Not available",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "role": {
+      "citizen": "Citizen",
+      "municipality": "Municipality",
+      "admin": "Administrator"
+    },
+    "openMunicipality": "Open the municipality dashboard",
+    "identity": {
+      "title": "Your Ecoqui ID",
+      "managed": "Name and email are managed by Ecoqui ID.",
+      "manage": "Manage account"
+    },
+    "privacy": {
+      "title": "Your privacy",
+      "location": "The published location is rounded to about 100 metres.",
+      "photos": "Before upload, photos are shrunk and hidden data (such as location) is removed.",
+      "name": "Your name does not appear on public reports."
+    },
+    "soon": {
+      "title": "Coming soon",
+      "badge": "Coming soon",
+      "notifications": {
+        "title": "Notifications",
+        "body": "We'll let you know when one of your reports changes status."
+      },
+      "export": {
+        "title": "Export your data",
+        "body": "You will be able to download a copy of the data linked to your account."
+      },
+      "delete": {
+        "title": "Delete account",
+        "body": "For now, deletion is requested by email.",
+        "contact": "Write to us"
+      }
+    },
+    "links": {
+      "label": "Information",
+      "legal": "Legal notes and privacy",
+      "municipalities": "Ecoqui for municipalities",
+      "source": "Source code on GitHub"
+    }
   },
   "reportDetail": {
     "pageTitle": "Report",
@@ -204,7 +294,42 @@
     "confirmations": "{count, plural, =0 {No confirmations from the community} one {# confirmation from the community} other {# confirmations from the community}}",
     "backToMap": "Back to the map",
     "unavailable": "I can't load this report right now. Please try again shortly.",
-    "locationPrivacy": "To protect the reporter, the location is rounded to about 100 metres."
+    "locationPrivacy": "To protect the reporter, the location is rounded to about 100 metres.",
+    "idLabel": "Report no. {id}",
+    "urgency": "Urgency",
+    "urgencyHazard": "High: hazardous waste",
+    "urgencyNormal": "Normal",
+    "coordinates": "Coordinates (approximate)",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyAria": "Copy the coordinates to the clipboard",
+    "compare": "Before and after",
+    "beforeAfter": "Photo comparison",
+    "before": "Before",
+    "after": "After",
+    "afterAlt": "Photo of the place after the clean-up",
+    "afterPending": "The after photo will appear once the clean-up is done.",
+    "details": "Details",
+    "volume": "Amount",
+    "packaging": "Packaging",
+    "notes": "Notes",
+    "timeline": "Progress",
+    "rejected": "This report was rejected.",
+    "rejectedWhy": "Reason: {reason}",
+    "actions": {
+      "confirm": "I confirm, it's still there",
+      "takeCharge": "I'll take care of it",
+      "close": "Close the report",
+      "done": {
+        "confirm": "Thank you, your confirmation was recorded.",
+        "takeCharge": "Thank you! The report is now assigned to you.",
+        "close": "Report closed."
+      },
+      "error": "I couldn't complete the action. Please try again shortly.",
+      "sessionExpired": "Your session has expired: sign in again to continue.",
+      "signIn": "Sign in to take part",
+      "signInHint": "You need an Ecoqui account to confirm or take on a report."
+    }
   },
   "comuni": {
     "pageTitle": "Ecoqui for municipalities",
@@ -280,7 +405,34 @@
         "q": "Which maps does it use?",
         "a": "Open OpenStreetMap maps, with a satellite layer from open sources. No dependence on Google Maps."
       }
-    }
+    },
+    "compareTitle": "How it works today and how Ecoqui changes it",
+    "compareToday": "Today",
+    "compareEcoqui": "With Ecoqui",
+    "compare": {
+      "report": {
+        "today": "Calls and messages without a precise address.",
+        "ecoqui": "A photo with the location already on the map."
+      },
+      "triage": {
+        "today": "A site visit to find out what it is.",
+        "ecoqui": "The type of waste is already proposed, with human review in doubtful cases."
+      },
+      "hazard": {
+        "today": "A citizen may get close without knowing.",
+        "ecoqui": "Hazardous waste shows a \"Do not touch\" warning."
+      },
+      "volunteers": {
+        "today": "Offers of help stay informal.",
+        "ecoqui": "Volunteers can take on simple clean-ups."
+      },
+      "proof": {
+        "today": "Hard to know if and when it was cleaned.",
+        "ecoqui": "Before and after photos on every report."
+      }
+    },
+    "soonTitle": "In preparation",
+    "soonBody": "We are exploring, with pilot municipalities, ways to reward virtuous citizens, reports for offices and response times. These are ideas under study, not yet available."
   },
   "categories": {
     "plastic": "Plastic and cans",
@@ -350,5 +502,192 @@
   },
   "footer": {
     "forMunicipalities": "For municipalities"
+  },
+  "welcome": {
+    "pageTitle": "Welcome",
+    "tagline": "Here it is! Report abandoned waste and clean up with your community.",
+    "steps": {
+      "report": {
+        "title": "Report",
+        "body": "A photo, the location and a few words: Ecoqui works out what kind of waste it is and where it should go."
+      },
+      "clean": {
+        "title": "Clean up together",
+        "body": "Volunteers and the municipality take on reports and organise the clean-up."
+      },
+      "proof": {
+        "title": "See the result",
+        "body": "The before and after stay visible, so everyone can see the place is clean again."
+      }
+    },
+    "soon": "Coming soon",
+    "start": "Get started",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "openAndPrivate": "Open software. The location shown online is rounded to about 100 metres to protect people who report."
+  },
+  "time": {
+    "minutes": "{count, plural, one {# minute ago} other {# minutes ago}}",
+    "hours": "{count, plural, one {# hour ago} other {# hours ago}}",
+    "days": "{count, plural, one {# day ago} other {# days ago}}"
+  },
+  "volume": {
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "very_large": "Very large"
+  },
+  "packaging": {
+    "loose": "Loose",
+    "bagged": "Bagged",
+    "container": "In containers"
+  },
+  "municipality": {
+    "pageTitle": "Municipality dashboard",
+    "eyebrow": "Restricted area",
+    "title": "Municipality dashboard",
+    "lead": "An overview of reports in the pilot area, to decide where to act first.",
+    "guard": {
+      "signinTitle": "Sign in to continue",
+      "signinBody": "This area is reserved for municipal staff. Sign in with your Ecoqui ID.",
+      "notConfigured": "Sign-in is not configured on this site yet.",
+      "signin": "Sign in with Ecoqui ID",
+      "forbiddenTitle": "Municipality-only area",
+      "forbiddenBody": "Your account does not have permission to view this page. If you think this is a mistake, contact whoever manages Ecoqui in your municipality.",
+      "backToMap": "Back to the map"
+    },
+    "kpi": {
+      "title": "Current situation",
+      "refresh": "Refresh",
+      "open": "Open reports",
+      "toVerify": "To verify",
+      "inProgress": "Assigned",
+      "cleaned": "Cleaned",
+      "radius": "Within {radius} km",
+      "limited": "At most {limit} reports are shown: the numbers may be partial."
+    },
+    "queue": {
+      "title": "To handle first",
+      "count": "{count, plural, =0 {No reports} one {# report} other {# reports}}",
+      "filters": "Filter the queue",
+      "filter": {
+        "all": "All ({count})",
+        "hazardous": "Hazardous ({count})",
+        "toVerify": "To verify ({count})"
+      },
+      "empty": "No reports to handle with this filter.",
+      "critical": "Hazardous",
+      "open": "Open"
+    },
+    "soon": {
+      "title": "Coming soon",
+      "badge": "Coming soon",
+      "response": {
+        "title": "Response times",
+        "body": "How long it takes on average from report to clean-up."
+      },
+      "routes": {
+        "title": "Optimised routes",
+        "body": "A collection round ordered by nearby stops."
+      },
+      "fleet": {
+        "title": "Vehicles and crews",
+        "body": "Assign vehicles and operators to reports."
+      },
+      "export": {
+        "title": "Data export",
+        "body": "Downloadable reports for offices and administrators."
+      }
+    }
+  },
+  "legal": {
+    "pageTitle": "Legal notes and privacy",
+    "metaDescription": "Terms of use, privacy information, licence and credits for Ecoqui, the open source app for reporting abandoned waste.",
+    "eyebrow": "Transparency",
+    "title": "Legal notes and privacy",
+    "version": "Draft notice, updated December 2026",
+    "navLabel": "Page sections",
+    "nav": {
+      "terms": "Terms of use",
+      "privacy": "Privacy",
+      "license": "Licence and credits"
+    },
+    "keyPoints": {
+      "title": "In short",
+      "body": "Ecoqui only collects what is needed to handle a report. The public location is rounded to about 100 metres, photos are shrunk and stripped of hidden data before upload, and the code is public."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "items": {
+        "good": {
+          "title": "Use Ecoqui in good faith",
+          "body": "Only report waste that is really there. False or offensive reports may be rejected."
+        },
+        "photos": {
+          "title": "Photos and people",
+          "body": "Avoid photographing people, faces and number plates. Only upload photos you took yourself."
+        },
+        "hazard": {
+          "title": "Hazardous waste",
+          "body": "If you see asbestos, chemicals or medical waste, do not touch it: report it and let the municipality step in."
+        },
+        "authority": {
+          "title": "We are not an emergency service",
+          "body": "Ecoqui does not replace the authorities. For immediate danger call the European emergency number 112."
+        },
+        "availability": {
+          "title": "Experimental service",
+          "body": "Ecoqui is in a pilot phase: it may change or stop, and is offered without any guarantee of availability."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "items": {
+        "controller": {
+          "title": "Who handles the data",
+          "body": "The data controller is Dario Marco Bellini — Dimensione 4."
+        },
+        "data": {
+          "title": "What data",
+          "body": "Photo, location, description and category of the report; for signed-in users, name and email managed by Ecoqui ID."
+        },
+        "location": {
+          "title": "Location and photos",
+          "body": "Publicly the location is rounded to about 100 metres; the exact one stays with the municipality and whoever intervenes. Photos are shrunk and metadata (EXIF) removed on your phone before upload."
+        },
+        "retention": {
+          "title": "Automatic classification",
+          "body": "An artificial intelligence system proposes the waste category. A person can always correct it."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "You can ask for access, correction or deletion of your data by writing to us."
+        },
+        "storage": {
+          "title": "Sign-in and account",
+          "body": "Sign-in goes through Ecoqui ID (auth.dimensione4.it): your password never reaches this app."
+        }
+      },
+      "contact": "To exercise your rights write to"
+    },
+    "license": {
+      "title": "Licence and credits",
+      "body": "Ecoqui's code is public under the <license>PolyForm Noncommercial 1.0.0</license> licence.",
+      "commercial": "It can be used, studied and modified for non-commercial purposes. Commercial use requires an agreement with the author.",
+      "source": "Source code on GitHub"
+    },
+    "credits": {
+      "title": "Credits",
+      "author": "Created and developed by Dario Marco Bellini — Dimensione 4.",
+      "items": {
+        "osm": "map data © OpenStreetMap contributors",
+        "protomaps": "vector maps and fonts",
+        "eox": "satellite imagery (CC BY 4.0, contains modified Copernicus Sentinel data)",
+        "maplibre": "open map library",
+        "icons": "interface icons"
+      }
+    },
+    "back": "Back to the map"
   }
 }

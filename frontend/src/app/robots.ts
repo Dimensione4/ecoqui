@@ -4,7 +4,15 @@ import { publicConfig } from '@/lib/config';
 import { localizedPath } from '@/lib/seo/site';
 
 /** Schermate d'uso dell'app, senza valore per i motori di ricerca. */
-const APP_ONLY = ['/segnala', '/accedi', '/attivita', '/profilo'];
+const APP_ONLY = [
+  '/segnala',
+  '/accedi',
+  '/attivita',
+  '/profilo',
+  '/comune',
+  '/benvenuto',
+  '/auth/',
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -17,13 +17,13 @@ const SITE = 'https://ecoqui.dimensione4.it';
 
 describe('scope OIDC', () => {
   it('di default: openid profile email offline_access', () => {
-    expect(buildScope(undefined, undefined)).toBe('openid profile email offline_access');
-    expect(buildScope('  ', '')).toBe('openid profile email offline_access');
+    expect(buildScope(undefined, undefined)).toBe('openid profile email offline_access urn:zitadel:iam:org:project:roles');
+    expect(buildScope('  ', '')).toBe('openid profile email offline_access urn:zitadel:iam:org:project:roles');
   });
 
   it("con l'ID progetto aggiunge lo scope di audience di Zitadel", () => {
     expect(buildScope(undefined, '987654')).toBe(
-      'openid profile email offline_access urn:zitadel:iam:org:project:id:987654:aud',
+      'openid profile email offline_access urn:zitadel:iam:org:project:roles urn:zitadel:iam:org:project:id:987654:aud',
     );
     expect(projectAudienceScope('1')).toBe('urn:zitadel:iam:org:project:id:1:aud');
   });
@@ -60,7 +60,7 @@ describe('configurazione OIDC', () => {
     expect(config).toEqual({
       authority: 'https://auth.dimensione4.it',
       clientId: '312345@ecoqui',
-      scope: 'openid profile email offline_access',
+      scope: 'openid profile email offline_access urn:zitadel:iam:org:project:roles',
       audience: undefined,
       redirectUri: 'https://ecoqui.dimensione4.it/auth/callback',
       postLogoutRedirectUri: 'https://ecoqui.dimensione4.it/',

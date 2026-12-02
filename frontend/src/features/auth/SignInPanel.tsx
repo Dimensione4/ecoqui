@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button, buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 import { Link } from '@/i18n/navigation';
 import { getAuthProvider, isAuthConfigured } from '@/lib/auth/session';
 import { useAuthUser } from './useAuthUser';
@@ -70,6 +71,10 @@ export function SignInPanel({ returnTo }: SignInPanelProps) {
           {t('notConfigured')}
         </p>
       )}
+      <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-surface-container px-4 py-2 type-label-lg text-primary">
+        <Icon name="shield" size="1.25rem" />
+        {t('secure')}
+      </p>
       {failed ? (
         <p role="alert" className="text-center type-body-lg text-error">
           {t('error')}

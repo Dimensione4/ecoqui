@@ -17,6 +17,9 @@ const PAGES = [
   { name: '05-attivita', url: '/attivita' },
   { name: '06-profilo', url: '/profilo' },
   { name: '07-offline', url: '/offline' },
+  { name: '08-note-legali', url: '/note-legali' },
+  { name: '09-comune', url: '/comune' },
+  { name: '10-benvenuto', url: '/benvenuto' },
 ];
 
 test.describe('galleria', () => {

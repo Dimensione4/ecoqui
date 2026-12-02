@@ -9,7 +9,12 @@ export type NearbyStatus = 'loading' | 'ready' | 'error';
  * Segnalazioni attorno a un punto. Aspetta che la mappa si fermi (debounce) e annulla le richieste superate.
  * Mantiene l'ultimo elenco valido se una richiesta fallisce.
  */
-export function useNearbyReports(center: Point, radiusM = 3000, debounceMs = 400) {
+export function useNearbyReports(
+  center: Point,
+  radiusM = 3000,
+  debounceMs = 400,
+  limit?: number,
+) {
   const [state, setState] = useState<{ status: NearbyStatus; reports: Report[] }>({
     status: 'loading',
     reports: [],
@@ -21,7 +26,7 @@ export function useNearbyReports(center: Point, radiusM = 3000, debounceMs = 400
     const controller = new AbortController();
     const timer = setTimeout(() => {
       browserReportsApi
-        .listNearby({ center: { lat, lon }, radiusM, signal: controller.signal })
+        .listNearby({ center: { lat, lon }, radiusM, limit, signal: controller.signal })
         .then((reports) => setState({ status: 'ready', reports }))
         .catch(() => {
           if (controller.signal.aborted) return;
@@ -32,7 +37,7 @@ export function useNearbyReports(center: Point, radiusM = 3000, debounceMs = 400
       clearTimeout(timer);
       controller.abort();
     };
-  }, [lat, lon, radiusM, debounceMs, attempt]);
+  }, [lat, lon, radiusM, debounceMs, limit, attempt]);
 
   return { ...state, reload: () => setAttempt((n) => n + 1) };
 }

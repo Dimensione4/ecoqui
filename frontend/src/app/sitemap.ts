@@ -9,6 +9,7 @@ import { absoluteUrl } from '@/lib/seo/site';
 const PAGES = [
   { path: '/', priority: 1, changeFrequency: 'daily' as const },
   { path: '/comuni', priority: 0.8, changeFrequency: 'monthly' as const },
+  { path: '/note-legali', priority: 0.3, changeFrequency: 'yearly' as const },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

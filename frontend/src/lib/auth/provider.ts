@@ -8,6 +8,8 @@
 export interface AuthUser {
   name: string | null;
   email: string | null;
+  /** Ruoli letti dall'access token (solo per l'interfaccia: i permessi veri li controlla il backend). */
+  roles: string[];
 }
 
 export interface AuthProvider {

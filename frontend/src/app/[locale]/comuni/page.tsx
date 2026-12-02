@@ -22,6 +22,7 @@ const FEATURES: ReadonlyArray<{ key: string; icon: IconName }> = [
   { key: 'privacy', icon: 'lock' },
 ];
 const STEPS = ['one', 'two', 'three'] as const;
+const COMPARE = ['report', 'triage', 'hazard', 'volunteers', 'proof'] as const;
 const FAQ = ['cost', 'privacy', 'hazard', 'install', 'maps'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -110,6 +111,33 @@ export default async function MunicipalitiesPage({ params }: Props) {
               </Card>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="compare-title" className="flex flex-col gap-6">
+          <h2 id="compare-title" className="type-headline-md text-on-surface">
+            {t('compareTitle')}
+          </h2>
+          <ul className="flex flex-col gap-3">
+            {COMPARE.map((id) => (
+              <Card as="li" key={id} level={1} className="grid gap-3 p-6 tablet:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <p className="type-label-lg text-on-surface-variant">{t('compareToday')}</p>
+                  <p className="type-body-lg text-on-surface">{t(`compare.${id}.today`)}</p>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <p className="type-label-lg text-primary">{t('compareEcoqui')}</p>
+                  <p className="type-body-lg text-on-surface">{t(`compare.${id}.ecoqui`)}</p>
+                </div>
+              </Card>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="soon-title" className="flex flex-col gap-3">
+          <h2 id="soon-title" className="type-headline-md text-on-surface">
+            {t('soonTitle')}
+          </h2>
+          <p className="type-body-lg text-on-surface-variant">{t('soonBody')}</p>
         </section>
 
         <section aria-labelledby="faq-title" className="flex flex-col gap-4">
