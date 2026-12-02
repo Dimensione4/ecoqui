@@ -21,6 +21,7 @@ from typing import Any
 
 MCP_URL = os.environ.get("STITCH_MCP_URL", "https://stitch.googleapis.com/mcp")
 ALLOWED_DOWNLOAD_HOSTS = (
+    "stitch.googleapis.com",
     "contribution.usercontent.google.com",
     "lh3.googleusercontent.com",
     "storage.googleapis.com",
@@ -104,29 +105,34 @@ def walk(value: Any):
 
 
 def screens_in(payload: Any) -> list[dict[str, Any]]:
-    pattern = re.compile(r"screens/[0-9a-f]{16,}")
+    """Le schermate stanno in `screens`; i file annidati hanno lo stesso `name` e vanno ignorati."""
+    if isinstance(payload, dict) and isinstance(payload.get("screens"), list):
+        return [s for s in payload["screens"] if isinstance(s, dict)]
     return [
         node
         for node in walk(payload)
-        if isinstance(node, dict) and pattern.search(str(node.get("name", "")))
+        if isinstance(node, dict)
+        and "title" in node
+        and ("htmlCode" in node or "screenshot" in node)
     ]
 
 
 def download_urls(screen: dict[str, Any]) -> dict[str, str]:
     urls: dict[str, str] = {}
-    for node in walk(screen):
-        if isinstance(node, dict):
-            url = node.get("downloadUrl") or node.get("url")
-            if isinstance(url, str) and url.startswith("https://"):
-                host = url.split("/")[2]
-                if host in ALLOWED_DOWNLOAD_HOSTS:
-                    kind = "html" if "html" in json.dumps(node).lower() else "png"
-                    urls.setdefault(kind, url)
+    for key, ext in (("htmlCode", "html"), ("screenshot", "png")):
+        entry = screen.get(key)
+        if isinstance(entry, dict) and str(entry.get("downloadUrl", "")).startswith("https://"):
+            urls[ext] = entry["downloadUrl"]
     return urls
 
 
-def fetch(url: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=120) as response:  # noqa: S310 - host in allowlist
+def fetch(url: str, api_key: str) -> bytes:
+    host = url.split("/")[2]
+    if host not in ALLOWED_DOWNLOAD_HOSTS:
+        raise ValueError(f"Host non consentito: {host}")
+    headers = {"X-Goog-Api-Key": api_key} if host == "stitch.googleapis.com" else {}
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 - host in allowlist
+    with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
         return response.read()
 
 
@@ -181,7 +187,7 @@ def main() -> int:
         saved = {}
         for kind, url in download_urls(detail).items():
             path = out / f"{base}.{kind}"
-            path.write_bytes(fetch(url))
+            path.write_bytes(fetch(url, api_key))
             saved[kind] = path.name
         index.append(
             {
