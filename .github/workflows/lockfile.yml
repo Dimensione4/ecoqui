@@ -1,0 +1,37 @@
+name: Lockfile frontend
+
+# Rigenera frontend/pnpm-lock.yaml e lo propone come pull request.
+# Si avvia a mano da Actions → "Lockfile frontend" → Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Genera il lockfile
+        working-directory: frontend
+        run: pnpm install --lockfile-only
+      - name: Apri la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b chore/pnpm-lockfile
+          git add frontend/pnpm-lock.yaml
+          git commit -m "chore(frontend): aggiunge pnpm-lock.yaml"
+          git push -u origin chore/pnpm-lockfile --force
+          gh pr create --title "chore(frontend): aggiunge pnpm-lock.yaml" \
+            --body "Lockfile generato in CI per installazioni riproducibili." --base main || true
