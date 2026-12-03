@@ -73,7 +73,9 @@
       "label": "Anteprima della segnalazione",
       "hazard": "Pericoloso: non toccare",
       "directions": "Indicazioni",
-      "open": "Apri i dettagli"
+      "open": "Apri i dettagli",
+      "signedBy": "Segnalato da",
+      "accuracy": "Precisione {value}"
     }
   },
   "report": {
@@ -118,7 +120,7 @@
         "cancel": "Annulla",
         "refining": "Precisione ±{meters} m: sto cercando di migliorarla…",
         "detected": "Posizione GPS rilevata",
-        "accuracy": "Precisione ±{meters} m",
+        "accuracy": "Precisione {value}",
         "qualityGood": "Ottimo: il punto è preciso. Puoi comunque affinarlo sulla mappa.",
         "qualityPoor": "Precisione bassa. Spostati all'aperto oppure regola il segnaposto sulla mappa.",
         "gpsPlaced": "Posizione GPS: precisione ±{meters} m",

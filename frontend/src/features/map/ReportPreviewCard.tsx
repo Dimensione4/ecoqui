@@ -1,15 +1,20 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { buttonStyles } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Icon3D } from '@/components/ui/icon3d';
+import { CATEGORY_ICON_3D } from '@/components/ui/icon3d-map';
 import { IconButton } from '@/components/ui/icon-button';
 import { Link } from '@/i18n/navigation';
 import { resolveApiUrl } from '@/lib/api/reports';
 import type { Report } from '@/lib/api/schemas';
 import { publicConfig } from '@/lib/config';
 import { openStreetMapUrl } from '@/lib/geo';
-import { categoryOf, timeAgo } from './reports-view';
+import { formatAccuracy } from '@/lib/relative-time';
+import { ReporterSignature } from './ReporterSignature';
+import { categoryOf } from './reports-view';
+import { statusColor } from './style';
 
 export interface ReportPreviewCardProps {
   report: Report;
@@ -19,7 +24,10 @@ export interface ReportPreviewCardProps {
 /** Scheda della segnalazione scelta sulla mappa: dati veri, foto, indicazioni e link al dettaglio. */
 export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
   const t = useTranslations();
-  const ago = timeAgo(report.submitted_at);
+  const locale = useLocale();
+  const category = categoryOf(report);
+  const categoryLabel = t(`categories.${category}`);
+  const accuracy = formatAccuracy(report.accuracy_m);
   const photo = report.photo_urls[0];
   const point = { lat: report.location.lat, lon: report.location.lon };
   return (
@@ -30,12 +38,17 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {report.is_hazardous ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-error px-3 py-1 type-label-lg text-on-error">
-              <Icon name="warning" size="1rem" />
+            <span className="inline-flex items-center gap-1.5 rounded-sm bg-error px-3 py-1 type-label-lg text-on-error">
+              <Icon3D name="warning" size={18} />
               {t('map.preview.hazard')}
             </span>
           ) : null}
-          <span className="rounded-full bg-secondary-container px-3 py-1 type-label-lg text-primary">
+          <span className="inline-flex items-center gap-2 rounded-sm bg-secondary-container px-3 py-1 type-label-lg text-primary">
+            <span
+              aria-hidden="true"
+              className="size-2.5 rounded-full"
+              style={{ backgroundColor: statusColor(report.status) }}
+            />
             {t(`status.${report.status}`)}
           </span>
         </div>
@@ -51,22 +64,32 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="size-24 shrink-0 rounded-lg object-cover"
+            className="size-24 shrink-0 rounded-md object-cover"
           />
         ) : null}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="type-title-md text-on-surface">
-            {t(`categories.${categoryOf(report)}`)}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h3 className="line-clamp-3 type-title-md text-on-surface">
+            {report.classification?.summary ?? categoryLabel}
           </h3>
-          {report.description ? (
-            <p className="line-clamp-2 type-body-md text-on-surface-variant">
-              {report.description}
-            </p>
-          ) : null}
-          <p className="type-label-lg text-on-surface-variant">
-            {t(`time.${ago.unit}`, { count: ago.value })}
-          </p>
+          <span className="inline-flex w-fit items-center gap-2 rounded-sm bg-surface-container-high py-1 pr-3 pl-2 type-label-lg text-on-surface">
+            <Icon3D name={CATEGORY_ICON_3D[category]} size={22} />
+            {categoryLabel}
+          </span>
         </div>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <ReporterSignature
+          reporter={report.reporter}
+          submittedAt={report.submitted_at}
+          prefix={t('map.preview.signedBy')}
+          locale={locale}
+        />
+        {accuracy ? (
+          <p className="type-label-lg text-on-surface-variant">
+            {t('map.preview.accuracy', { value: accuracy })}
+          </p>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-2 gap-3">

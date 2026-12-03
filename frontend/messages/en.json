@@ -73,7 +73,9 @@
       "label": "Report preview",
       "hazard": "Hazardous: do not touch",
       "directions": "Directions",
-      "open": "Open details"
+      "open": "Open details",
+      "signedBy": "Reported by",
+      "accuracy": "Accuracy {value}"
     }
   },
   "report": {
@@ -118,7 +120,7 @@
         "cancel": "Cancel",
         "refining": "Accuracy ±{meters} m: trying to improve it…",
         "detected": "GPS location found",
-        "accuracy": "Accuracy ±{meters} m",
+        "accuracy": "Accuracy {value}",
         "qualityGood": "Great: the spot is precise. You can still fine-tune it on the map.",
         "qualityPoor": "Low accuracy. Move outdoors or adjust the pin on the map.",
         "gpsPlaced": "GPS location: accuracy ±{meters} m",

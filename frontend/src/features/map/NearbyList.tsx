@@ -1,11 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/i18n/navigation';
 import type { Report } from '@/lib/api/schemas';
-import { wasteColors } from '@/lib/design/tokens';
+import { ReporterSignature } from './ReporterSignature';
+import { statusColor } from './style';
 import type { NearbyStatus } from './useNearbyReports';
 
 export interface NearbyListProps {
@@ -16,6 +17,7 @@ export interface NearbyListProps {
 
 export function NearbyList({ reports, status, onRetry }: NearbyListProps) {
   const t = useTranslations();
+  const locale = useLocale();
 
   if (status === 'error' && reports.length === 0) {
     return (
@@ -48,14 +50,26 @@ export function NearbyList({ reports, status, onRetry }: NearbyListProps) {
               })}
               className="glass-1 flex touch-target items-center gap-3 rounded-lg p-3"
             >
-              <span
-                aria-hidden="true"
-                className="size-4 shrink-0 rounded-full border-2 border-white"
-                style={{ backgroundColor: wasteColors[category] }}
-              />
-              <span className="flex-1">
-                <span className="block type-title-md text-on-surface">{categoryLabel}</span>
-                <span className="block type-body-md text-on-surface-variant">{statusLabel}</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="line-clamp-2 type-title-md text-on-surface">
+                  {report.classification?.summary ?? categoryLabel}
+                </span>
+                <span className="flex items-center gap-1.5 type-body-md text-on-surface-variant">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: statusColor(report.status) }}
+                  />
+                  {categoryLabel} · {statusLabel}
+                </span>
+                <ReporterSignature
+                  reporter={report.reporter}
+                  submittedAt={report.submitted_at}
+                  prefix={t('map.preview.signedBy')}
+                  locale={locale}
+                  size="sm"
+                  as="span"
+                />
               </span>
               <Icon name="chevron_right" className="text-on-surface-variant" />
             </Link>

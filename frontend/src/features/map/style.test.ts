@@ -11,7 +11,9 @@ import {
   buildMapStyle,
   categoryColorExpression,
   statusColor,
+  toCollection,
 } from './style';
+import type { Report } from '@/lib/api/schemas';
 
 const style = buildMapStyle({
   pmtilesUrl: DEFAULT_PMTILES_URL,
@@ -97,6 +99,53 @@ describe('buildMapStyle', () => {
         LAYER.REPORTS_POINT,
       ]),
     );
+  });
+});
+
+describe('segnaposto', () => {
+  it('il layer dei pin è un symbol con icona ancorata in basso e parte nascosto', () => {
+    const pin = style.layers.find((l) => l.id === LAYER.REPORTS_PIN);
+    expect(pin?.type).toBe('symbol');
+    expect(pin?.layout).toMatchObject({
+      visibility: 'none',
+      'icon-anchor': 'bottom',
+      'icon-allow-overlap': true,
+    });
+    // il cerchio di ripiego resta visibile finché i pin non sono attivati
+    const circle = style.layers.find((l) => l.id === LAYER.REPORTS_POINT);
+    expect(circle?.layout?.visibility).not.toBe('none');
+  });
+});
+
+describe('toCollection', () => {
+  const base = {
+    id: 'r1',
+    status: 'in_progress',
+    location: { lat: 45.5, lon: 9.7, precise: false },
+    description: 'testo libero dell’utente',
+    classification: { category: 'weee', summary: 'Un frigorifero abbandonato' },
+    reporter: { display_name: 'Marta', avatar: 'fox' },
+    is_hazardous: true,
+  } as unknown as Report;
+
+  it('espone solo id, categoria, stato, avatar e pericolo (niente testo libero)', () => {
+    const [feature] = toCollection([base]).features;
+    expect(feature?.geometry.coordinates).toEqual([9.7, 45.5]);
+    expect(feature?.properties).toEqual({
+      id: 'r1',
+      category: 'weee',
+      status: 'in_progress',
+      avatar: 'fox',
+      hazard: true,
+    });
+  });
+
+  it('ripiega su unknown e seedling se mancano classificazione e reporter', () => {
+    const bare = { ...base, classification: null, reporter: undefined } as unknown as Report;
+    expect(toCollection([bare]).features[0]?.properties).toMatchObject({
+      category: 'unknown',
+      avatar: 'seedling',
+    });
   });
 });
 

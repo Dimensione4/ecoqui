@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  AVATAR_KEYS,
+  DEFAULT_AVATAR,
+  isAvatarKey as isAvatarString,
+} from '@/features/profile-avatar/avatars';
 
 /**
  * Schemi Zod del contratto /v1/reports.
@@ -60,6 +65,30 @@ export const locationSchema = pointSchema.extend({
 });
 export type ReportLocation = z.infer<typeof locationSchema>;
 
+export const DEFAULT_REPORTER_NAME = 'Un cittadino';
+
+function isAvatarKey(value: unknown): value is (typeof AVATAR_KEYS)[number] {
+  return typeof value === 'string' && isAvatarString(value);
+}
+
+/**
+ * ReporterOut: firma pubblica di chi ha segnalato (nome scelto + avatar, mai l'identità).
+ * Tollerante: se manca o è malformata (backend più vecchio) si usa "Un cittadino" col seme;
+ * un avatar sconosciuto (nuovo sul server, non ancora nel client) diventa `seedling`.
+ */
+export const reporterSchema = z.preprocess(
+  (raw) => {
+    const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    const name = typeof r.display_name === 'string' ? r.display_name.trim().slice(0, 60) : '';
+    return {
+      display_name: name || DEFAULT_REPORTER_NAME,
+      avatar: isAvatarKey(r.avatar) ? r.avatar : DEFAULT_AVATAR,
+    };
+  },
+  z.object({ display_name: z.string(), avatar: z.enum(AVATAR_KEYS) }),
+);
+export type Reporter = z.infer<typeof reporterSchema>;
+
 /** ClassificationOut. */
 export const classificationSchema = z.object({
   category: wasteCategorySchema,
@@ -70,6 +99,11 @@ export const classificationSchema = z.object({
   by_human: z.boolean(),
   needs_human_review: z.boolean(),
   model_version: z.string(),
+  /** Una frase breve in italiano scritta dall'AI (max 140 caratteri); assente/`null` se non c'è. */
+  summary: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() ? v.trim() : null),
+    z.string().nullable(),
+  ),
 });
 export type Classification = z.infer<typeof classificationSchema>;
 
@@ -97,6 +131,7 @@ export const reportSchema = z.object({
   photo_urls: z.array(z.string()),
   after_photo_url: z.string().nullable(),
   classification: classificationSchema.nullable(),
+  reporter: reporterSchema,
   needs_human_review: z.boolean(),
   is_hazardous: z.boolean(),
   priority: z.number().int().nullable(),

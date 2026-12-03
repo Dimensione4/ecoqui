@@ -5,7 +5,14 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import { ORTHO_ATTRIBUTION, OSM_ATTRIBUTION } from '@/lib/config';
+import type { Report } from '@/lib/api/schemas';
 import { brandColors, colors, statusColors, wasteColors } from '@/lib/design/tokens';
+import {
+  pinIconExpression,
+  pinOpacityExpression,
+  pinSizeExpression,
+  pinSortKeyExpression,
+} from './pins';
 
 /**
  * Stile MapLibre scritto da noi, generato dai design token (src/lib/design/tokens.ts).
@@ -27,6 +34,7 @@ export const LAYER = {
   REPORTS_CLUSTER: 'reports-cluster',
   REPORTS_CLUSTER_COUNT: 'reports-cluster-count',
   REPORTS_POINT: 'reports-point',
+  REPORTS_PIN: 'reports-pin',
 } as const;
 
 /**
@@ -99,6 +107,9 @@ export interface ReportFeatureProperties {
   id: string;
   category: string;
   status: string;
+  /** Chiave dell'avatar di chi ha segnalato (mai testo libero dell'utente). */
+  avatar: string;
+  hazard: boolean;
 }
 
 export interface ReportFeature {
@@ -110,6 +121,24 @@ export interface ReportFeature {
 export interface ReportCollection {
   type: 'FeatureCollection';
   features: ReportFeature[];
+}
+
+/** Solo quanto serve a disegnare: nessun testo dell'utente nelle proprietà delle feature. */
+export function toCollection(reports: readonly Report[]): ReportCollection {
+  return {
+    type: 'FeatureCollection',
+    features: reports.map((r) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [r.location.lon, r.location.lat] },
+      properties: {
+        id: r.id,
+        category: r.classification?.category ?? 'unknown',
+        status: r.status,
+        avatar: r.reporter?.avatar ?? 'seedling',
+        hazard: r.is_hazardous,
+      },
+    })),
+  };
 }
 
 export const EMPTY_REPORTS: ReportCollection = { type: 'FeatureCollection', features: [] };
@@ -466,6 +495,24 @@ function reportLayers(): LayerSpecification[] {
         ]),
         'circle-stroke-opacity': 1,
       },
+    },
+    {
+      // Segnaposto con l'avatar di chi ha segnalato. Parte nascosto: MapView lo attiva (e spegne il
+      // cerchio qui sopra) solo se il canvas è disponibile, altrimenti restano i cerchi.
+      id: LAYER.REPORTS_PIN,
+      type: 'symbol',
+      source: SOURCE.REPORTS,
+      filter: expr(['!', ['has', 'point_count']]),
+      layout: {
+        visibility: 'none',
+        'icon-image': pinIconExpression(),
+        'icon-anchor': 'bottom',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-size': pinSizeExpression(null),
+        'symbol-sort-key': pinSortKeyExpression(null),
+      },
+      paint: { 'icon-opacity': pinOpacityExpression() },
     },
   ];
 }

@@ -28,6 +28,7 @@ function report(over: Partial<Report> & { category?: string }): Report {
           by_human: false,
           needs_human_review: false,
           model_version: 'x',
+          summary: null,
         } as Report['classification'])
       : null,
     needs_human_review: false,

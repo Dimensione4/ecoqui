@@ -26,8 +26,10 @@ import {
   LAYER,
   SOURCE,
   buildMapStyle,
-  type ReportCollection,
+  toCollection,
 } from './style';
+import { installPinImages, supportsPinImages } from './pin-images';
+import { pinSizeExpression, pinSortKeyExpression } from './pins';
 
 export interface MapViewProps {
   reports: readonly Report[];
@@ -35,6 +37,8 @@ export interface MapViewProps {
   initialCenter?: Point;
   initialZoom?: number;
   onSelectReport?: (id: string) => void;
+  /** Segnalazione scelta: il suo pin è un po' più grande e sta sopra gli altri. */
+  selectedId?: string | null;
   onMoveEnd?: (center: Point) => void;
   /** Parte in modalità satellite (es. per posizionare il segnaposto al metro). */
   initialSatellite?: boolean;
@@ -54,17 +58,7 @@ function supportsWebGL(): boolean {
   }
 }
 
-export function toCollection(reports: readonly Report[]): ReportCollection {
-  return {
-    type: 'FeatureCollection',
-    features: reports.map((r) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [r.location.lon, r.location.lat] },
-      // Solo quanto serve a disegnare: nessun testo dell'utente nelle proprietà.
-      properties: { id: r.id, category: r.classification?.category ?? 'unknown', status: r.status },
-    })),
-  };
-}
+export { toCollection };
 
 function applySatellite(map: MapLibreMap, satellite: boolean) {
   map.setLayoutProperty(LAYER.ORTHO, 'visibility', satellite ? 'visible' : 'none');
@@ -88,6 +82,7 @@ export function MapView({
   initialCenter = MAP_DEFAULTS.center,
   initialZoom = MAP_DEFAULTS.zoom,
   onSelectReport,
+  selectedId = null,
   onMoveEnd,
   initialSatellite = false,
   pickMode = false,
@@ -168,17 +163,28 @@ export function MapView({
       );
     }
 
-    map.on('load', () => setReady(true));
+    // Segnaposto con avatar se il canvas c'è; altrimenti restano i cerchi colorati.
+    let removePins: (() => void) | undefined;
+    map.on('load', () => {
+      if (supportsPinImages()) {
+        removePins = installPinImages(map);
+        map.setLayoutProperty(LAYER.REPORTS_PIN, 'visibility', 'visible');
+        map.setLayoutProperty(LAYER.REPORTS_POINT, 'visibility', 'none');
+      }
+      setReady(true);
+    });
 
     map.on('moveend', () => {
       const c = map.getCenter();
       onMoveEndRef.current?.({ lat: c.lat, lon: c.lng });
     });
 
-    map.on('click', LAYER.REPORTS_POINT, (event) => {
-      const id = event.features?.[0]?.properties?.id;
-      if (typeof id === 'string') onSelectRef.current?.(id);
-    });
+    for (const layer of [LAYER.REPORTS_POINT, LAYER.REPORTS_PIN]) {
+      map.on('click', layer, (event) => {
+        const id = event.features?.[0]?.properties?.id;
+        if (typeof id === 'string') onSelectRef.current?.(id);
+      });
+    }
 
     map.on('click', LAYER.REPORTS_CLUSTER, async (event) => {
       const feature = event.features?.[0];
@@ -192,12 +198,13 @@ export function MapView({
       map.easeTo({ center: [lon, lat], zoom, duration: reduceMotion ? 0 : 400 });
     });
 
-    for (const layer of [LAYER.REPORTS_POINT, LAYER.REPORTS_CLUSTER]) {
+    for (const layer of [LAYER.REPORTS_POINT, LAYER.REPORTS_PIN, LAYER.REPORTS_CLUSTER]) {
       map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
       map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
     }
 
     return () => {
+      removePins?.();
       map.remove();
       mapRef.current = null;
       removeProtocol('pmtiles');
@@ -213,6 +220,14 @@ export function MapView({
     const source = map.getSource(SOURCE.REPORTS) as GeoJSONSource | undefined;
     source?.setData(toCollection(reports) as unknown as Parameters<GeoJSONSource['setData']>[0]);
   }, [reports, ready]);
+
+  // Pin selezionato: più grande e sopra gli altri.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    map.setLayoutProperty(LAYER.REPORTS_PIN, 'icon-size', pinSizeExpression(selectedId));
+    map.setLayoutProperty(LAYER.REPORTS_PIN, 'symbol-sort-key', pinSortKeyExpression(selectedId));
+  }, [selectedId, ready]);
 
   // Satellite sì/no.
   useEffect(() => {
