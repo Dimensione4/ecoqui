@@ -39,8 +39,8 @@ services:
       ECOQUI_STORAGE_DIR: /data/photos
       ECOQUI_CORS_ORIGINS: ${ECOQUI_CORS_ORIGINS:-https://ecoqui.dimensione4.it}
       ECOQUI_OIDC_ISSUER: ${ECOQUI_OIDC_ISSUER:-https://auth.dimensione4.it}
-      # Project ID di Zitadel: finché non è impostato il login non funziona, il resto sì.
-      ECOQUI_OIDC_AUDIENCE: ${ECOQUI_OIDC_AUDIENCE:-da-configurare}
+      # Project ID del progetto "Ecoqui" su auth.dimensione4.it (valore pubblico).
+      ECOQUI_OIDC_AUDIENCE: ${ECOQUI_OIDC_AUDIENCE:-402293052535754756}
       # "disabled" finché non c'è la chiave: le segnalazioni vanno in revisione al Comune.
       # Con la chiave Gemini: ECOQUI_AI_PROVIDER=pydantic_ai e GOOGLE_API_KEY=...
       ECOQUI_AI_PROVIDER: ${ECOQUI_AI_PROVIDER:-disabled}
@@ -60,8 +60,8 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ecoqui.dimensione4.it}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.ecoqui.dimensione4.it}
         NEXT_PUBLIC_OIDC_ISSUER: ${NEXT_PUBLIC_OIDC_ISSUER:-https://auth.dimensione4.it}
-        NEXT_PUBLIC_OIDC_CLIENT_ID: ${NEXT_PUBLIC_OIDC_CLIENT_ID:-}
-        NEXT_PUBLIC_OIDC_PROJECT_ID: ${NEXT_PUBLIC_OIDC_PROJECT_ID:-}
+        NEXT_PUBLIC_OIDC_CLIENT_ID: ${NEXT_PUBLIC_OIDC_CLIENT_ID:-402293202087858180}
+        NEXT_PUBLIC_OIDC_PROJECT_ID: ${NEXT_PUBLIC_OIDC_PROJECT_ID:-402293052535754756}
         NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
         ECOQUI_TILES_BBOX: ${ECOQUI_TILES_BBOX:-9.50,45.42,9.80,45.60}
     restart: unless-stopped

@@ -10,7 +10,7 @@
 #   SERVICE_PASSWORD_ZITADELADMIN   password iniziale dell'amministratore (da cambiare al primo accesso)
 #
 # Primo accesso: https://auth.dimensione4.it/ui/console
-#   utente: admin@zitadel.auth.dimensione4.it  — password: valore di SERVICE_PASSWORD_ZITADELADMIN + "Aa1!"
+#   utente: admin (login completo admin@dimensione-4.auth.dimensione4.it)  — password: valore di SERVICE_PASSWORD_ZITADELADMIN + "Aa1!"
 #
 # Nota: si usa la pagina di login integrata (Login V1). Il nuovo Login V2 richiede un secondo
 # container e un instradamento per percorso; si potrà attivare più avanti.
