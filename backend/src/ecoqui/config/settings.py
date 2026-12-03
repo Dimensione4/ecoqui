@@ -42,10 +42,10 @@ def _default_municipalities() -> list[MunicipalityBox]:
         MunicipalityBox(
             code="016018",
             name="Bariano",
-            min_lat=45.500,
-            min_lon=9.620,
-            max_lat=45.525,
-            max_lon=9.655,
+            min_lat=45.495,
+            min_lon=9.670,
+            max_lat=45.535,
+            max_lon=9.730,
         )
     ]
 

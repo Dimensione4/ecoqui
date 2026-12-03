@@ -17,7 +17,7 @@ def resolve(resolver, lat, lon):
 
 def test_default_covers_bariano_centre_and_nothing_far_away():
     resolver = BoundingBoxMunicipalityResolver()
-    assert resolve(resolver, 45.5126, 9.6366) == "016018"
+    assert resolve(resolver, 45.5170, 9.7000) == "016018"  # centro di Bariano
     assert resolve(resolver, 45.4642, 9.1900) is None  # Milano
     assert resolve(resolver, 0.0, 0.0) is None
 

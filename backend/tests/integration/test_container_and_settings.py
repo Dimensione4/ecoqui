@@ -153,8 +153,11 @@ def test_dev_cors_defaults_to_the_nextjs_frontend():
 def test_municipalities_default_to_bariano_and_can_be_configured(monkeypatch):
     default = settings().municipalities
     assert [m.code for m in default] == ["016018"]
-    assert default[0].min_lat < 45.5126 < default[0].max_lat
-    assert default[0].min_lon < 9.6366 < default[0].max_lon
+    # Centro di Bariano e isola ecologica (Via IV Novembre) dentro il rettangolo.
+    assert default[0].min_lat < 45.5170 < default[0].max_lat
+    assert default[0].min_lon < 9.7000 < default[0].max_lon
+    assert default[0].min_lat < 45.50613 < default[0].max_lat
+    assert default[0].min_lon < 9.70098 < default[0].max_lon
 
     monkeypatch.setenv(
         "ECOQUI_MUNICIPALITIES",
@@ -205,7 +208,7 @@ def test_end_to_end_with_real_photo_pipeline(memory_app, make_token):
     with TestClient(app) as client:  # esegue anche il lifespan
         created = client.post(
             "/v1/reports",
-            data={"lat": "45.5126", "lon": "9.6366", "description": "Sacchi"},
+            data={"lat": "45.5170", "lon": "9.7000", "description": "Sacchi"},
             files=[("photos", ("x.jpg", buffer.getvalue(), "image/jpeg"))],
             headers={"Authorization": f"Bearer {make_token('u-1')}"},
         )
