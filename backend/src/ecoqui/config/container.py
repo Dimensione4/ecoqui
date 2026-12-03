@@ -11,6 +11,7 @@ from ecoqui.adapters.inbound.http.auth import JwtVerifier, TokenVerifier
 from ecoqui.adapters.inbound.http.deps import HttpDependencies
 from ecoqui.adapters.inbound.http.oidc import JwksKeyProvider, OidcTokenVerifier
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
+from ecoqui.adapters.outbound.ai.disabled import DisabledClassifier
 from ecoqui.adapters.outbound.environment import NullEnvironment
 from ecoqui.adapters.outbound.municipality import (
     BoundingBoxMunicipalityResolver,
@@ -111,6 +112,9 @@ def _build_classifier(settings: Settings) -> WasteClassifier:
         )
 
         return PydanticAiClassifier(model=settings.ai_model, timeout_s=settings.ai_timeout_s)
+    if settings.ai_provider == "disabled":
+        logger.warning("Classificatore AI disattivato: le segnalazioni vanno in revisione umana")
+        return DisabledClassifier()
     logger.warning("Classificatore STUB attivo: le classificazioni sono finte (solo sviluppo)")
     return StubClassifier()
 

@@ -94,7 +94,8 @@ class Settings(BaseSettings):
     max_upload_bytes: int = Field(default=8 * MIB, ge=1024, le=64 * MIB)
 
     # ── intelligenza artificiale ───────────────────────────────────────────
-    ai_provider: Literal["stub", "pydantic_ai"] = "stub"
+    # "disabled": nessuna AI, ogni segnalazione va in revisione umana (ammesso anche in produzione).
+    ai_provider: Literal["stub", "pydantic_ai", "disabled"] = "stub"
     ai_model: str = "google-gla:gemini-flash-lite-latest"
     ai_timeout_s: float = Field(default=20.0, gt=0, le=120)
 

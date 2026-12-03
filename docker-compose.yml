@@ -39,9 +39,12 @@ services:
       ECOQUI_STORAGE_DIR: /data/photos
       ECOQUI_CORS_ORIGINS: ${ECOQUI_CORS_ORIGINS:-https://ecoqui.dimensione4.it}
       ECOQUI_OIDC_ISSUER: ${ECOQUI_OIDC_ISSUER:-https://auth.dimensione4.it}
-      ECOQUI_OIDC_AUDIENCE: ${ECOQUI_OIDC_AUDIENCE:?ID del progetto Zitadel}
-      ECOQUI_AI_PROVIDER: pydantic_ai
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY:?Chiave Gemini (Google AI Studio)}
+      # Project ID di Zitadel: finché non è impostato il login non funziona, il resto sì.
+      ECOQUI_OIDC_AUDIENCE: ${ECOQUI_OIDC_AUDIENCE:-da-configurare}
+      # "disabled" finché non c'è la chiave: le segnalazioni vanno in revisione al Comune.
+      # Con la chiave Gemini: ECOQUI_AI_PROVIDER=pydantic_ai e GOOGLE_API_KEY=...
+      ECOQUI_AI_PROVIDER: ${ECOQUI_AI_PROVIDER:-disabled}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       # Rete interna Docker del proxy di Coolify: serve per leggere l'IP reale dei client.
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.16.0.0/12}
     volumes:

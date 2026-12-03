@@ -36,7 +36,7 @@ Record `A` verso l'IP del server Coolify di destinazione:
 | `ECOQUI_OIDC_AUDIENCE` | Project ID di Zitadel |
 | `NEXT_PUBLIC_OIDC_PROJECT_ID` | Project ID di Zitadel |
 | `NEXT_PUBLIC_OIDC_CLIENT_ID` | Client ID dell'app `Ecoqui Web` |
-| `GOOGLE_API_KEY` | chiave Gemini da Google AI Studio (segreta) |
+| `GOOGLE_API_KEY` + `ECOQUI_AI_PROVIDER=pydantic_ai` | chiave Gemini da Google AI Studio (segreta). Senza: AI spenta, segnalazioni in revisione umana |
 
 Le altre hanno già un default nel compose: domini, issuer, CORS, area della mappa (`ECOQUI_TILES_BBOX`). `SERVICE_PASSWORD_POSTGRES` la genera Coolify.
 
