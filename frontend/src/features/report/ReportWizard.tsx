@@ -11,6 +11,7 @@ import { ConfirmStep } from './ConfirmStep';
 import { DetailsStep } from './DetailsStep';
 import { LocationPicker } from './LocationPicker';
 import { PhotoStep } from './PhotoStep';
+import { accuracyForSubmit } from './gps-fix';
 import { WIZARD_STEPS, initialWizardState } from './model';
 import { stepNumber, validateForSubmit, wizardReducer, type SubmitBlocker } from './wizard-reducer';
 
@@ -53,6 +54,7 @@ export function ReportWizard() {
         categoryHint: state.category ?? 'other',
         severity: state.severity,
         description: state.description,
+        accuracyM: accuracyForSubmit(state.location),
       });
       dispatch({ type: 'submitSuccess', reportId: report.id });
     } catch (error) {
@@ -101,12 +103,16 @@ export function ReportWizard() {
       {state.pickingLocation ? (
         <LocationPicker
           initial={pickCenter}
+          accuracyM={state.location.status === 'ready' ? state.location.accuracyM : null}
           onCancel={() => dispatch({ type: 'setPicking', value: false })}
-          onConfirm={(point) => {
-            dispatch({
-              type: 'setLocation',
-              location: { status: 'ready', point, accuracyM: null, source: 'manual' },
-            });
+          onConfirm={(point, manual) => {
+            // Mappa non toccata: resta la lettura GPS (con la sua precisione); altrimenti "a mano".
+            if (manual || state.location.status !== 'ready') {
+              dispatch({
+                type: 'setLocation',
+                location: { status: 'ready', point, accuracyM: null, source: 'manual' },
+              });
+            }
             dispatch({ type: 'setPicking', value: false });
           }}
         />

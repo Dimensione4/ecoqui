@@ -97,6 +97,9 @@ export function createReportsApi(client: ApiClient) {
       form.set('lat', String(input.location.lat));
       form.set('lon', String(input.location.lon));
       form.set('description', input.description.trim());
+      if (input.accuracyM != null && Number.isFinite(input.accuracyM) && input.accuracyM >= 0) {
+        form.set('accuracy_m', String(input.accuracyM));
+      }
       // TODO(backend): POST /v1/reports oggi legge solo lat, lon, description e photos[]. Questi
       // due campi sono ignorati finché l'adapter non li accetta (category_hint, severity).
       form.set('category_hint', input.categoryHint);

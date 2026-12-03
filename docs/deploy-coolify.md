@@ -37,10 +37,19 @@ Record `A` verso l'IP del server Coolify di destinazione:
 | `NEXT_PUBLIC_OIDC_PROJECT_ID` | Project ID di Zitadel |
 | `NEXT_PUBLIC_OIDC_CLIENT_ID` | Client ID dell'app `Ecoqui Web` |
 | `GOOGLE_API_KEY` + `ECOQUI_AI_PROVIDER=pydantic_ai` | chiave Gemini da Google AI Studio (segreta). Senza: AI spenta, segnalazioni in revisione umana |
+| `NEXT_PUBLIC_ARCGIS_API_KEY` | (facoltativa) chiave ArcGIS Location Platform per il satellite ad alta risoluzione (Esri World Imagery). Vedi sotto |
 
 Le altre hanno già un default nel compose: domini, issuer, CORS, area della mappa (`ECOQUI_TILES_BBOX`). `SERVICE_PASSWORD_POSTGRES` la genera Coolify.
 
 4. **Deploy.** La prima build scarica l'estratto OpenStreetMap dell'area (~9 MB) e richiede qualche minuto.
+
+## Satellite ad alta risoluzione (facoltativo)
+
+Senza chiave il satellite è Sentinel-2 (10 m per pixel): sfocato da vicino. Con una chiave ArcGIS la mappa usa Esri World Imagery (fino a zoom 19) e il selettore di posizione si apre sul satellite.
+
+1. Crea un account gratuito su [location.arcgis.com](https://location.arcgis.com) → **API keys** → nuova chiave con il privilegio *Basemaps*.
+2. Limita la chiave per referrer: `https://ecoqui.dimensione4.it/*` (la chiave è visibile nel browser, il referrer la rende inutilizzabile altrove).
+3. Imposta `NEXT_PUBLIC_ARCGIS_API_KEY` e rifai il deploy (è una variabile di build). `NEXT_PUBLIC_ORTHO_TILES_URL`, se impostata, ha comunque la precedenza.
 
 ## Controlli dopo il deploy
 

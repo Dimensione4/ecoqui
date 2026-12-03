@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createCentresApi, collectionCentresSchema } from './centres';
 import { buildUrl, createApiClient } from './client';
 import { ApiError, isApiError } from './errors';
 import { clampRadius, createReportsApi, isSafeReportId, resolveApiUrl } from './reports';
@@ -273,6 +274,30 @@ describe('API segnalazioni', () => {
     expect(isSafeReportId('')).toBe(false);
   });
 
+  it('create invia accuracy_m solo se c\'è (GPS) e lo omette se messo a mano', async () => {
+    const send = async (accuracyM: number | null | undefined) => {
+      const fetchMock = mockFetch(() => json(REPORT_OUT, 201));
+      await createReportsApi(clientWith(fetchMock)).create({
+        photos: [new File(['x'], 'foto.webp', { type: 'image/webp' })],
+        location: { lat: 45.5, lon: 9.6 },
+        categoryHint: 'plastic',
+        severity: 'low',
+        description: '',
+        accuracyM,
+      });
+      return (lastCall(fetchMock).init.body as FormData).get('accuracy_m');
+    };
+    expect(await send(4.3)).toBe('4.3');
+    expect(await send(null)).toBeNull();
+    expect(await send(undefined)).toBeNull();
+  });
+
+  it('il Report accetta accuracy_m numerico, null o assente', () => {
+    expect(reportSchema.parse({ ...REPORT_OUT, accuracy_m: 3.2 }).accuracy_m).toBe(3.2);
+    expect(reportSchema.parse({ ...REPORT_OUT, accuracy_m: null }).accuracy_m).toBeNull();
+    expect(reportSchema.parse(REPORT_OUT).accuracy_m).toBeUndefined();
+  });
+
   it('create invia un multipart con foto e campi', async () => {
     const fetchMock = mockFetch(() => json(REPORT_OUT, 201));
     const api = createReportsApi(clientWith(fetchMock));
@@ -362,5 +387,67 @@ describe('API segnalazioni', () => {
     expect(resolveApiUrl('http://api.test', 'https://cdn.test/a.webp')).toBe(
       'https://cdn.test/a.webp',
     );
+  });
+});
+
+describe('API centri di raccolta', () => {
+  const PAYLOAD = {
+    municipality: { code: '016026', name: 'Bariano' },
+    centres: [
+      {
+        id: 'c1',
+        name: 'Ecocentro di Bariano',
+        municipality_name: 'Bariano',
+        address: 'Via Roma 1',
+        location: { lat: 45.518, lon: 9.701 },
+        distance_m: 180.5,
+        opening_hours: [{ weekday: 1, opens: '08:00', closes: '12:00' }],
+        opening_hours_raw: null,
+        open_now: true,
+        source: { name: 'Comune di Bariano', url: 'https://example.org/ecocentro' },
+        verified_on: '2026-12-03',
+      },
+    ],
+  };
+
+  it('findNear chiama GET /v1/collection-centres con lat, lon e raggio (limitato a 25 km)', async () => {
+    const fetchMock = mockFetch(() => json(PAYLOAD));
+    const data = await createCentresApi(clientWith(fetchMock)).findNear(
+      { lat: 45.517, lon: 9.7 },
+      { radiusM: 99_000 },
+    );
+    const { url } = lastCall(fetchMock);
+    const params = new URL(url).searchParams;
+    expect(new URL(url).pathname).toBe('/v1/collection-centres');
+    expect(params.get('lat')).toBe('45.517');
+    expect(params.get('radius_m')).toBe('25000');
+    expect(data.municipality?.name).toBe('Bariano');
+    expect(data.centres[0]?.open_now).toBe(true);
+  });
+
+  it('accetta municipality null e centri senza campi facoltativi', () => {
+    const parsed = collectionCentresSchema.parse({
+      municipality: null,
+      centres: [
+        {
+          id: 'c2',
+          name: 'Isola ecologica',
+          location: { lat: 45, lon: 9 },
+          distance_m: 10,
+          opening_hours: [],
+          open_now: false,
+          source: { name: 'OpenStreetMap' },
+        },
+      ],
+    });
+    expect(parsed.municipality).toBeNull();
+    expect(parsed.centres[0]?.address).toBeUndefined();
+  });
+
+  it('un 404 (backend senza endpoint) arriva come ApiError con isNotFound', async () => {
+    const fetchMock = mockFetch(() => json({ error: { code: 'not_found', message: 'x' } }, 404));
+    await expect(
+      createCentresApi(clientWith(fetchMock)).findNear({ lat: 45, lon: 9 }),
+    ).rejects.toMatchObject({ status: 404, isNotFound: true });
   });
 });

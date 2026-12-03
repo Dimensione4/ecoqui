@@ -31,7 +31,9 @@
     "label": "Language",
     "comingSoon": "Coming soon",
     "it": "Italiano",
-    "en": "English"
+    "en": "English",
+    "flagLabel": "Language: Italian",
+    "comingSoonLanguages": "More languages coming soon"
   },
   "map": {
     "title": "Map of abandoned waste reports",
@@ -60,7 +62,7 @@
       "openReport": "Open the report: {category}, {status}"
     },
     "pick": {
-      "hint": "Move the map: the pin in the middle shows where the waste is.",
+      "hint": "Move the map: the pin in the centre marks the exact spot of the waste. Zoom in to be precise.",
       "pinLabel": "Chosen location"
     },
     "filters": {
@@ -106,16 +108,21 @@
       },
       "location": {
         "title": "Location",
-        "locating": "Looking for your position…",
-        "precise": "GPS position found (high accuracy)",
-        "approximate": "Position found (reduced accuracy, about {meters} m)",
-        "manual": "Position chosen on the map",
+        "locating": "Looking for your location…",
+        "manual": "Placed by hand on the map",
         "denied": "I don't have permission to use your location. Pick the spot on the map.",
         "unavailable": "Location not available. Pick the spot on the map.",
-        "fix": "Correct on the map",
+        "fix": "Fine-tune on the map",
         "pickTitle": "Where is the waste?",
         "confirm": "Confirm this location",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "refining": "Accuracy ±{meters} m: trying to improve it…",
+        "detected": "GPS location found",
+        "accuracy": "Accuracy ±{meters} m",
+        "qualityGood": "Great: the spot is precise. You can still fine-tune it on the map.",
+        "qualityPoor": "Low accuracy. Move outdoors or adjust the pin on the map.",
+        "gpsPlaced": "GPS location: accuracy ±{meters} m",
+        "manualPlaced": "Placed by hand"
       },
       "category": {
         "legend": "What kind of waste is it?",
@@ -248,7 +255,7 @@
     },
     "privacy": {
       "title": "Your privacy",
-      "location": "The published location is rounded to about 100 metres.",
+      "location": "The report's location is shown precisely, so people who help can find the waste.",
       "photos": "Before upload, photos are shrunk and hidden data (such as location) is removed.",
       "name": "Your name does not appear on public reports."
     },
@@ -283,8 +290,8 @@
     "metaDescriptionFallback": "Abandoned waste report on Ecoqui.",
     "status": "Status",
     "category": "Type of waste",
-    "location": "Area (approximate location)",
-    "openMap": "Open the area on OpenStreetMap",
+    "location": "Report location",
+    "openMap": "Open the spot on OpenStreetMap",
     "description": "Description",
     "submittedAt": "Reported on",
     "photos": "Photos",
@@ -294,12 +301,12 @@
     "confirmations": "{count, plural, =0 {No confirmations from the community} one {# confirmation from the community} other {# confirmations from the community}}",
     "backToMap": "Back to the map",
     "unavailable": "I can't load this report right now. Please try again shortly.",
-    "locationPrivacy": "To protect the reporter, the location is rounded to about 100 metres.",
+    "locationPrivacy": "The location is precise to help volunteers and the municipality find the waste. The reporter's name is never shown.",
     "idLabel": "Report no. {id}",
     "urgency": "Urgency",
     "urgencyHazard": "High: hazardous waste",
     "urgencyNormal": "Normal",
-    "coordinates": "Coordinates (approximate)",
+    "coordinates": "Coordinates",
     "copy": "Copy",
     "copied": "Copied",
     "copyAria": "Copy the coordinates to the clipboard",
@@ -329,7 +336,8 @@
       "sessionExpired": "Your session has expired: sign in again to continue.",
       "signIn": "Sign in to take part",
       "signInHint": "You need an Ecoqui account to confirm or take on a report."
-    }
+    },
+    "accuracy": "GPS accuracy of the reporter: about ±{meters} m."
   },
   "comuni": {
     "pageTitle": "Ecoqui for municipalities",
@@ -365,7 +373,7 @@
       },
       "privacy": {
         "title": "Reporter privacy",
-        "body": "Online, the location is rounded to about 100 metres; only the municipality and those who intervene see the exact one."
+        "body": "Online the location is precise, so volunteers and the municipality can find the waste. The reporter's name is never shown."
       }
     },
     "howTitle": "How it works",
@@ -390,8 +398,8 @@
         "a": "Ecoqui is an open source project: the software is free. We define the terms for activating it in your municipality together during the pilot."
       },
       "privacy": {
-        "q": "Who sees the exact location of reports?",
-        "a": "Publicly, the location is rounded to about 100 metres. The exact location is visible only to the municipality and to those who take charge of the clean-up."
+        "q": "Who sees where the waste is, and who reported it?",
+        "a": "The waste location is shown precisely, so volunteers and the municipality can find it. The reporter's name is never shown."
       },
       "hazard": {
         "q": "What happens with hazardous waste?",
@@ -524,7 +532,7 @@
     "start": "Get started",
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
-    "openAndPrivate": "Open software. The location shown online is rounded to about 100 metres to protect people who report."
+    "openAndPrivate": "Open software. The reporter's name is never shown and photos lose their hidden data before upload."
   },
   "time": {
     "minutes": "{count, plural, one {# minute ago} other {# minutes ago}}",
@@ -614,7 +622,7 @@
     },
     "keyPoints": {
       "title": "In short",
-      "body": "Ecoqui only collects what is needed to handle a report. The public location is rounded to about 100 metres, photos are shrunk and stripped of hidden data before upload, and the code is public."
+      "body": "Ecoqui only collects what is needed to handle a report. The waste location is shown precisely so it can be found, the reporter's name is never shown, photos are shrunk and stripped of hidden data (EXIF and GPS) before upload, and the code is public."
     },
     "terms": {
       "title": "Terms of use",
@@ -654,7 +662,7 @@
         },
         "location": {
           "title": "Location and photos",
-          "body": "Publicly the location is rounded to about 100 metres; the exact one stays with the municipality and whoever intervenes. Photos are shrunk and metadata (EXIF) removed on your phone before upload."
+          "body": "The waste location is public and precise, so volunteers and the municipality can find it; the reporter's name is never shown. Photos are shrunk and metadata (EXIF, GPS) removed on your phone before upload."
         },
         "retention": {
           "title": "Automatic classification",
@@ -689,5 +697,47 @@
       }
     },
     "back": "Back to the map"
+  },
+  "centres": {
+    "title": "Where to take it",
+    "loading": "Looking for nearby collection centres…",
+    "empty": "I couldn't find collection centres nearby. Ask your municipality where to take it.",
+    "unavailable": "The list of collection centres isn't available yet.",
+    "error": "I can't load the collection centres. Try again shortly.",
+    "retry": "Try again",
+    "openNow": "Open now",
+    "closed": "Closed",
+    "distance": "{distance} away",
+    "today": "Today: {hours}",
+    "todayClosed": "Today: closed",
+    "weekly": "Opening hours this week",
+    "closedDay": "Closed",
+    "hoursRaw": "Hours: {hours}",
+    "hoursUnknown": "Opening hours not available",
+    "directions": "Directions",
+    "directionsAria": "Directions to {name}",
+    "source": "Source: {name}",
+    "sourceVerified": "Source: {name} · verified on {date}",
+    "weekdays": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "myMunicipality": {
+      "title": "Your municipality",
+      "intro": "Find your municipality and the nearest collection centre, with opening hours.",
+      "find": "Find my municipality",
+      "showCentres": "Show centres near me",
+      "change": "Change",
+      "finding": "Finding your municipality…",
+      "denied": "I don't have permission to use your location. You can enable it in your phone settings and try again.",
+      "noPosition": "I can't detect your location. Try again outdoors.",
+      "notCovered": "Ecoqui doesn't cover the municipality you're in yet. We're starting from Bariano: we'll get there.",
+      "nearest": "Nearest collection centre"
+    }
   }
 }

@@ -5,6 +5,7 @@ import { colors, wasteColors } from '@/lib/design/tokens';
 import {
   BASE_GROUP,
   GROUP_KEY,
+  LABEL_LAYER_IDS,
   LAYER,
   SOURCE,
   buildMapStyle,
@@ -54,11 +55,35 @@ describe('buildMapStyle', () => {
     });
   });
 
-  it('i layer di sfondo sono nel gruppo "base" (nascosto in satellite) e le rogge no', () => {
-    const water = style.layers.find((l) => l.id === 'water');
-    const waterways = style.layers.find((l) => l.id === 'waterways');
-    expect(water?.metadata).toMatchObject({ [GROUP_KEY]: BASE_GROUP });
-    expect(waterways?.metadata).toBeUndefined();
+  it('sfondo e strade sono nel gruppo "base" (nascosto in satellite), rogge ed etichette no', () => {
+    const find = (id: string) => style.layers.find((l) => l.id === id);
+    expect(find('water')?.metadata).toMatchObject({ [GROUP_KEY]: BASE_GROUP });
+    expect(find('roads-major')?.metadata).toMatchObject({ [GROUP_KEY]: BASE_GROUP });
+    expect(find('roads-major-casing')?.metadata).toMatchObject({ [GROUP_KEY]: BASE_GROUP });
+    expect(find('waterways')?.metadata).toBeUndefined();
+  });
+
+  it('in satellite restano le etichette (vie, località, POI): esistono e non sono nel gruppo base', () => {
+    for (const id of LABEL_LAYER_IDS) {
+      const layer = style.layers.find((l) => l.id === id);
+      expect(layer?.type).toBe('symbol');
+      expect(layer?.metadata).toBeUndefined();
+    }
+  });
+
+  it("usa l'attribuzione e lo zoom della sorgente satellite scelta", () => {
+    const custom = buildMapStyle({
+      pmtilesUrl: DEFAULT_PMTILES_URL,
+      glyphsUrl: DEFAULT_GLYPHS_URL,
+      orthoTilesUrl: 'https://x.example/{z}/{y}/{x}',
+      orthoMaxZoom: 19,
+      orthoAttribution: 'Powered by Esri',
+    });
+    expect(custom.sources[SOURCE.ORTHO]).toMatchObject({
+      maxzoom: 19,
+      attribution: 'Powered by Esri',
+      tileSize: 256,
+    });
   });
 
   it('le segnalazioni sono clusterizzate', () => {

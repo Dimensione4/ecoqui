@@ -94,6 +94,12 @@
     );
 }
 
+/* MapLibre: il canvas riceve pizzico, trascinamento e doppio tocco (niente zoom/scorrimento della pagina). */
+.maplibregl-canvas-container,
+.maplibregl-canvas {
+  touch-action: none;
+}
+
 /* MapLibre: i controlli rispettano i token (angoli, area di tocco). */
 .maplibregl-ctrl-group {
   border-radius: var(--radius-md) !important;

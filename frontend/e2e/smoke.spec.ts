@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('pagine principali', () => {
-  test('la home ha un solo h1, la navigazione e il selettore lingua disattivato', async ({
+  test('la home ha un solo h1, la navigazione e la bandiera della lingua', async ({
     page,
   }) => {
     await page.goto('/');
@@ -12,7 +12,7 @@ test.describe('pagine principali', () => {
     for (const name of ['Mappa', 'Segnala', 'Attività', 'Profilo']) {
       await expect(nav.getByRole('link', { name })).toBeVisible();
     }
-    await expect(page.getByRole('combobox', { name: 'Lingua' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Lingua: italiano' })).toBeVisible();
   });
 
   test('la CSP ha un nonce e vieta i frame', async ({ page }) => {

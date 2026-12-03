@@ -16,11 +16,13 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import type { Point, Report } from '@/lib/api/schemas';
-import { absoluteTilesUrl, MAP_DEFAULTS, publicConfig } from '@/lib/config';
+import { absoluteTilesUrl, MAP_DEFAULTS, MAP_MAX_ZOOM, publicConfig } from '@/lib/config';
 import { cn } from '@/lib/cn';
 import {
   BASE_GROUP,
   GROUP_KEY,
+  LABEL_LAYER_IDS,
+  LABEL_PAINT,
   LAYER,
   SOURCE,
   buildMapStyle,
@@ -34,6 +36,8 @@ export interface MapViewProps {
   initialZoom?: number;
   onSelectReport?: (id: string) => void;
   onMoveEnd?: (center: Point) => void;
+  /** Parte in modalità satellite (es. per posizionare il segnaposto al metro). */
+  initialSatellite?: boolean;
   /** Modalità "scegli posizione": segnaposto fisso al centro, l'utente sposta la mappa. */
   pickMode?: boolean;
   /** Distanza dal bordo basso lasciata libera dai controlli e dall'attribuzione (es. sotto un pannello). */
@@ -70,6 +74,13 @@ function applySatellite(map: MapLibreMap, satellite: boolean) {
       map.setLayoutProperty(layer.id, 'visibility', satellite ? 'none' : 'visible');
     }
   }
+  // Etichette (vie, località, POI) sempre visibili: sul satellite testo chiaro con alone scuro.
+  const paint = satellite ? LABEL_PAINT.satellite : LABEL_PAINT.standard;
+  for (const id of LABEL_LAYER_IDS) {
+    if (!map.getLayer(id)) continue;
+    map.setPaintProperty(id, 'text-color', paint['text-color']);
+    map.setPaintProperty(id, 'text-halo-color', paint['text-halo-color']);
+  }
 }
 
 export function MapView({
@@ -78,6 +89,7 @@ export function MapView({
   initialZoom = MAP_DEFAULTS.zoom,
   onSelectReport,
   onMoveEnd,
+  initialSatellite = false,
   pickMode = false,
   bottomInset = '0px',
   className,
@@ -90,7 +102,7 @@ export function MapView({
   const initialRef = useRef({ center: initialCenter, zoom: initialZoom });
   const [webglOk] = useState(supportsWebGL);
   const [ready, setReady] = useState(false);
-  const [satellite, setSatellite] = useState(false);
+  const [satellite, setSatellite] = useState(initialSatellite);
 
   // I callback possono cambiare a ogni render: la mappa legge sempre l'ultimo.
   useEffect(() => {
@@ -113,12 +125,21 @@ export function MapView({
         pmtilesUrl: absoluteTilesUrl(publicConfig.pmtilesUrl, window.location.origin),
         glyphsUrl: publicConfig.glyphsUrl,
         orthoTilesUrl: publicConfig.orthoTilesUrl,
+        orthoMaxZoom: publicConfig.orthoMaxZoom,
+        orthoAttribution: publicConfig.orthoAttribution,
       }),
       center: [initialRef.current.center.lon, initialRef.current.center.lat],
       zoom: initialRef.current.zoom,
       attributionControl: false,
       fadeDuration: reduceMotion ? 0 : 300,
       maxPitch: 0,
+      maxZoom: MAP_MAX_ZOOM,
+      // Gesti piena a un dito e pizzico a due dita sulla mappa, senza "cooperative gestures".
+      cooperativeGestures: false,
+      doubleClickZoom: true,
+      touchZoomRotate: true,
+      scrollZoom: true,
+      dragPan: true,
       locale: {
         'AttributionControl.ToggleAttribution': t('controls.toggleAttribution'),
         'AttributionControl.MapFeedback': t('controls.mapFeedback'),
@@ -135,14 +156,17 @@ export function MapView({
     // Attribuzione sempre visibile (non compatta): richiesta dalle licenze OSM / EOX.
     map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-    map.addControl(
-      new GeolocateControl({
-        positionOptions: { enableHighAccuracy: true },
-        trackUserLocation: true,
-        showUserLocation: true,
-      }),
-      'top-right',
-    );
+    // Nel selettore di posizione il centro lo decide l'utente: niente pulsante "La mia posizione".
+    if (!pickMode) {
+      map.addControl(
+        new GeolocateControl({
+          positionOptions: { enableHighAccuracy: true },
+          trackUserLocation: true,
+          showUserLocation: true,
+        }),
+        'top-right',
+      );
+    }
 
     map.on('load', () => setReady(true));
 
@@ -210,7 +234,9 @@ export function MapView({
 
   return (
     <div
-      className={cn('relative h-full min-h-[20rem] w-full overflow-hidden', className)}
+      // touch-none: il pizzico e il trascinamento (anche iniziati su un controllo sopra la mappa)
+      // li gestisce la mappa, non il browser (che altrimenti ingrandisce o scorre la pagina).
+      className={cn('relative h-full min-h-[20rem] w-full touch-none overflow-hidden', className)}
       style={{ '--map-bottom-inset': bottomInset } as CSSProperties}
     >
       <div

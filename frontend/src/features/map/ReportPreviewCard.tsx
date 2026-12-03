@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { resolveApiUrl } from '@/lib/api/reports';
 import type { Report } from '@/lib/api/schemas';
 import { publicConfig } from '@/lib/config';
-import { coarsen, openStreetMapUrl } from '@/lib/geo';
+import { openStreetMapUrl } from '@/lib/geo';
 import { categoryOf, timeAgo } from './reports-view';
 
 export interface ReportPreviewCardProps {
@@ -21,7 +21,7 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
   const t = useTranslations();
   const ago = timeAgo(report.submitted_at);
   const photo = report.photo_urls[0];
-  const point = coarsen(report.location);
+  const point = { lat: report.location.lat, lon: report.location.lon };
   return (
     <section
       aria-label={t('map.preview.label')}
