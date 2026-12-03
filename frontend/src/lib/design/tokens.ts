@@ -146,12 +146,12 @@ export const brandColors = {
 
 export const fontFamilies = {
   "display": [
-    "Plus Jakarta Sans",
+    "Bricolage Grotesque",
     "system-ui",
     "sans-serif"
   ],
   "body": [
-    "Inter",
+    "Atkinson Hyperlegible Next",
     "system-ui",
     "sans-serif"
   ]
@@ -159,95 +159,95 @@ export const fontFamilies = {
 
 export const typography = {
   "display-lg": {
-    "fontFamily": "Plus Jakarta Sans",
+    "fontFamily": "Bricolage Grotesque",
     "fontSizePx": 44,
     "lineHeightPx": 52,
     "fontWeight": 700,
-    "letterSpacing": "-0.02em"
+    "letterSpacing": "-0.025em"
   },
   "headline-lg": {
-    "fontFamily": "Plus Jakarta Sans",
+    "fontFamily": "Bricolage Grotesque",
     "fontSizePx": 32,
     "lineHeightPx": 40,
     "fontWeight": 700,
-    "letterSpacing": "-0.015em"
+    "letterSpacing": "-0.02em"
   },
   "headline-lg-mobile": {
-    "fontFamily": "Plus Jakarta Sans",
+    "fontFamily": "Bricolage Grotesque",
     "fontSizePx": 26,
     "lineHeightPx": 34,
     "fontWeight": 700,
-    "letterSpacing": "-0.015em"
+    "letterSpacing": "-0.02em"
   },
   "headline-md": {
-    "fontFamily": "Plus Jakarta Sans",
+    "fontFamily": "Bricolage Grotesque",
     "fontSizePx": 24,
     "lineHeightPx": 32,
     "fontWeight": 600,
-    "letterSpacing": "-0.01em"
+    "letterSpacing": "-0.015em"
   },
   "headline-sm": {
-    "fontFamily": "Plus Jakarta Sans",
+    "fontFamily": "Bricolage Grotesque",
     "fontSizePx": 20,
     "lineHeightPx": 28,
     "fontWeight": 600,
-    "letterSpacing": "0"
+    "letterSpacing": "-0.01em"
   },
   "title-md": {
-    "fontFamily": "Inter",
-    "fontSizePx": 16,
-    "lineHeightPx": 24,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 17,
+    "lineHeightPx": 26,
     "fontWeight": 600,
-    "letterSpacing": "0.005em"
+    "letterSpacing": "0"
   },
   "title-sm": {
-    "fontFamily": "Inter",
-    "fontSizePx": 14,
-    "lineHeightPx": 20,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 15,
+    "lineHeightPx": 22,
     "fontWeight": 600,
-    "letterSpacing": "0.01em"
+    "letterSpacing": "0"
   },
   "body-lg": {
-    "fontFamily": "Inter",
-    "fontSizePx": 16,
-    "lineHeightPx": 24,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 17,
+    "lineHeightPx": 26,
     "fontWeight": 400,
-    "letterSpacing": "-0.005em"
+    "letterSpacing": "0"
   },
   "body-md": {
-    "fontFamily": "Inter",
-    "fontSizePx": 14,
-    "lineHeightPx": 20,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 15,
+    "lineHeightPx": 22,
     "fontWeight": 400,
     "letterSpacing": "0"
   },
   "body-sm": {
-    "fontFamily": "Inter",
-    "fontSizePx": 12,
-    "lineHeightPx": 16,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 13,
+    "lineHeightPx": 18,
     "fontWeight": 400,
     "letterSpacing": "0"
   },
   "label-lg": {
-    "fontFamily": "Inter",
-    "fontSizePx": 14,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 15,
     "lineHeightPx": 20,
     "fontWeight": 600,
-    "letterSpacing": "0.02em"
+    "letterSpacing": "0.01em"
   },
   "label-md": {
-    "fontFamily": "Inter",
-    "fontSizePx": 12,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 13,
     "lineHeightPx": 16,
     "fontWeight": 500,
-    "letterSpacing": "0.025em"
+    "letterSpacing": "0.015em"
   },
   "label-sm": {
-    "fontFamily": "Inter",
-    "fontSizePx": 11,
-    "lineHeightPx": 14,
+    "fontFamily": "Atkinson Hyperlegible Next",
+    "fontSizePx": 12,
+    "lineHeightPx": 16,
     "fontWeight": 600,
-    "letterSpacing": "0.03em"
+    "letterSpacing": "0.02em"
   }
 } as const;
 

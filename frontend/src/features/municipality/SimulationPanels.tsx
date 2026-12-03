@@ -2,9 +2,9 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { Card } from '@/components/ui/card';
+import { CategoryTile } from '@/components/ui/category-tile';
 import { Chip } from '@/components/ui/chip';
 import { Icon3D } from '@/components/ui/icon3d';
-import { CATEGORY_ICON_3D } from '@/components/ui/icon3d-map';
 import { Toggle } from '@/components/ui/toggle';
 import { categoryOf } from '@/features/map/reports-view';
 import type { Report } from '@/lib/api/schemas';
@@ -151,7 +151,7 @@ export function CategoryBars({ reports }: { reports: readonly Report[] }) {
         <ul aria-label={t('alt')} className="flex flex-col gap-2">
           {rows.map(([category, count]) => (
             <li key={category} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3">
-              <Icon3D name={CATEGORY_ICON_3D[category]} size={32} />
+              <CategoryTile category={category} size={32} />
               <div className="flex flex-col gap-1">
                 <span className="type-label-lg text-on-surface">{names(category)}</span>
                 <span aria-hidden="true" className="block h-2 rounded-xs bg-surface-container-highest">
@@ -295,7 +295,7 @@ export function RouteCard({ reports }: { reports: readonly Report[] }) {
               return (
                 <li key={stop.report.id} className="grid grid-cols-[1.5rem_2rem_1fr] items-center gap-3">
                   <span className="type-title-md text-primary">{index + 1}</span>
-                  <Icon3D name={CATEGORY_ICON_3D[category]} size={32} />
+                  <CategoryTile category={category} size={32} />
                   <span className="flex flex-col">
                     <span className="type-label-lg text-on-surface">{names(category)}</span>
                     <span className="type-body-md text-on-surface-variant">

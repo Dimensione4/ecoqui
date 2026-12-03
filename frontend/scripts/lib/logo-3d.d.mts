@@ -12,7 +12,7 @@ export interface Mark3dLayer {
   paint: Paint;
 }
 export const MARK_3D_LAYERS: Mark3dLayer[];
-export function markSvg3d(options?: { padding?: number; title?: string; lite?: boolean }): string;
+export function markSvg3d(options?: { padding?: number; title?: string; lite?: boolean | 'header' }): string;
 export function logoSvg3d(options?: { title?: string }): string;
 export function paintAt(paint: Paint, x: number, y: number): [number, number, number, number];
 export function renderMark3d(options: {

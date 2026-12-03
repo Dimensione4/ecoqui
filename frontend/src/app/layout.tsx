@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from 'next/font/google';
 import { connection } from 'next/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -7,12 +7,19 @@ import { publicConfig } from '@/lib/config';
 import './globals.css';
 
 // Self-hosted da next/font: nessuna richiesta a Google a runtime. Le variabili alimentano --font-display / --font-body.
-const jakarta = Plus_Jakarta_Sans({
+// Titoli: Bricolage Grotesque (variabile, asse ottico opsz: più compatto e deciso nei titoli grandi).
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-plus-jakarta-sans',
+  axes: ['opsz'],
+  variable: '--font-bricolage-grotesque',
   display: 'swap',
 });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Testi: Atkinson Hyperlegible Next, nato per la massima leggibilità a ogni età (lettere ben distinguibili).
+const atkinson = Atkinson_Hyperlegible_Next({
+  subsets: ['latin'],
+  variable: '--font-atkinson-hyperlegible-next',
+  display: 'swap',
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta');
@@ -40,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const t = await getTranslations('common');
 
   return (
-    <html lang={locale} className={`${jakarta.variable} ${inter.variable}`}>
+    <html lang={locale} className={`${bricolage.variable} ${atkinson.variable}`}>
       <body>
         <div className="app-backdrop" aria-hidden="true" />
         <a

@@ -130,7 +130,7 @@ export function markSvg({ padding = 2, title = 'Ecoqui' } = {}) {
   ].join('\n');
 }
 
-/** Logo orizzontale: simbolo + scritta. La scritta usa il font di sistema se Plus Jakarta Sans non c'è. */
+/** Logo orizzontale: simbolo + scritta. La scritta usa il font di sistema se Bricolage Grotesque non c'è. */
 export function logoSvg({ title = 'Ecoqui' } = {}) {
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 64" width="228" height="64" role="img" aria-labelledby="t">',
@@ -138,7 +138,7 @@ export function logoSvg({ title = 'Ecoqui' } = {}) {
     '<g transform="translate(-4 0)">',
     ...MARK_LAYERS.map(layerSvg),
     '</g>',
-    `<text x="64" y="45" fill="${GREEN}" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">ecoqui</text>`,
+    `<text x="64" y="45" fill="${GREEN}" font-family="'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">ecoqui</text>`,
     '</svg>',
     '',
   ].join('\n');

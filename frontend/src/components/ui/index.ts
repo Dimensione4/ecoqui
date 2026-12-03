@@ -1,6 +1,7 @@
 export * from './bottom-sheet';
 export * from './button';
 export * from './card';
+export * from './category-tile';
 export * from './chip';
 export * from './coming-soon';
 export * from './fab';

@@ -207,17 +207,18 @@ interface PickTileProps {
 }
 
 /**
- * Riga "Scatta una foto" / "Scegli dalla galleria". Le due righe hanno la stessa griglia
- * (colonna fissa per l'illustrazione + etichetta centrata in verticale), quindi icona ed
- * etichetta restano allineate allo stesso modo anche su schermi larghi.
+ * Pulsanti "Scatta una foto" / "Scegli dalla galleria": contenuto centrato, come i bottoni normali.
+ * I due pulsanti hanno stessa altezza, stessa larghezza, stesso bordo (2 px, trasparente nel primario)
+ * e lo stesso gruppo icona + etichetta: tessera bianca 40 px con l'illustrazione a 32 px, distanza 12 px,
+ * tutto centrato in verticale sulla stessa linea.
  */
 function PickTile({ variant, illustration, label, disabled, onChange, capture, multiple }: PickTileProps) {
   return (
     <label
       className={cn(
         buttonStyles({ variant, size: 'lg', fullWidth: true, shape: 'square' }),
-        // allineato a sinistra (non centrato come i bottoni normali): stessa posizione per entrambe le righe
-        'min-h-[4.5rem] justify-start! gap-4! py-2! pr-6! pl-3! text-left',
+        'min-h-16! gap-3! border-2 px-4! py-3!',
+        variant === 'primary' && 'border-transparent',
         FOCUS_WITHIN,
         disabled && 'opacity-60',
       )}
@@ -233,11 +234,11 @@ function PickTile({ variant, illustration, label, disabled, onChange, capture, m
       />
       <span
         aria-hidden="true"
-        className="grid size-14 shrink-0 place-items-center rounded-xs bg-white shadow-sm"
+        className="grid size-10 shrink-0 place-items-center rounded-xs bg-white shadow-sm"
       >
-        <Icon3D name={illustration} size={44} />
+        <Icon3D name={illustration} size={32} />
       </span>
-      <span className="self-center">{label}</span>
+      <span className="leading-6">{label}</span>
     </label>
   );
 }

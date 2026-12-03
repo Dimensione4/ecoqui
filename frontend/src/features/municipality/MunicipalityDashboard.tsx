@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button, buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CategoryTile } from '@/components/ui/category-tile';
 import { Chip } from '@/components/ui/chip';
 import { ComingSoon } from '@/components/ui/coming-soon';
 import { Icon } from '@/components/ui/icon';
 import { Icon3D } from '@/components/ui/icon3d';
-import { CATEGORY_ICON_3D } from '@/components/ui/icon3d-map';
 import { StatTile } from '@/components/ui/stat-tile';
 import { useAuthUser } from '@/features/auth/useAuthUser';
 import {
@@ -162,7 +162,7 @@ function Board({ reports, status, reload, simulatedAt }: BoardProps) {
             label={t('kpi.open')}
             value={ready ? summary.open : null}
             icon="warning"
-            illustration="warning"
+            illustration="alert"
             tone="error"
             hint={ready ? t('kpi.radius', { radius: RADIUS_M / 1000 }) : undefined}
           />
@@ -260,7 +260,7 @@ function Board({ reports, status, reload, simulatedAt }: BoardProps) {
                     </span>
                   </div>
                   <h3 className="flex items-center gap-2 type-title-md text-on-surface">
-                    <Icon3D name={CATEGORY_ICON_3D[categoryOf(report)]} size={40} />
+                    <CategoryTile category={categoryOf(report)} size={40} />
                     {common(`categories.${categoryOf(report)}`)}
                   </h3>
                   {report.description ? (

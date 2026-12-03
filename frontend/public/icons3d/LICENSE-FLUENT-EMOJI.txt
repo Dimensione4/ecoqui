@@ -1,7 +1,7 @@
 Fluent Emoji (3D) - Microsoft Corporation
 https://github.com/microsoft/fluentui-emoji
 
-Le immagini in questa cartella sono derivate dagli asset "3D" di Fluent Emoji
+Le immagini nella cartella avatars/ sono derivate dagli asset "3D" di Fluent Emoji
 (ridimensionate a 128 e 256 px e convertite in WebP). Sono distribuite con licenza MIT.
 
 MIT License

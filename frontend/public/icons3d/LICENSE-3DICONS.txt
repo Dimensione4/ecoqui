@@ -1,0 +1,8 @@
+3dicons - Vijay Verma
+https://3dicons.co
+
+Le illustrazioni 3D in questa cartella (file <nome>-96/192/384.webp, esclusa la cartella avatars/) sono derivate
+dal set "3dicons" (stile premium, angolo frontale) di Vijay Verma, ridimensionate a 96, 192 e 384 px e convertite in WebP.
+Il set e' rilasciato in pubblico dominio con licenza CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/): uso libero, anche commerciale, senza obbligo di attribuzione.
+Il credito e' riportato per cortesia.

@@ -2,9 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { buttonStyles } from '@/components/ui/button';
+import { CategoryTile } from '@/components/ui/category-tile';
 import { Icon } from '@/components/ui/icon';
-import { Icon3D } from '@/components/ui/icon3d';
-import { CATEGORY_ICON_3D } from '@/components/ui/icon3d-map';
 import { IconButton } from '@/components/ui/icon-button';
 import { Link } from '@/i18n/navigation';
 import { resolveApiUrl } from '@/lib/api/reports';
@@ -39,7 +38,7 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
         <div className="flex flex-wrap items-center gap-2">
           {report.is_hazardous ? (
             <span className="inline-flex items-center gap-1.5 rounded-sm bg-error px-3 py-1 type-label-lg text-on-error">
-              <Icon3D name="warning" size={18} />
+              <Icon name="warning" size="1.125rem" />
               {t('map.preview.hazard')}
             </span>
           ) : null}
@@ -72,7 +71,7 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
             {report.classification?.summary ?? categoryLabel}
           </h3>
           <span className="inline-flex w-fit items-center gap-2 rounded-sm bg-surface-container-high py-1 pr-3 pl-2 type-label-lg text-on-surface">
-            <Icon3D name={CATEGORY_ICON_3D[category]} size={22} />
+            <CategoryTile category={category} size={22} />
             {categoryLabel}
           </span>
         </div>

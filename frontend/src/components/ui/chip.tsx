@@ -1,7 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './icon';
-import { Icon3D, type Icon3DName } from './icon3d';
 
 export interface ChipProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -9,8 +8,8 @@ export interface ChipProps extends Omit<
 > {
   label: ReactNode;
   icon?: IconName;
-  /** Illustrazione 3D al posto dell'icona (solo variante "chip"). */
-  illustration?: Icon3DName;
+  /** Elemento grafico al posto dell'icona (es. CategoryTile; solo variante "chip"). */
+  leading?: ReactNode;
   /** "square": angoli piccoli (token radius-sm / radius-xs) invece dei tondi. */
   shape?: 'round' | 'square';
   /** "radio" per scelte esclusive, "checkbox" per filtri multipli. */
@@ -29,7 +28,7 @@ const FOCUS =
 export function Chip({
   label,
   icon,
-  illustration,
+  leading,
   shape = 'round',
   type = 'radio',
   variant = 'chip',
@@ -55,8 +54,8 @@ export function Chip({
             FOCUS,
           )}
         >
-          {illustration ? (
-            <Icon3D name={illustration} size={40} />
+          {leading ? (
+            leading
           ) : icon ? (
             <Icon name={icon} />
           ) : null}

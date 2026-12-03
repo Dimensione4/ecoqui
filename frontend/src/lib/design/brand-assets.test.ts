@@ -121,6 +121,9 @@ describe('logo 3D', () => {
   it('i file committati coincidono con la geometria', () => {
     expect(file('../../../public/brand/logo-mark-3d.svg').toString()).toBe(markSvg3d());
     expect(file('../../../public/brand/logo-3d.svg').toString()).toBe(logoSvg3d());
+    expect(file('../../../public/brand/logo-mark-3d-header.svg').toString()).toBe(
+      markSvg3d({ padding: 1, lite: 'header' }),
+    );
     expect(file('../../app/icon.svg').toString()).toBe(markSvg3d({ padding: 1, lite: true }));
   });
 

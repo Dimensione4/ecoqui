@@ -137,10 +137,10 @@ export function VolunteerHub() {
         <h2 id="soon-title" className="type-headline-sm text-on-surface">
           {t('soon.title')}
         </h2>
-        <ComingSoon icon="event" illustration="clipboard" title={t('soon.events.title')} badge={t('soon.badge')}>
+        <ComingSoon icon="event" illustration="calendar" title={t('soon.events.title')} badge={t('soon.badge')}>
           {t('soon.events.body')}
         </ComingSoon>
-        <ComingSoon icon="military_tech" illustration="seedling" title={t('soon.karma.title')} badge={t('soon.badge')}>
+        <ComingSoon icon="military_tech" illustration="medal" title={t('soon.karma.title')} badge={t('soon.badge')}>
           {t('soon.karma.body')}
         </ComingSoon>
         <ComingSoon icon="emoji_events" illustration="trophy" title={t('soon.leaderboard.title')} badge={t('soon.badge')}>

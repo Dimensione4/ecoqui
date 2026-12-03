@@ -105,4 +105,30 @@ test.describe('galleria interattiva', () => {
       fullPage: true,
     });
   });
+
+  test('14-segnala-pulsanti', async ({ page: p }, info) => {
+    mkdirSync(OUT, { recursive: true });
+    const lines: string[] = [];
+    for (const width of [390, 1280]) {
+      await p.setViewportSize({ width, height: 900 });
+      await p.goto('/segnala', { waitUntil: 'networkidle' });
+      await p.waitForTimeout(800);
+      // misura: i due pulsanti devono avere stesse dimensioni, stessa icona e stessa linea di centro
+      const geo = await p.evaluate(() =>
+        [...document.querySelectorAll('label:has(input[type=file])')].map((el) => {
+          const r = (e: Element | null) => {
+            const b = e?.getBoundingClientRect();
+            return b ? `${b.left.toFixed(1)},${b.top.toFixed(1)} ${b.width.toFixed(1)}x${b.height.toFixed(1)} cy=${(b.top + b.height / 2).toFixed(1)}` : 'assente';
+          };
+          return `btn ${r(el)} | icona ${r(el.querySelector('img'))} | testo ${r(el.querySelector('span:last-child'))}`;
+        }),
+      );
+      lines.push(`width ${width}`, ...geo);
+      await p.screenshot({
+        path: path.join(OUT, `14-segnala-pulsanti-${width}-${info.project.name}.png`),
+        fullPage: false,
+      });
+    }
+    writeFileSync(path.join(OUT, `14-segnala-pulsanti-${info.project.name}.log`), lines.join('\n'));
+  });
 });

@@ -1,67 +1,40 @@
-import type { WasteCategory } from '@/lib/api/schemas';
-
 /**
- * Illustrazioni 3D (Fluent Emoji, MIT: vedi public/icons3d/LICENSE-FLUENT-EMOJI.txt).
- * Nome semantico -> nome file senza suffisso di dimensione (public/icons3d/<file>-128.webp e -256.webp).
+ * Illustrazioni 3D del set "3dicons" di Vijay Verma (CC0: vedi public/icons3d/LICENSE-3DICONS.txt),
+ * stile premium, angolo frontale. Nome semantico -> nome file senza suffisso di dimensione
+ * (public/icons3d/<file>-96.webp, -192.webp e -384.webp).
+ *
+ * Le categorie di rifiuto non stanno qui: il set non ha bottiglie, pneumatici, mattoni o divani,
+ * quindi usano CategoryTile (tessera 3D disegnata in CSS/SVG, stessa palette grafite, oro e verde).
  */
 export const ICONS_3D = {
   // azioni
-  camera: 'camera-with-flash',
-  gallery: 'framed-picture',
-  map: 'world-map',
-  report: 'round-pushpin',
+  camera: 'camera',
+  gallery: 'picture',
+  map: 'map-pin',
+  report: 'pin',
   megaphone: 'megaphone',
-  // persone e luoghi
-  cleanup: 'broom',
-  gloves: 'gloves',
-  volunteers: 'handshake',
-  profile: 'bust-in-silhouette',
-  municipality: 'classical-building',
-  office: 'office-building',
-  // categorie di rifiuto
-  plastic: 'cup-with-straw',
-  paper: 'newspaper',
-  glass: 'wine-glass',
-  metal: 'canned-food',
-  organic: 'fallen-leaf',
-  residual: 'wastebasket',
-  bulky: 'couch-and-lamp',
-  weee: 'laptop',
-  tyres: 'wheel',
-  construction: 'brick',
-  hazardous: 'biohazard',
-  mixed: 'package',
-  unknown: 'red-question-mark',
-  // stati vuoti, avvisi, dashboard
-  seedling: 'seedling',
-  sparkles: 'sparkles',
-  celebrate: 'party-popper',
-  warning: 'warning',
-  clipboard: 'clipboard',
-  chart: 'bar-chart',
-  timer: 'stopwatch',
-  waiting: 'hourglass-not-done',
-  route: 'delivery-truck',
-  verified: 'check-mark-button',
-  search: 'magnifying-glass-tilted-left',
+  // persone, luoghi, riconoscimenti
+  cleanup: 'trash-can',
+  volunteers: 'heart',
+  profile: 'boy',
+  municipality: 'flag',
+  office: 'file-text',
+  medal: 'medal',
   trophy: 'trophy',
+  // stati vuoti, avvisi, dashboard
+  seedling: 'sun',
+  sparkles: 'star',
+  celebrate: 'trophy',
+  warning: 'fire',
+  alert: 'bell',
+  clipboard: 'notebook',
+  calendar: 'calender',
+  chart: 'chart',
+  timer: 'clock',
+  waiting: 'clock',
+  route: 'rocket',
+  verified: 'tick',
+  search: 'zoom',
 } as const;
 
 export type Icon3DName = keyof typeof ICONS_3D;
-
-/** Illustrazione 3D di ogni categoria di rifiuto del backend. */
-export const CATEGORY_ICON_3D: Record<WasteCategory, Icon3DName> = {
-  plastic: 'plastic',
-  paper: 'paper',
-  glass: 'glass',
-  metal: 'metal',
-  organic: 'organic',
-  residual: 'residual',
-  bulky: 'bulky',
-  weee: 'weee',
-  tyres: 'tyres',
-  construction: 'construction',
-  hazardous: 'hazardous',
-  mixed: 'mixed',
-  unknown: 'unknown',
-};

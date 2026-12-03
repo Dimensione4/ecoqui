@@ -126,7 +126,7 @@ Chi usa o ridistribuisce Ecoqui deve **mantenere le righe `Required Notice`** de
 
 ### Crediti
 
-Le illustrazioni 3D in `frontend/public/icons3d/` sono derivate da [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) di Microsoft, licenza MIT (testo in `frontend/public/icons3d/LICENSE-FLUENT-EMOJI.txt`).
+Le illustrazioni 3D in `frontend/public/icons3d/` sono del set [3dicons](https://3dicons.co) di Vijay Verma, licenza CC0 (testo in `frontend/public/icons3d/LICENSE-3DICONS.txt`). Gli avatar del profilo (`frontend/public/icons3d/avatars/`) sono derivati da [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) di Microsoft, licenza MIT (testo in `frontend/public/icons3d/LICENSE-FLUENT-EMOJI.txt`).
 
 ---
 

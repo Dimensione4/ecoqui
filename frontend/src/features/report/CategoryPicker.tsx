@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { CategoryTile } from '@/components/ui/category-tile';
 import { Chip } from '@/components/ui/chip';
 import type { CategoryHint } from '@/lib/api/schemas';
 import { CATEGORY_OPTIONS } from './model';
@@ -23,7 +24,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
             name="category"
             value={option.value}
             icon={option.icon}
-            illustration={option.illustration}
+            leading={<CategoryTile category={option.category} size={40} className="ring-2 ring-white/90" />}
             shape="square"
             label={t(option.value)}
             checked={value === option.value}

@@ -56,17 +56,17 @@ describe('generatore di token: CSS coerente con tokens.json', () => {
   it('la tipografia converte px in rem e mantiene peso e tracking', () => {
     expect(generated.css).toContain('--text-display-lg: 2.75rem;');
     expect(generated.css).toContain('--text-display-lg--line-height: 3.25rem;');
-    expect(generated.css).toContain('--text-body-lg: 1rem;');
-    expect(generated.css).toContain('--text-body-lg--letter-spacing: -0.005em;');
+    expect(generated.css).toContain('--text-body-lg: 1.0625rem;');
+    expect(generated.css).toContain('--text-body-lg--letter-spacing: 0;');
     expect(generated.css).toContain('@utility type-headline-lg-mobile');
   });
 
   it('i font usano la variabile di next/font con ripiego sul nome della famiglia', () => {
     expect(generated.css).toContain(
-      '--font-display: var(--font-plus-jakarta-sans, "Plus Jakarta Sans"), system-ui, sans-serif;',
+      '--font-display: var(--font-bricolage-grotesque, "Bricolage Grotesque"), system-ui, sans-serif;',
     );
     expect(generated.css).toContain(
-      '--font-body: var(--font-inter, "Inter"), system-ui, sans-serif;',
+      '--font-body: var(--font-atkinson-hyperlegible-next, "Atkinson Hyperlegible Next"), system-ui, sans-serif;',
     );
   });
 
@@ -121,12 +121,12 @@ describe('generatore di token: TS coerente con tokens.json', () => {
     expect(spacing['touch-target']).toBe('48px');
     expect(glass['level-2'].blur).toBe('20px');
     expect(typography['title-md']).toMatchObject({
-      fontFamily: 'Inter',
-      fontSizePx: 16,
-      lineHeightPx: 24,
+      fontFamily: 'Atkinson Hyperlegible Next',
+      fontSizePx: 17,
+      lineHeightPx: 26,
       fontWeight: 600,
     });
-    expect(typography['display-lg'].fontFamily).toBe('Plus Jakarta Sans');
+    expect(typography['display-lg'].fontFamily).toBe('Bricolage Grotesque');
   });
 });
 

@@ -6,6 +6,7 @@
  * Output (versionato, rigenerabile in modo deterministico):
  *   public/brand/logo.svg, public/brand/logo-mark.svg (piatti, per le dimensioni piccole),
  *   public/brand/logo-3d.svg, public/brand/logo-mark-3d.svg (3D, per gli usi grandi),
+ *   public/brand/logo-mark-3d-header.svg (3D semplificato, nitido a 32-40 px: intestazione),
  *   src/app/icon.svg (favicon: 3D semplificato, leggibile a 16/32 px),
  *   src/app/apple-icon.png, public/icons/icon-192.png, icon-512.png, maskable-512.png
  */
@@ -42,6 +43,7 @@ export function buildIcons() {
     write('public/brand/logo-mark.svg', markSvg()),
     write('public/brand/logo-3d.svg', logoSvg3d()),
     write('public/brand/logo-mark-3d.svg', markSvg3d()),
+    write('public/brand/logo-mark-3d-header.svg', markSvg3d({ padding: 1, lite: 'header' })),
     write('src/app/icon.svg', markSvg3d({ padding: 1, lite: true })),
   ];
   for (const { file, size, heightFraction } of PNGS) {

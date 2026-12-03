@@ -185,7 +185,9 @@ function layerSvg(layer, refs) {
   return `<path fill="${refs.get(layer.name)}" d="${d}"/>`;
 }
 
+/** `lite` = true: set minimo (favicon); 'header': minimo + riflesso morbido, nitido anche a 32-40 px. */
 function activeLayers(lite) {
+  if (lite === 'header') return MARK_3D_LAYERS.filter((l) => l.lite || l.name === 'sheen');
   return lite ? MARK_3D_LAYERS.filter((l) => l.lite) : MARK_3D_LAYERS;
 }
 
@@ -221,7 +223,7 @@ export function logoSvg3d({ title = 'Ecoqui' } = {}) {
     '<g transform="translate(-4 0)">',
     ...markBody(false, 'eq'),
     '</g>',
-    `<text x="64" y="45" fill="${GREEN}" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">ecoqui</text>`,
+    `<text x="64" y="45" fill="${GREEN}" font-family="'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">ecoqui</text>`,
     '</svg>',
     '',
   ].join('\n');

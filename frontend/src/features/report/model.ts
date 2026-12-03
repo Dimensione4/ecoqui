@@ -1,6 +1,5 @@
 import type { IconName } from '@/components/ui/icon';
-import type { Icon3DName } from '@/components/ui/icon3d-map';
-import type { CategoryHint, Point, Severity } from '@/lib/api/schemas';
+import type { CategoryHint, Point, Severity, WasteCategory } from '@/lib/api/schemas';
 
 export const WIZARD_STEPS = ['photo', 'details', 'confirm'] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
@@ -59,11 +58,12 @@ export const initialWizardState: WizardState = {
 export const CATEGORY_OPTIONS: ReadonlyArray<{
   value: CategoryHint;
   icon: IconName;
-  illustration: Icon3DName;
+  /** Categoria di rifiuto che dà aspetto alla tessera 3D ("other" = rifiuti misti). */
+  category: WasteCategory;
 }> = [
-  { value: 'plastic', icon: 'recycling', illustration: 'plastic' },
-  { value: 'weee', icon: 'devices_other', illustration: 'weee' },
-  { value: 'hazardous', icon: 'warning', illustration: 'hazardous' },
-  { value: 'bulky', icon: 'chair', illustration: 'bulky' },
-  { value: 'other', icon: 'more_horiz', illustration: 'mixed' },
+  { value: 'plastic', icon: 'recycling', category: 'plastic' },
+  { value: 'weee', icon: 'devices_other', category: 'weee' },
+  { value: 'hazardous', icon: 'warning', category: 'hazardous' },
+  { value: 'bulky', icon: 'chair', category: 'bulky' },
+  { value: 'other', icon: 'more_horiz', category: 'mixed' },
 ];
