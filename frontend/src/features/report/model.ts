@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/ui/icon';
+import type { Icon3DName } from '@/components/ui/icon3d-map';
 import type { CategoryHint, Point, Severity } from '@/lib/api/schemas';
 
 export const WIZARD_STEPS = ['photo', 'details', 'confirm'] as const;
@@ -55,10 +56,14 @@ export const initialWizardState: WizardState = {
 };
 
 /** Categorie mostrate nel selettore (Stitch). Le chiavi dei testi sono report.details.category.<value>. */
-export const CATEGORY_OPTIONS: ReadonlyArray<{ value: CategoryHint; icon: IconName }> = [
-  { value: 'plastic', icon: 'recycling' },
-  { value: 'weee', icon: 'devices_other' },
-  { value: 'hazardous', icon: 'warning' },
-  { value: 'bulky', icon: 'chair' },
-  { value: 'other', icon: 'more_horiz' },
+export const CATEGORY_OPTIONS: ReadonlyArray<{
+  value: CategoryHint;
+  icon: IconName;
+  illustration: Icon3DName;
+}> = [
+  { value: 'plastic', icon: 'recycling', illustration: 'plastic' },
+  { value: 'weee', icon: 'devices_other', illustration: 'weee' },
+  { value: 'hazardous', icon: 'warning', illustration: 'hazardous' },
+  { value: 'bulky', icon: 'chair', illustration: 'bulky' },
+  { value: 'other', icon: 'more_horiz', illustration: 'mixed' },
 ];

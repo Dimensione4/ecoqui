@@ -45,6 +45,7 @@ describe('generatore di token: CSS coerente con tokens.json', () => {
   it('spaziature e raggi sono in rem (seguono il testo ingrandito)', () => {
     expect(generated.css).toContain('--spacing-touch-target: 3rem;');
     expect(generated.css).toContain('--spacing-gutter: 1rem;');
+    expect(generated.css).toContain('--radius-xs: 0.25rem;');
     expect(generated.css).toContain('--radius-sm: 0.5rem;');
     expect(generated.css).toContain('--radius-md: 1rem;');
     expect(generated.css).toContain('--radius-lg: 2rem;');

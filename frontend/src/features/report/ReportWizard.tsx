@@ -123,6 +123,7 @@ export function ReportWizard() {
           <DetailsStep state={state} dispatch={dispatch} onSubmit={submit} blocker={blocker} />
           <Button
             variant="ghost"
+            shape="square"
             icon="arrow_back"
             onClick={() => dispatch({ type: 'goTo', step: 'photo' })}
           >

@@ -6,6 +6,8 @@ export * from './coming-soon';
 export * from './fab';
 export * from './icon';
 export * from './icon-button';
+export * from './icon3d';
+export * from './icon3d-map';
 export * from './logo';
 export * from './stat-tile';
 export * from './stepper';

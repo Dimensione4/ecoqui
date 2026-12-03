@@ -81,6 +81,7 @@
   --spacing-touch-target: 3rem;
 
   /* Raggi */
+  --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 1rem;
   --radius-lg: 2rem;

@@ -23,6 +23,8 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
             name="category"
             value={option.value}
             icon={option.icon}
+            illustration={option.illustration}
+            shape="square"
             label={t(option.value)}
             checked={value === option.value}
             onChange={() => onChange(option.value)}
