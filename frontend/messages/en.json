@@ -598,6 +598,52 @@
         "title": "Data export",
         "body": "Downloadable reports for offices and administrators."
       }
+    },
+    "sim": {
+      "toggle": "Simulation mode",
+      "toggleHint": "Shows sample data for demos. Nothing is sent.",
+      "banner": "Simulated data — not real reports",
+      "bannerHint": "Scenario: {scenario}. Turn simulation mode off to go back to real data.",
+      "scenarioLegend": "Scenario",
+      "scenario": {
+        "typicalWeek": "Typical week",
+        "afterFair": "After the fair",
+        "illegalDump": "Illegal dump"
+      },
+      "badge": "Simulated",
+      "demoReport": "Demo card: this report does not really exist.",
+      "trend": {
+        "title": "Reports in the last 30 days",
+        "alt": "Bar chart: {total} reports in 30 days, at most {max} in a single day.",
+        "from": "30 days ago",
+        "to": "Today"
+      },
+      "categories": {
+        "title": "Open reports by type of waste",
+        "alt": "Horizontal bar chart of open reports by type of waste.",
+        "empty": "No open reports."
+      },
+      "preview": {
+        "title": "Preview of upcoming features",
+        "lead": "This is how they could work, with sample data."
+      },
+      "response": {
+        "title": "Response times",
+        "hours": "{count, plural, one {# hour} other {# hours}}",
+        "days": "{count} days",
+        "body": "On average this is how long it takes from a report arriving to it being cleaned ({count, plural, one {# job} other {# jobs}}).",
+        "within": "{percent} cleaned within 48 hours",
+        "none": "No job completed yet."
+      },
+      "route": {
+        "title": "Suggested collection round",
+        "body": "Starts at the town hall and always goes to the nearest stop: {count, plural, one {# stop} other {# stops}}, about {km} km.",
+        "legStart": "{meters} m from the town hall",
+        "stop": "Stop {n}",
+        "leg": "{meters} m from the previous stop",
+        "mapAlt": "Round diagram: from the town hall to the stops, in order.",
+        "empty": "No open reports to visit."
+      }
     }
   },
   "legal": {

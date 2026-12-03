@@ -157,6 +157,35 @@ describe('Stepper', () => {
     expect(items[1]).toHaveAttribute('aria-current', 'step');
     expect(screen.getByRole('list', { name: 'Avanzamento' })).toBeInTheDocument();
   });
+
+  it('riempie i segmenti già fatti e quello corrente, e lascia vuoti gli altri', () => {
+    const { container } = render(
+      <Stepper steps={steps} current={2} label="Avanzamento" progressText="Passo 2 di 3" />,
+    );
+    const states = [...container.querySelectorAll('[data-state]')].map((el) => el.getAttribute('data-state'));
+    expect(states).toEqual(['done', 'current', 'todo']);
+    // il riflesso scorre solo sul segmento corrente e si spegne con prefers-reduced-motion
+    expect(container.querySelectorAll('.stepper-shimmer')).toHaveLength(1);
+    expect(container.querySelector('.stepper-shimmer')?.className).toContain('motion-reduce:hidden');
+  });
+});
+
+describe('forme squadrate', () => {
+  it('Button: la forma "square" usa il raggio piccolo al posto della pillola', () => {
+    expect(buttonStyles({ shape: 'square' })).toContain('rounded-sm');
+    expect(buttonStyles({ shape: 'square' })).not.toContain('rounded-full');
+    expect(buttonStyles()).toContain('rounded-full');
+  });
+
+  it('Card: la forma "square" usa rounded-sm', () => {
+    render(
+      <Card shape="square" data-testid="card">
+        x
+      </Card>,
+    );
+    expect(screen.getByTestId('card').className).toContain('rounded-sm');
+    expect(screen.getByTestId('card').className).not.toContain('rounded-lg');
+  });
 });
 
 describe('Card', () => {

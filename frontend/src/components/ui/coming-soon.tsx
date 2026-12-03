@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './icon';
+import { Icon3D, type Icon3DName } from './icon3d';
 
 export interface ComingSoonProps {
   icon: IconName;
+  /** Illustrazione 3D al posto dell'icona. */
+  illustration?: Icon3DName;
   title: string;
   /** Testo del distintivo, già tradotto (es. "In arrivo"). */
   badge: string;
@@ -15,7 +18,7 @@ export interface ComingSoonProps {
  * Funzione prevista ma non ancora disponibile (il backend non ce l'ha): una sezione onesta,
  * ben visibile come "In arrivo", senza numeri inventati né pulsanti che non fanno nulla.
  */
-export function ComingSoon({ icon, title, badge, children, className }: ComingSoonProps) {
+export function ComingSoon({ icon, illustration, title, badge, children, className }: ComingSoonProps) {
   return (
     <section
       className={cn(
@@ -27,7 +30,7 @@ export function ComingSoon({ icon, title, badge, children, className }: ComingSo
         aria-hidden="true"
         className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container-highest text-on-surface-variant"
       >
-        <Icon name={icon} />
+        {illustration ? <Icon3D name={illustration} size={32} /> : <Icon name={icon} />}
       </span>
       <div className="flex flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">

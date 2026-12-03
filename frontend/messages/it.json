@@ -598,6 +598,52 @@
         "title": "Esportazione dei dati",
         "body": "Report scaricabili per uffici e amministratori."
       }
+    },
+    "sim": {
+      "toggle": "Modalità simulazione",
+      "toggleHint": "Mostra dati di esempio per le dimostrazioni. Non viene inviato nulla.",
+      "banner": "Dati simulati — non sono segnalazioni reali",
+      "bannerHint": "Scenario: {scenario}. Spegni la modalità simulazione per tornare ai dati veri.",
+      "scenarioLegend": "Scenario",
+      "scenario": {
+        "typicalWeek": "Settimana tipo",
+        "afterFair": "Dopo la sagra",
+        "illegalDump": "Discarica abusiva"
+      },
+      "badge": "Simulato",
+      "demoReport": "Scheda dimostrativa: questa segnalazione non esiste davvero.",
+      "trend": {
+        "title": "Segnalazioni degli ultimi 30 giorni",
+        "alt": "Grafico a barre: {total} segnalazioni in 30 giorni, al massimo {max} in un giorno.",
+        "from": "30 giorni fa",
+        "to": "Oggi"
+      },
+      "categories": {
+        "title": "Aperte per tipo di rifiuto",
+        "alt": "Grafico a barre orizzontali delle segnalazioni aperte per tipo di rifiuto.",
+        "empty": "Nessuna segnalazione aperta."
+      },
+      "preview": {
+        "title": "Anteprima delle funzioni in arrivo",
+        "lead": "Così potrebbero funzionare, con dati di esempio."
+      },
+      "response": {
+        "title": "Tempi di risposta",
+        "hours": "{count, plural, one {# ora} other {# ore}}",
+        "days": "{count} giorni",
+        "body": "In media passa questo tempo da quando arriva la segnalazione a quando viene ripulita ({count, plural, one {# intervento} other {# interventi}}).",
+        "within": "{percent} ripulite entro 48 ore",
+        "none": "Ancora nessun intervento concluso."
+      },
+      "route": {
+        "title": "Giro di raccolta suggerito",
+        "body": "Parte dal municipio e va sempre alla tappa più vicina: {count, plural, one {# tappa} other {# tappe}}, circa {km} km.",
+        "legStart": "{meters} m dal municipio",
+        "stop": "Tappa {n}",
+        "leg": "{meters} m dalla tappa precedente",
+        "mapAlt": "Schema del giro: dal municipio alle tappe, in ordine.",
+        "empty": "Nessuna segnalazione aperta da visitare."
+      }
     }
   },
   "legal": {

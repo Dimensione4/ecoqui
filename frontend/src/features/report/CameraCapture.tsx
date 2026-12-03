@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, type ChangeEvent } from 'react';
-import { buttonStyles } from '@/components/ui/button';
+import { buttonStyles, type ButtonVariant } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Icon3D, type Icon3DName } from '@/components/ui/icon3d';
 import { IconButton } from '@/components/ui/icon-button';
 import { cn } from '@/lib/cn';
 import { compressImage } from './compress-image';
@@ -95,7 +96,7 @@ export function CameraCapture({
       {photos.length > 0 ? (
         <ul className={cn('grid gap-2', full ? 'grid-cols-2' : 'grid-cols-3')}>
           {photos.map((photo, index) => (
-            <li key={photo.id} className="relative overflow-hidden rounded-md bg-surface-container">
+            <li key={photo.id} className="relative overflow-hidden rounded-sm bg-surface-container">
               {/* eslint-disable-next-line @next/next/no-img-element -- anteprima locale (blob:) */}
               <img
                 src={photo.previewUrl}
@@ -113,8 +114,8 @@ export function CameraCapture({
           ))}
         </ul>
       ) : full ? (
-        <div className="glass-1 flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-outline-variant p-8 text-center">
-          <Icon name="add_a_photo" size="3rem" className="text-primary" />
+        <div className="glass-1 flex flex-col items-center gap-2 rounded-sm border-2 border-dashed border-outline-variant p-8 text-center">
+          <Icon3D name="camera" size={80} priority />
           <p className="type-body-lg text-on-surface-variant">{t('photo.empty')}</p>
         </div>
       ) : null}
@@ -122,48 +123,28 @@ export function CameraCapture({
       <div className={cn('flex gap-3', full ? 'flex-col' : 'flex-row flex-wrap')}>
         {full ? (
           <>
-            <label
-              className={cn(
-                buttonStyles({ size: 'lg', fullWidth: true }),
-                FOCUS_WITHIN,
-                !canAdd && 'opacity-60',
-              )}
-            >
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="sr-only"
-                disabled={!canAdd}
-                onChange={onInput('add')}
-              />
-              <Icon name="photo_camera" />
-              {t('photo.take')}
-            </label>
-            <label
-              className={cn(
-                buttonStyles({ variant: 'secondary', size: 'lg', fullWidth: true }),
-                FOCUS_WITHIN,
-                !canAdd && 'opacity-60',
-              )}
-            >
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                disabled={!canAdd}
-                onChange={onInput('add')}
-              />
-              <Icon name="photo_library" />
-              {t('photo.gallery')}
-            </label>
+            <PickTile
+              variant="primary"
+              illustration="camera"
+              label={t('photo.take')}
+              disabled={!canAdd}
+              onChange={onInput('add')}
+              capture
+            />
+            <PickTile
+              variant="secondary"
+              illustration="gallery"
+              label={t('photo.gallery')}
+              disabled={!canAdd}
+              onChange={onInput('add')}
+              multiple
+            />
           </>
         ) : (
           <>
             <label
               className={cn(
-                buttonStyles({ variant: 'secondary' }),
+                buttonStyles({ variant: 'secondary', shape: 'square' }),
                 FOCUS_WITHIN,
                 busy && 'opacity-60',
               )}
@@ -181,7 +162,7 @@ export function CameraCapture({
             </label>
             <label
               className={cn(
-                buttonStyles({ variant: 'tonal' }),
+                buttonStyles({ variant: 'tonal', shape: 'square' }),
                 FOCUS_WITHIN,
                 !canAdd && 'opacity-60',
               )}
@@ -211,5 +192,52 @@ export function CameraCapture({
         </p>
       ) : null}
     </div>
+  );
+}
+
+interface PickTileProps {
+  variant: Extract<ButtonVariant, 'primary' | 'secondary'>;
+  illustration: Icon3DName;
+  label: string;
+  disabled: boolean;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  /** Apre direttamente la fotocamera posteriore sui telefoni. */
+  capture?: boolean;
+  multiple?: boolean;
+}
+
+/**
+ * Riga "Scatta una foto" / "Scegli dalla galleria". Le due righe hanno la stessa griglia
+ * (colonna fissa per l'illustrazione + etichetta centrata in verticale), quindi icona ed
+ * etichetta restano allineate allo stesso modo anche su schermi larghi.
+ */
+function PickTile({ variant, illustration, label, disabled, onChange, capture, multiple }: PickTileProps) {
+  return (
+    <label
+      className={cn(
+        buttonStyles({ variant, size: 'lg', fullWidth: true, shape: 'square' }),
+        // griglia al posto del flex centrato del bottone: stessa posizione per entrambe le righe
+        'grid min-h-[4.5rem] grid-cols-[3.5rem_1fr] justify-items-start gap-3 py-2 pr-6 pl-3 text-left',
+        FOCUS_WITHIN,
+        disabled && 'opacity-60',
+      )}
+    >
+      <input
+        type="file"
+        accept="image/*"
+        capture={capture ? 'environment' : undefined}
+        multiple={multiple}
+        className="sr-only"
+        disabled={disabled}
+        onChange={onChange}
+      />
+      <span
+        aria-hidden="true"
+        className="grid size-14 place-items-center rounded-xs bg-white shadow-sm"
+      >
+        <Icon3D name={illustration} size={44} />
+      </span>
+      <span className="self-center">{label}</span>
+    </label>
   );
 }

@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Button, buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ComingSoon } from '@/components/ui/coming-soon';
-import { Icon, type IconName } from '@/components/ui/icon';
+import { Icon } from '@/components/ui/icon';
+import { Icon3D, type Icon3DName } from '@/components/ui/icon3d';
 import { Link } from '@/i18n/navigation';
 import { MAP_DEFAULTS } from '@/lib/config';
 import { categoryOf, summarize, timeAgo } from '@/features/map/reports-view';
@@ -13,9 +14,9 @@ import { useNearbyReports } from '@/features/map/useNearbyReports';
 /** Raggio dell'Hub: i Comuni vicini a Bariano. */
 const HUB_RADIUS_M = 10_000;
 
-const QUICK: ReadonlyArray<{ key: 'report' | 'map'; icon: IconName; href: '/segnala' | '/' }> = [
-  { key: 'report', icon: 'add_a_photo', href: '/segnala' },
-  { key: 'map', icon: 'map', href: '/' },
+const QUICK: ReadonlyArray<{ key: 'report' | 'map'; illustration: Icon3DName; href: '/segnala' | '/' }> = [
+  { key: 'report', illustration: 'camera', href: '/segnala' },
+  { key: 'map', illustration: 'map', href: '/' },
 ];
 
 /**
@@ -64,7 +65,7 @@ export function VolunteerHub() {
                 href={item.href}
                 className="glass-1 flex min-h-24 touch-target flex-col items-center justify-center gap-2 rounded-lg p-3 text-center type-label-lg text-on-surface"
               >
-                <Icon name={item.icon} className="text-primary" />
+                <Icon3D name={item.illustration} size={48} />
                 {t(`quick.${item.key}`)}
               </Link>
             </li>
@@ -136,16 +137,16 @@ export function VolunteerHub() {
         <h2 id="soon-title" className="type-headline-sm text-on-surface">
           {t('soon.title')}
         </h2>
-        <ComingSoon icon="event" title={t('soon.events.title')} badge={t('soon.badge')}>
+        <ComingSoon icon="event" illustration="clipboard" title={t('soon.events.title')} badge={t('soon.badge')}>
           {t('soon.events.body')}
         </ComingSoon>
-        <ComingSoon icon="military_tech" title={t('soon.karma.title')} badge={t('soon.badge')}>
+        <ComingSoon icon="military_tech" illustration="seedling" title={t('soon.karma.title')} badge={t('soon.badge')}>
           {t('soon.karma.body')}
         </ComingSoon>
-        <ComingSoon icon="emoji_events" title={t('soon.leaderboard.title')} badge={t('soon.badge')}>
+        <ComingSoon icon="emoji_events" illustration="trophy" title={t('soon.leaderboard.title')} badge={t('soon.badge')}>
           {t('soon.leaderboard.body')}
         </ComingSoon>
-        <ComingSoon icon="groups" title={t('soon.squads.title')} badge={t('soon.badge')}>
+        <ComingSoon icon="groups" illustration="volunteers" title={t('soon.squads.title')} badge={t('soon.badge')}>
           {t('soon.squads.body')}
         </ComingSoon>
       </section>

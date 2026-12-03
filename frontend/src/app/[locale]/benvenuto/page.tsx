@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Card } from '@/components/ui/card';
-import { Icon, type IconName } from '@/components/ui/icon';
+import { Icon } from '@/components/ui/icon';
+import { Icon3D, type Icon3DName } from '@/components/ui/icon3d';
 import { LogoMark } from '@/components/ui/logo';
 import { StartButton } from '@/features/welcome/StartButton';
 import { Link } from '@/i18n/navigation';
@@ -10,11 +11,11 @@ import { buildPageMetadata } from '@/lib/seo/site';
 
 type Props = { params: Promise<{ locale: string }> };
 
-const STEPS: ReadonlyArray<{ key: 'report' | 'clean' | 'proof'; icon: IconName; soon?: boolean }> =
+const STEPS: ReadonlyArray<{ key: 'report' | 'clean' | 'proof'; illustration: Icon3DName; soon?: boolean }> =
   [
-    { key: 'report', icon: 'add_a_photo' },
-    { key: 'clean', icon: 'groups', soon: true },
-    { key: 'proof', icon: 'verified' },
+    { key: 'report', illustration: 'camera' },
+    { key: 'clean', illustration: 'cleanup', soon: true },
+    { key: 'proof', illustration: 'verified' },
   ];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -39,8 +40,8 @@ export default async function WelcomePage({ params }: Props) {
       className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-8 px-4 pt-10 pb-10 pt-safe"
     >
       <div className="flex flex-col items-center gap-3 text-center">
-        <div className="grid size-28 place-items-center rounded-full bg-white shadow-lg">
-          <LogoMark size={64} />
+        <div className="grid size-32 place-items-center rounded-full bg-white shadow-lg">
+          <LogoMark size={80} />
         </div>
         <h1 className="type-display-lg text-primary">Ecoqui</h1>
         <p className="type-title-md text-on-surface-variant">{t('tagline')}</p>
@@ -52,9 +53,9 @@ export default async function WelcomePage({ params }: Props) {
             <Card level={2} className="flex items-start gap-4">
               <span
                 aria-hidden="true"
-                className="grid size-14 shrink-0 place-items-center rounded-full bg-secondary-container text-primary"
+                className="grid size-16 shrink-0 place-items-center rounded-md bg-secondary-container"
               >
-                <Icon name={step.icon} size="1.75rem" />
+                <Icon3D name={step.illustration} size={48} />
               </span>
               <div className="flex flex-1 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">

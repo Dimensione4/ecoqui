@@ -124,6 +124,10 @@ Ecoqui è distribuito con licenza **[PolyForm Noncommercial 1.0.0](LICENSE.md)**
 
 Chi usa o ridistribuisce Ecoqui deve **mantenere le righe `Required Notice`** del file di licenza, che danno credito all'autore e al progetto originale. Per un uso commerciale o una licenza dedicata, contatta **[Dimensione 4](https://dimensione4.it)**.
 
+### Crediti
+
+Le illustrazioni 3D in `frontend/public/icons3d/` sono derivate da [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) di Microsoft, licenza MIT (testo in `frontend/public/icons3d/LICENSE-FLUENT-EMOJI.txt`).
+
 ---
 
 <p align="center">

@@ -62,3 +62,47 @@ test.describe('galleria', () => {
     });
   }
 });
+
+/** Schermate che richiedono un'interazione: simulazione del Comune e passo 2 della segnalazione. */
+const SAMPLE_PHOTO = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAPAAAAC0CAIAAAAl/ja/AAACQUlEQVR42u3cIRKCUBSGUXRYB4swuwhWQjKYDGaTwXWwCLOLcCVmA1hE3/s5JyPzBr+5Xoqb421oIMXWI0DQIGgQNAgaQYOgQdAgaBA0ggZBg6BB0CBoBA2CBkGDoEHQCBoEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CJp1az2ChfS7fv6C8TF6SoKuO+Kpi8Ut6IpTnvq4rAVdd8dTd1O2l8Lqa/7NnU1o/hOcJcSEzqnZqBZ0bGGaFnRaW5oWdFpVmhZ0Wk+aFnRaSZoWdFpDmhZ0Wj2aFjSCNp4LHoSGtKDTitG0oBE0CNq+4ZyCBkGvfuwZ0oJG0CBoELSV1BotaBA0ggZBQ+OPZmY9x/tSt67zBWu5B9L1exMaBA2CBkEjaBB0ja6ngzMLGgQNggZBJ6+kFmhBI2hD2jkFDYIGQa/y19y+IeicYtQsaARtSBc5CI1nQefUo2ZB5zSkZkHnlKRmQef0pGZB51SlZkHntKVmQecUpuZmDf+cVEjTw/kiZRPaqFazCV1801+Z1joWdMgSImVBl76EfIxbxIK2YeOlEEGDoEHQIGgQNIIGQYOgQdAgaAQNggZBg6BB0AgaBA2CBkGDoBE0CBoEDYJG0CBoEDQIGgSNoEHQIGgQNAgaQYOgQdAgaBA0ggZBg6BB0CBoBA2CBkGDoOFdW+Ohu37vm8OERtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgQdAIGgQNggZBg6ARNAgaBA2LeAF96XDCLLgDSgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test.describe('galleria interattiva', () => {
+  test.skip(!process.env.SCREENSHOTS, 'solo nel workflow Screenshot');
+
+  test('11-comune-simulazione', async ({ page: p }, info) => {
+    mkdirSync(OUT, { recursive: true });
+    await p.goto('/comune', { waitUntil: 'networkidle' });
+    await p.getByRole('switch', { name: 'Modalità simulazione' }).check({ force: true });
+    await p.getByText('Dati simulati — non sono segnalazioni reali').waitFor();
+    await p.waitForTimeout(800);
+    await p.screenshot({
+      path: path.join(OUT, `11-comune-simulazione-${info.project.name}.png`),
+      fullPage: true,
+    });
+    await p.getByRole('radio', { name: 'Dopo la sagra' }).check({ force: true });
+    await p.waitForTimeout(500);
+    await p.screenshot({
+      path: path.join(OUT, `12-comune-dopo-la-sagra-${info.project.name}.png`),
+      fullPage: true,
+    });
+  });
+
+  test('13-segnala-dettagli', async ({ page: p }, info) => {
+    mkdirSync(OUT, { recursive: true });
+    await p.goto('/segnala', { waitUntil: 'networkidle' });
+    await p.locator('input[type=file][multiple]').setInputFiles({
+      name: 'prova.png',
+      mimeType: 'image/png',
+      buffer: SAMPLE_PHOTO,
+    });
+    await p.getByRole('button', { name: 'Continua' }).click();
+    await p.waitForTimeout(1200); // fine della transizione della barra di avanzamento
+    await p.screenshot({
+      path: path.join(OUT, `13-segnala-dettagli-${info.project.name}.png`),
+      fullPage: true,
+    });
+  });
+});

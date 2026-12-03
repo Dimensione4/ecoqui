@@ -34,6 +34,7 @@ export function DetailsStep({ state, dispatch, onSubmit, blocker }: DetailsStepP
       <Card
         as="section"
         level={2}
+        shape="square"
         aria-labelledby="photo-card-title"
         className="flex flex-col gap-3"
       >
@@ -80,7 +81,7 @@ export function DetailsStep({ state, dispatch, onSubmit, blocker }: DetailsStepP
           </p>
         ) : null}
         {failed ? <SubmitError kind={failed} /> : null}
-        <Button size="lg" fullWidth loading={submitting} icon="send" onClick={onSubmit}>
+        <Button size="lg" fullWidth shape="square" loading={submitting} icon="send" onClick={onSubmit}>
           {submitting ? t('submitting') : t('submit')}
         </Button>
         <p className="text-center type-label-lg text-primary">{t('points')}</p>
@@ -94,14 +95,14 @@ function SubmitError({ kind }: { kind: SubmitErrorKind }) {
   return (
     <div
       role="alert"
-      className="rounded-lg border-2 border-error bg-error-container p-4 text-on-error-container"
+      className="rounded-sm border-2 border-error bg-error-container p-4 text-on-error-container"
     >
       <p className="type-title-md font-bold">{t('title')}</p>
       <p className="mt-1 type-body-lg">{t(kind)}</p>
       {kind === 'unauthorized' ? (
         <Link
           href={{ pathname: '/accedi', query: { returnTo: '/segnala' } }}
-          className={cn(buttonStyles({ variant: 'tonal', size: 'lg' }), 'mt-3')}
+          className={cn(buttonStyles({ variant: 'tonal', size: 'lg', shape: 'square' }), 'mt-3')}
         >
           {t('signIn')}
         </Link>

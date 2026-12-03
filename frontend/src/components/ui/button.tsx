@@ -6,7 +6,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'dange
 export type ButtonSize = 'md' | 'lg';
 
 const BASE =
-  'inline-flex touch-target items-center justify-center gap-2 rounded-full type-title-md select-none ' +
+  'inline-flex touch-target items-center justify-center gap-2 type-title-md select-none ' +
   'transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60';
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -18,6 +18,14 @@ const VARIANTS: Record<ButtonVariant, string> = {
   danger: 'bg-error text-on-error shadow-sm hover:opacity-90',
 };
 
+/** "pill": tutto tondo (default). "square": angoli piccoli (token radius-sm), come nel flusso di segnalazione. */
+export type ButtonShape = 'pill' | 'square';
+
+const SHAPES: Record<ButtonShape, string> = {
+  pill: 'rounded-full',
+  square: 'rounded-sm',
+};
+
 const SIZES: Record<ButtonSize, string> = {
   md: 'px-6 py-2',
   lg: 'min-h-14 px-8 py-3',
@@ -27,6 +35,7 @@ export interface ButtonStyleOptions {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  shape?: ButtonShape;
 }
 
 /** Classi del bottone, riusabili su <a>/<Link> che devono avere lo stesso aspetto. */
@@ -34,8 +43,9 @@ export function buttonStyles({
   variant = 'primary',
   size = 'md',
   fullWidth,
+  shape = 'pill',
 }: ButtonStyleOptions = {}) {
-  return cn(BASE, VARIANTS[variant], SIZES[size], fullWidth && 'w-full');
+  return cn(BASE, SHAPES[shape], VARIANTS[variant], SIZES[size], fullWidth && 'w-full');
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleOptions {
@@ -49,6 +59,7 @@ export function Button({
   variant,
   size,
   fullWidth,
+  shape,
   loading = false,
   icon,
   className,
@@ -60,7 +71,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(buttonStyles({ variant, size, fullWidth }), className)}
+      className={cn(buttonStyles({ variant, size, fullWidth, shape }), className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
