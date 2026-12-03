@@ -42,6 +42,7 @@ export function HomeScreen() {
         reports={visible}
         onMoveEnd={setCenter}
         onSelectReport={setSelectedId}
+        selectedId={selected?.id ?? null}
         bottomInset={selected ? 'min(46dvh, 20rem)' : expanded ? 'min(52dvh, 28rem)' : '6.5rem'}
       />
       <div className="pointer-events-none absolute inset-x-0 top-[4.75rem] z-10 flex justify-start pr-16 pl-3">

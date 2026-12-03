@@ -90,6 +90,33 @@ describe('schemi Zod', () => {
     expect(report.reporter_id).toBeNull();
   });
 
+  it('legge reporter e summary quando ci sono', () => {
+    const report = reportSchema.parse({
+      ...REPORT_OUT,
+      reporter: { display_name: 'Marta', avatar: 'fox' },
+      classification: { ...REPORT_OUT.classification, summary: 'Tre sacchi neri vicino alla roggia' },
+    });
+    expect(report.reporter).toEqual({ display_name: 'Marta', avatar: 'fox' });
+    expect(report.classification?.summary).toBe('Tre sacchi neri vicino alla roggia');
+  });
+
+  it('senza reporter/summary (backend vecchio) usa i valori di ripiego', () => {
+    const report = reportSchema.parse(REPORT_OUT);
+    expect(report.reporter).toEqual({ display_name: 'Un cittadino', avatar: 'seedling' });
+    expect(report.classification?.summary).toBeNull();
+  });
+
+  it('avatar sconosciuto → seedling, nome vuoto → "Un cittadino", summary null resta null', () => {
+    const report = reportSchema.parse({
+      ...REPORT_OUT,
+      reporter: { display_name: '  ', avatar: 'dragon' },
+      classification: { ...REPORT_OUT.classification, summary: null },
+    });
+    expect(report.reporter).toEqual({ display_name: 'Un cittadino', avatar: 'seedling' });
+    expect(report.classification?.summary).toBeNull();
+    expect(reportSchema.parse({ ...REPORT_OUT, reporter: null }).reporter.avatar).toBe('seedling');
+  });
+
   it('accetta i campi nullable a null e le viste riservate al Comune', () => {
     expect(reportSchema.parse(SAMPLE).classification).toBeNull();
     const authority = reportSchema.parse({

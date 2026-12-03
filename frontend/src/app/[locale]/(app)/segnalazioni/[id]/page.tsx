@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { CopyButton } from '@/components/CopyButton';
 import { CentresList } from '@/features/centres/CentresList';
+import { ReporterSignature } from '@/features/map/ReporterSignature';
 import { StatusTimeline } from '@/features/report/StatusTimeline';
 import { ReportActions } from '@/features/report/ReportActions';
 import { Link } from '@/i18n/navigation';
@@ -126,6 +127,15 @@ export default async function ReportDetailPage({ params }: Props) {
           ) : null}
         </div>
         <h1 className="type-headline-md text-on-surface">{root(`categories.${category}`)}</h1>
+        {report.classification?.summary ? (
+          <p className="type-title-md text-on-surface">{report.classification.summary}</p>
+        ) : null}
+        <ReporterSignature
+          reporter={report.reporter}
+          submittedAt={report.submitted_at}
+          prefix={root('map.preview.signedBy')}
+          locale={locale}
+        />
         <p className="type-body-md text-on-surface-variant">
           {t('submittedAt')}{' '}
           <time dateTime={report.submitted_at}>
