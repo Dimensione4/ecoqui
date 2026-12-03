@@ -217,7 +217,7 @@ function PickTile({ variant, illustration, label, disabled, onChange, capture, m
       className={cn(
         buttonStyles({ variant, size: 'lg', fullWidth: true, shape: 'square' }),
         // griglia al posto del flex centrato del bottone: stessa posizione per entrambe le righe
-        'grid min-h-[4.5rem] grid-cols-[3.5rem_1fr] justify-items-start gap-3 py-2 pr-6 pl-3 text-left',
+        'grid min-h-[4.5rem] grid-cols-[3.5rem_1fr] justify-items-start gap-3 py-2! pr-6! pl-3! text-left',
         FOCUS_WITHIN,
         disabled && 'opacity-60',
       )}
