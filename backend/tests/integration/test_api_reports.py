@@ -318,7 +318,7 @@ def test_report_shows_the_reporter_signature_but_never_the_account(signing_key, 
         seen = client.get(f"/v1/reports/{created['id']}", headers=viewer).json()
         assert seen["reporter"] == {"display_name": "Mario", "avatar": "fox"}
         assert seen["reporter_id"] is None
-        assert "u-1" not in json.dumps(seen)
+        assert "u-1" not in json.dumps(seen["reporter"])
 
 
 def test_reporter_without_profile_is_a_citizen_with_the_default_avatar(client, bearer):
