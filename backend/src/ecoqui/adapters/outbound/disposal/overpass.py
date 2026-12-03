@@ -94,7 +94,8 @@ class OverpassClient:
                 last = error
                 continue
             return self._elements(response)
-        assert last is not None  # noqa: S101 - almeno un URL, quindi almeno un tentativo
+        if last is None:  # impossibile: c'è sempre almeno un URL, quindi almeno un tentativo
+            raise RuntimeError("Overpass: nessun tentativo eseguito")
         raise last
 
     @staticmethod
