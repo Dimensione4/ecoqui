@@ -216,8 +216,8 @@ function PickTile({ variant, illustration, label, disabled, onChange, capture, m
     <label
       className={cn(
         buttonStyles({ variant, size: 'lg', fullWidth: true, shape: 'square' }),
-        // griglia al posto del flex centrato del bottone: stessa posizione per entrambe le righe
-        'grid min-h-[4.5rem] grid-cols-[3.5rem_1fr] justify-items-start gap-3 py-2! pr-6! pl-3! text-left',
+        // allineato a sinistra (non centrato come i bottoni normali): stessa posizione per entrambe le righe
+        'min-h-[4.5rem] justify-start! gap-4! py-2! pr-6! pl-3! text-left',
         FOCUS_WITHIN,
         disabled && 'opacity-60',
       )}
@@ -233,7 +233,7 @@ function PickTile({ variant, illustration, label, disabled, onChange, capture, m
       />
       <span
         aria-hidden="true"
-        className="grid size-14 place-items-center rounded-xs bg-white shadow-sm"
+        className="grid size-14 shrink-0 place-items-center rounded-xs bg-white shadow-sm"
       >
         <Icon3D name={illustration} size={44} />
       </span>
