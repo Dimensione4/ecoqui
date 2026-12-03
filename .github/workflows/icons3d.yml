@@ -1,0 +1,53 @@
+name: Icone 3D
+
+# Scarica le icone 3dicons (Vijay Verma, CC0), crea il foglio di confronto e le WebP 96/192/384,
+# e le pubblica sul branch assets/icons3d. Parte da sola quando cambia tools/icons3d/**.
+# Sicurezza: il download gira SENZA permessi di scrittura; solo il job finale può fare push.
+on:
+  push:
+    branches: [feat/premium-icons-fonts]
+    paths:
+      - "tools/icons3d/**"
+      - ".github/workflows/icons3d.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: ImageMagick con supporto WebP
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp
+      - name: Scarica e converti
+        run: bash tools/icons3d/build.sh tools/icons3d/list.txt out
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: icons3d
+          path: out
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: icons3d
+          path: icons3d
+      - name: Pubblica su assets/icons3d
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init -q -b assets/icons3d
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons3d
+          git commit -qm "Icone 3D da ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" assets/icons3d
