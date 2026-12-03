@@ -26,7 +26,8 @@ for angle in dynamic front iso; do
       [[ "$a" == "$angle" ]] || continue
       files+=(-label "$name $style" "$RAW/${name}-${a}-${style}.png")
     done < "$LIST"
-    montage "${files[@]}" -background "$bg" -fill '#222' -pointsize 16 -geometry 200x200+8+8 -tile 4x "$sheets/sheet-${angle}-${tag}.png"
+    [[ ${#files[@]} -gt 0 ]] || continue
+    montage "${files[@]}" -background "$bg" -fill '#222' -pointsize 16 -geometry 200x200+8+8 -tile 6x "$sheets/sheet-${angle}-${tag}.png"
   done
 done
 # Foglio unico (solo premium+gradient, 3 angoli) per confronto rapido
