@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "note": "Registro curato a mano: solo voci verificate sulla fonte ufficiale. Non aggiungere voci non controllate.",
+  "centres": [
+    {
+      "id": "bariano-isola-ecologica",
+      "name": "Isola ecologica di Bariano",
+      "municipality_code": "016018",
+      "municipality_name": "Bariano",
+      "address": "Via IV Novembre, Bariano (BG)",
+      "lat": 45.50613,
+      "lon": 9.70098,
+      "opening_hours": [
+        {"weekday": 1, "opens": "14:00", "closes": "17:00"},
+        {"weekday": 3, "opens": "14:00", "closes": "17:00"},
+        {"weekday": 6, "opens": "09:00", "closes": "12:00"},
+        {"weekday": 6, "opens": "14:00", "closes": "17:00"}
+      ],
+      "opening_hours_raw": "Mo,We 14:00-17:00; Sa 09:00-12:00,14:00-17:00",
+      "source_name": "Comune di Bariano",
+      "source_url": "https://www.comune.bariano.bg.it/amministrazione/uffici/servizio-ecologia-isola-ecologica",
+      "verified_on": "2026-12-03"
+    }
+  ]
+}

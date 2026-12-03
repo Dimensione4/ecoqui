@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -14,7 +14,7 @@ from ecoqui.domain.reports.waste import Packaging, Volume, WasteCategory
 class LocationOut(BaseModel):
     lat: float
     lon: float
-    # False = posizione arrotondata (~100 m); True = esatta (solo Comune e assegnatario).
+    # False = posizione pubblica arrotondata a 5 decimali (~1 m); True = esatta, non arrotondata.
     precise: bool
 
 
@@ -40,6 +40,8 @@ class ReportOut(BaseModel):
     id: str
     status: ReportStatus
     location: LocationOut
+    # Precisione del GPS in metri, se il dispositivo l'ha comunicata.
+    accuracy_m: float | None
     description: str
     photo_urls: list[str]
     after_photo_url: str | None
@@ -80,3 +82,43 @@ class RejectIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reason: str = Field(min_length=1, max_length=MAX_REASON)
+
+
+class MunicipalityOut(BaseModel):
+    code: str  # codice ISTAT, 6 cifre
+    name: str
+
+
+class CentreLocationOut(BaseModel):
+    lat: float
+    lon: float
+
+
+class OpeningIntervalOut(BaseModel):
+    weekday: int  # ISO: lunedì = 1 ... domenica = 7
+    opens: str  # "HH:MM", ora di Roma
+    closes: str
+
+
+class CentreSourceOut(BaseModel):
+    name: str
+    url: str | None
+
+
+class CollectionCentreOut(BaseModel):
+    id: str
+    name: str
+    municipality_name: str | None
+    address: str | None
+    location: CentreLocationOut
+    distance_m: int
+    opening_hours: list[OpeningIntervalOut]
+    opening_hours_raw: str | None
+    open_now: bool
+    source: CentreSourceOut
+    verified_on: date | None
+
+
+class CollectionCentresOut(BaseModel):
+    municipality: MunicipalityOut | None
+    centres: list[CollectionCentreOut]

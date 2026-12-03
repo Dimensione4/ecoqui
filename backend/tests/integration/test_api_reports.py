@@ -23,6 +23,8 @@ from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.application.fakes import (
     FixedClock,
     FixedMunicipality,
+    FixedMunicipalityLocator,
+    InMemoryCentreSource,
     InMemoryPhotoStorage,
     InMemoryReportRepository,
     RecordingPublisher,
@@ -31,6 +33,7 @@ from ecoqui.application.fakes import (
     StubClassifier,
 )
 from ecoqui.application.ports import ConcurrencyError
+from ecoqui.application.use_cases.centres import CollectionCentreService, CompositeCentreSource
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
 from integration_support import AUDIENCE, ISSUER, SigningKey, generate_ed25519
@@ -74,6 +77,11 @@ def make_client(  # noqa: PLR0913
     deps = HttpDependencies(
         service=service,
         photos=service.photos,
+        centres=CollectionCentreService(
+            source=CompositeCentreSource([InMemoryCentreSource()]),
+            locator=FixedMunicipalityLocator(),
+            clock=FixedClock(),
+        ),
         verifier=verifier or JwtVerifier(signing_key.public_pem, issuer=ISSUER, audience=AUDIENCE),
         rate_limiter=InMemoryRateLimiter(limit=rate_limit),
         max_upload_bytes=1_000_000,
@@ -114,11 +122,12 @@ def test_submit_requires_authentication(client):
     assert response.headers["WWW-Authenticate"] == "Bearer"
 
 
-def test_submit_returns_coarse_location_and_hides_reporter_from_citizens(client, bearer):
+def test_submit_returns_public_location_and_hides_reporter_from_citizens(client, bearer):
     created = submit(client, bearer("u-1"))
 
     assert created["status"] == "submitted"
-    assert created["location"] == {"lat": 45.65, "lon": 9.787, "precise": False}
+    assert created["location"] == {"lat": LAT, "lon": LON, "precise": False}
+    assert created["accuracy_m"] is None
     assert created["classification"]["category"] == "plastic"
     assert created["priority"] is not None
     assert created["is_mine"] is True
@@ -131,7 +140,7 @@ def test_submit_returns_coarse_location_and_hides_reporter_from_citizens(client,
     assert other["location"]["precise"] is False
 
     anonymous = client.get(f"/v1/reports/{created['id']}").json()
-    assert anonymous["location"] == {"lat": 45.65, "lon": 9.787, "precise": False}
+    assert anonymous["location"] == {"lat": LAT, "lon": LON, "precise": False}
     assert anonymous["reporter_id"] is None
 
 
@@ -257,6 +266,35 @@ def test_hazardous_waste_cannot_be_taken_by_citizens(signing_key, bearer):
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "report.authority_only"
     assert created["advice"]["destination"] == "do_not_touch"
+
+
+def test_submit_pin_is_precise_to_about_one_metre_for_everyone(client, bearer):
+    response = client.post(
+        "/v1/reports",
+        data={"lat": "45.6504449", "lon": "9.7872551"},
+        files=[("photos", JPEG)],
+        headers=bearer("u-1"),
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["location"] == {"lat": 45.65044, "lon": 9.78726, "precise": False}
+
+
+def test_submit_accepts_and_exposes_gps_accuracy(client, bearer):
+    created = submit(client, bearer("u-1"), accuracy_m="7.46")
+    assert created["accuracy_m"] == 7.5
+    fetched = client.get(f"/v1/reports/{created['id']}").json()
+    assert fetched["accuracy_m"] == 7.5
+
+
+@pytest.mark.parametrize("accuracy", ["0", "-1", "5000.1", "abc"])
+def test_submit_rejects_invalid_gps_accuracy(client, bearer, accuracy):
+    response = client.post(
+        "/v1/reports",
+        data={"lat": str(LAT), "lon": str(LON), "accuracy_m": accuracy},
+        files=[("photos", JPEG)],
+        headers=bearer("u-1"),
+    )
+    assert response.status_code == 422
 
 
 # ── ricerca ────────────────────────────────────────────────────────────────

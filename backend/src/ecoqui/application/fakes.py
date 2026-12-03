@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from ecoqui.application.ports import ConcurrencyError, StoredPhoto
+from ecoqui.domain.disposal.centres import CollectionCentre, Municipality
 from ecoqui.domain.geo.point import PUBLIC_PRECISION_DECIMALS, GeoPoint
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
@@ -98,6 +99,31 @@ class FixedMunicipality:
 
     async def resolve(self, point: GeoPoint) -> str | None:
         return self.code
+
+
+@dataclass
+class FixedMunicipalityLocator:
+    """Rileva sempre lo stesso Comune (o nessuno: `municipality=None`)."""
+
+    municipality: Municipality | None = field(
+        default_factory=lambda: Municipality(code="016018", name="Bariano")
+    )
+
+    async def locate(self, point: GeoPoint) -> Municipality | None:
+        return self.municipality
+
+
+@dataclass
+class InMemoryCentreSource:
+    """Fonte di centri in memoria. `fail=True` simula una fonte che si rompe."""
+
+    centres: Sequence[CollectionCentre] = ()
+    fail: bool = False
+
+    async def near(self, point: GeoPoint, radius_m: float) -> list[CollectionCentre]:
+        if self.fail:
+            raise ConnectionError("fonte non raggiungibile")
+        return [c for c in self.centres if c.location.distance_m(point) <= radius_m]
 
 
 @dataclass

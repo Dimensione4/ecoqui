@@ -12,6 +12,13 @@ from ecoqui.adapters.inbound.http.deps import HttpDependencies
 from ecoqui.adapters.inbound.http.oidc import JwksKeyProvider, OidcTokenVerifier
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.adapters.outbound.ai.disabled import DisabledClassifier
+from ecoqui.adapters.outbound.disposal.overpass import (
+    OverpassCentreSource,
+    OverpassClient,
+    OverpassMunicipalityLocator,
+    build_http_client,
+)
+from ecoqui.adapters.outbound.disposal.registry import RegistryCentreSource
 from ecoqui.adapters.outbound.environment import NullEnvironment
 from ecoqui.adapters.outbound.municipality import (
     BoundingBoxMunicipalityResolver,
@@ -19,13 +26,25 @@ from ecoqui.adapters.outbound.municipality import (
 )
 from ecoqui.adapters.outbound.storage.local_photos import LocalPhotoStorage
 from ecoqui.adapters.outbound.system import LoggingEventPublisher, SystemClock, UuidIdGenerator
-from ecoqui.application.fakes import InMemoryReportRepository, StubClassifier
-from ecoqui.application.ports import ReportRepository, WasteClassifier
+from ecoqui.application.fakes import (
+    FixedMunicipalityLocator,
+    InMemoryReportRepository,
+    StubClassifier,
+)
+from ecoqui.application.ports import (
+    Clock,
+    CollectionCentreSource,
+    MunicipalityLocator,
+    ReportRepository,
+    WasteClassifier,
+)
+from ecoqui.application.use_cases.centres import CollectionCentreService, CompositeCentreSource
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.config.settings import MIB, Settings
 from ecoqui.domain.reports.report import MAX_PHOTOS
 
 if TYPE_CHECKING:
+    import httpx
     from sqlalchemy.ext.asyncio import AsyncEngine
 
 logger = logging.getLogger(__name__)
@@ -39,11 +58,14 @@ class Container:
     http: HttpDependencies
     http_options: HttpOptions
     engine: AsyncEngine | None = None
+    http_client: httpx.AsyncClient | None = None  # verso Overpass, se attivo
     # Solo dev/test, e solo se non è configurata alcuna chiave: permette di firmare token
     # in locale. Resta in memoria, non viene mai scritta né loggata.
     dev_private_key_pem: str | None = None
 
     async def aclose(self) -> None:
+        if self.http_client is not None:
+            await self.http_client.aclose()
         if self.engine is not None:
             await self.engine.dispose()
 
@@ -51,6 +73,8 @@ class Container:
 def build_container(settings: Settings) -> Container:
     reports, engine = _build_repository(settings)
     verifier, dev_private_key = _build_verifier(settings)
+    clock = SystemClock()
+    centres, http_client = _build_centres(settings, clock)
 
     service = ReportService(
         reports=reports,
@@ -58,7 +82,7 @@ def build_container(settings: Settings) -> Container:
         classifier=_build_classifier(settings),
         environment=NullEnvironment(),
         events=LoggingEventPublisher(),
-        clock=SystemClock(),
+        clock=clock,
         ids=UuidIdGenerator(),
         municipalities=BoundingBoxMunicipalityResolver(
             [MunicipalityArea(**box.model_dump()) for box in settings.municipalities]
@@ -67,6 +91,7 @@ def build_container(settings: Settings) -> Container:
     http = HttpDependencies(
         service=service,
         photos=service.photos,
+        centres=centres,
         verifier=verifier,
         rate_limiter=InMemoryRateLimiter(limit=settings.rate_limit_per_minute),
         max_upload_bytes=settings.max_upload_bytes,
@@ -85,8 +110,29 @@ def build_container(settings: Settings) -> Container:
         http=http,
         http_options=options,
         engine=engine,
+        http_client=http_client,
         dev_private_key_pem=dev_private_key,
     )
+
+
+def _build_centres(
+    settings: Settings, clock: Clock
+) -> tuple[CollectionCentreService, httpx.AsyncClient | None]:
+    """Registro curato sempre; OpenStreetMap (Overpass) solo se `overpass_enabled`."""
+    sources: list[CollectionCentreSource] = [RegistryCentreSource()]
+    locator: MunicipalityLocator = FixedMunicipalityLocator(municipality=None)
+    http_client = None
+    if settings.overpass_enabled:
+        http_client = build_http_client(settings.overpass_timeout_s)
+        overpass = OverpassClient(http_client, settings.overpass_url)
+        sources.append(OverpassCentreSource(overpass))
+        locator = OverpassMunicipalityLocator(overpass)
+    else:
+        logger.warning("Overpass disattivato: solo i centri del registro, Comune non rilevato")
+    service = CollectionCentreService(
+        source=CompositeCentreSource(sources), locator=locator, clock=clock
+    )
+    return service, http_client
 
 
 def _build_repository(settings: Settings) -> tuple[ReportRepository, AsyncEngine | None]:

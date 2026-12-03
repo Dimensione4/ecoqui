@@ -15,7 +15,7 @@ from ecoqui.domain.reports.actor import Actor, Role
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 
 NOW = datetime(2026, 12, 2, 10, tzinfo=UTC)
-EXACT = GeoPoint(45.51264, 9.63664)
+EXACT = GeoPoint(45.512641, 9.636644)  # 6 decimali: l'arrotondamento pubblico è osservabile
 
 reporter = Actor("u-1", Role.CITIZEN)
 citizen = Actor("u-2", Role.CITIZEN)
@@ -25,11 +25,14 @@ other_comune = Actor("m-2", Role.MUNICIPALITY, "016999")
 admin = Actor("a-1", Role.ADMIN)
 
 
-def make_report(status=ReportStatus.SUBMITTED, municipality="016018", assigned=None) -> Report:
+def make_report(
+    status=ReportStatus.SUBMITTED, municipality="016018", assigned=None, accuracy_m=None
+) -> Report:
     report = Report.submit(
         report_id=ReportId("r-1"),
         reporter=reporter,
         location=EXACT,
+        accuracy_m=accuracy_m,
         photo_keys=("k.webp",),
         description="Sacchi",
         municipality_code=municipality,
@@ -58,13 +61,20 @@ def render(report, actor):
 def test_exact_location_only_for_the_governing_authority(actor, precise):
     out = render(make_report(), actor)
     assert out.location.precise is precise
-    expected = EXACT if precise else EXACT.coarsened(3)
+    expected = EXACT if precise else EXACT.coarsened()
     assert (out.location.lat, out.location.lon) == (expected.lat, expected.lon)
 
 
-def test_public_location_is_rounded_to_three_decimals():
+def test_public_location_is_rounded_to_five_decimals_about_one_metre():
     out = render(make_report(), None)
-    assert (out.location.lat, out.location.lon) == (45.513, 9.637)
+    assert (out.location.lat, out.location.lon) == (45.51264, 9.63664)
+    assert EXACT.distance_m(GeoPoint(out.location.lat, out.location.lon)) < 1.0
+
+
+@pytest.mark.parametrize("actor", [None, citizen, comune])
+def test_gps_accuracy_is_exposed_to_everyone(actor):
+    assert render(make_report(accuracy_m=7.46), actor).accuracy_m == 7.5
+    assert render(make_report(), actor).accuracy_m is None
 
 
 @pytest.mark.parametrize(

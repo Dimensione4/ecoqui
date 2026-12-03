@@ -89,6 +89,13 @@ class Settings(BaseSettings):
     # Array JSON: ECOQUI_MUNICIPALITIES='[{"code":"016018","name":"Bariano","min_lat":...}]'
     municipalities: list[MunicipalityBox] = Field(default_factory=_default_municipalities)
 
+    # ── centri di raccolta (OpenStreetMap via Overpass) ────────────────────
+    # Si aggiungono al registro curato. `overpass_enabled=false` (obbligatorio nei test) non
+    # fa alcuna chiamata di rete: restano solo le voci del registro e il Comune non è rilevato.
+    overpass_enabled: bool = True
+    overpass_url: str = "https://overpass-api.de/api/interpreter"
+    overpass_timeout_s: float = Field(default=10.0, gt=0, le=60)
+
     # ── foto ───────────────────────────────────────────────────────────────
     storage_dir: Path = Path("var/photos")
     max_upload_bytes: int = Field(default=8 * MIB, ge=1024, le=64 * MIB)
@@ -98,6 +105,13 @@ class Settings(BaseSettings):
     ai_provider: Literal["stub", "pydantic_ai", "disabled"] = "stub"
     ai_model: str = "google-gla:gemini-flash-lite-latest"
     ai_timeout_s: float = Field(default=20.0, gt=0, le=120)
+
+    @field_validator("overpass_url")
+    @classmethod
+    def _overpass_url_must_be_http(cls, url: str) -> str:
+        if not _URL_RE.fullmatch(url):
+            raise ValueError("ECOQUI_OVERPASS_URL non è un URL http(s) valido")
+        return url
 
     @field_validator("cors_origins", mode="before")
     @classmethod

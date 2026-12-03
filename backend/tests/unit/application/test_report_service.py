@@ -167,17 +167,49 @@ def test_unauthorized_cleaned_upload_never_touches_storage():
     assert photos.blobs == before
 
 
-def test_nearby_cannot_be_used_to_trilaterate_the_exact_position():
-    """Due segnalazioni nella stessa cella di ~100 m sono indistinguibili dalla ricerca."""
+def test_nearby_filters_on_the_public_position_and_orders_by_recency():
+    """Il filtro usa la posizione pubblica (5 decimali), non quella con tutte le cifre."""
     service = _service()
-    near = GeoPoint(45.51234, 9.63634)
+    near = GeoPoint(45.512344, 9.63634)  # il pubblico (45.51234) è ~0,4 m più a sud
     run(service.submit(reporter=alice, location=near, images=[b"a"], description=""))
     public = near.coarsened()
-    # Un cerchio di 250 m centrato sulla posizione pubblica trova sempre la segnalazione,
-    # e uno che la esclude lo fa in base alla posizione pubblica, non a quella esatta.
-    assert len(run(service.nearby(center=public, radius_m=250))) == 1
-    far_center = GeoPoint(public.lat + 0.0025, public.lon)  # ~278 m dalla posizione pubblica
-    assert run(service.nearby(center=far_center, radius_m=250)) == []
+    assert public != near
+    center = GeoPoint(public.lat - 0.003, public.lon)  # ~334 m a sud: il pubblico è più vicino
+    radius = public.distance_m(center)
+    assert near.distance_m(center) > radius
+    assert len(run(service.nearby(center=center, radius_m=radius))) == 1
+    assert run(service.nearby(center=GeoPoint(public.lat + 0.01, public.lon), radius_m=250)) == []
+
+
+def test_submit_passes_gps_accuracy_to_the_report():
+    service = _service()
+    view = run(
+        service.submit(
+            reporter=alice,
+            location=BARIANO,
+            images=[b"jpeg"],
+            description="",
+            accuracy_m=12.34,
+        )
+    )
+    assert view.report.accuracy_m == 12.3
+    assert _submit(service).report.accuracy_m is None
+
+
+def test_submit_rejects_invalid_accuracy_without_leaving_photos():
+    photos = InMemoryPhotoStorage()
+    service = _service(photos=photos)
+    with pytest.raises(DomainValidationError):
+        run(
+            service.submit(
+                reporter=alice,
+                location=BARIANO,
+                images=[b"jpeg"],
+                description="",
+                accuracy_m=-3,
+            )
+        )
+    assert photos.blobs == {}
 
 
 def test_release_and_human_review_through_the_service():

@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import NewType
 
 from ecoqui.domain.disposal.guide import advise
-from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.geo.point import GeoPoint, validate_accuracy_m
 from ecoqui.domain.reports.actor import Actor, validate_municipality_code
 from ecoqui.domain.reports.events import (
     ReportClassified,
@@ -66,6 +66,7 @@ class Report(EventRecorder):
     after_photo_key: str | None = None
     cleaned_at: datetime | None = None
     rejection_reason: str | None = None
+    accuracy_m: float | None = None  # precisione del GPS al momento della segnalazione
     version: int = 0  # concorrenza ottimistica, gestita dal repository
     _events: list[DomainEvent] = field(default_factory=list, repr=False)
 
@@ -81,9 +82,11 @@ class Report(EventRecorder):
         description: str,
         municipality_code: str | None,
         now: datetime,
+        accuracy_m: float | None = None,
     ) -> Report:
         _require_aware(now)
         validate_municipality_code(municipality_code)
+        accuracy = validate_accuracy_m(accuracy_m)
         if not photo_keys:
             raise DomainValidationError("Serve almeno una foto", code="report.photo_required")
         if len(photo_keys) > MAX_PHOTOS:
@@ -103,6 +106,7 @@ class Report(EventRecorder):
             status=ReportStatus.SUBMITTED,
             submitted_at=now,
             updated_at=now,
+            accuracy_m=accuracy,
         )
         report._record(
             ReportSubmitted(occurred_at=now, report_id=report_id, reporter_id=reporter.user_id)

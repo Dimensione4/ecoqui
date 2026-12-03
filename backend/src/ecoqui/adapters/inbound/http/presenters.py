@@ -1,7 +1,8 @@
 """Da `ReportView` (applicazione) a `ReportOut` (HTTP), con le regole di riservatezza.
 
-- La posizione pubblica è `location.coarsened(3)`; quella esatta solo al Comune competente
-  (o admin) e all'assegnatario, quest'ultimo solo finché la segnalazione è in corso.
+- La posizione pubblica è `location.coarsened(5)` (~1 m: il pin è preciso per tutti); quella
+  non arrotondata solo al Comune competente (o admin) e all'assegnatario, quest'ultimo solo
+  finché la segnalazione è in corso.
 - `reporter_id` e `assignee_id` sono visibili solo al Comune competente (o admin); agli
   altri restano solo flag relativi a loro stessi (`is_mine`, `assigned_to_me`).
 """
@@ -15,10 +16,11 @@ from ecoqui.adapters.inbound.http.schemas import (
     ReportOut,
 )
 from ecoqui.application.use_cases.reports import ReportView
+from ecoqui.domain.geo.point import PUBLIC_PRECISION_DECIMALS
 from ecoqui.domain.reports.actor import Actor
 from ecoqui.domain.reports.report import Report, ReportStatus
 
-PUBLIC_LOCATION_DECIMALS = 3
+PUBLIC_LOCATION_DECIMALS = PUBLIC_PRECISION_DECIMALS
 PHOTO_URL_PREFIX = "/v1/photos/"
 
 
@@ -62,6 +64,7 @@ def to_report_out(view: ReportView, actor: Actor | None) -> ReportOut:
         id=report.id,
         status=report.status,
         location=LocationOut(lat=point.lat, lon=point.lon, precise=precise),
+        accuracy_m=report.accuracy_m,
         description=report.description,
         photo_urls=[photo_url(k) for k in report.photo_keys],
         after_photo_url=photo_url(report.after_photo_key) if report.after_photo_key else None,

@@ -72,6 +72,7 @@ def new_report(
     *,
     at: datetime = NOW,
     municipality: str | None = "016018",
+    accuracy_m: float | None = None,
 ) -> Report:
     return Report.submit(
         report_id=ReportId(report_id),
@@ -81,6 +82,7 @@ def new_report(
         description="Sacchi dietro la scuola",
         municipality_code=municipality,
         now=at,
+        accuracy_m=accuracy_m,
     )
 
 
@@ -204,20 +206,20 @@ async def test_find_nearby_ties_on_date_are_broken_by_id_descending(repo):
 
 
 async def test_find_nearby_filters_on_the_public_rounded_location_only(repo):
-    exact = GeoPoint(45.51264, 9.63664)  # ~50 m dal punto arrotondato
-    public = exact.coarsened(3)
+    exact = GeoPoint(45.512644, 9.636644)  # ~0,5 m dal punto arrotondato a 5 decimali
+    public = exact.coarsened()
     assert public != exact
     await repo.add(new_report("r-priv", exact))
 
-    # Cercando esattamente sul punto pubblico, raggio 1 m: trovata (distanza 0 dal pubblico).
-    assert [r.id for r in await repo.find_nearby(public, 1)] == ["r-priv"]
-    # Cercando sul punto esatto con raggio 1 m: NON trovata. Se il filtro usasse la posizione
-    # esatta, restringendo il raggio si potrebbe "triangolare" la posizione vera.
-    assert await repo.find_nearby(exact, 1) == []
+    # Cercando esattamente sul punto pubblico, raggio 0,1 m: trovata (distanza 0 dal pubblico).
+    assert [r.id for r in await repo.find_nearby(public, 0.1)] == ["r-priv"]
+    # Cercando sul punto esatto con lo stesso raggio: NON trovata, perché il filtro usa la
+    # colonna pubblica e non `location`.
+    assert await repo.find_nearby(exact, 0.1) == []
 
 
-async def test_public_location_column_is_stored_rounded(repo):
-    await repo.add(new_report("r-pub", GeoPoint(45.51264, 9.63664)))
+async def test_public_location_column_is_stored_rounded_to_five_decimals(repo):
+    await repo.add(new_report("r-pub", GeoPoint(45.5126449, 9.6366451)))
     async with repo._session_factory() as session:
         row = (
             await session.execute(
@@ -228,8 +230,28 @@ async def test_public_location_column_is_stored_rounded(repo):
                 )
             )
         ).one()
-    assert (row[0], row[1]) == (pytest.approx(9.637), pytest.approx(45.513))
-    assert (row[2], row[3]) == (pytest.approx(9.63664), pytest.approx(45.51264))
+    assert (row[0], row[1]) == (pytest.approx(9.63665), pytest.approx(45.51264))
+    assert (row[2], row[3]) == (pytest.approx(9.6366451), pytest.approx(45.5126449))
+
+
+async def test_accuracy_roundtrip_and_null_by_default(repo):
+    await repo.add(new_report("r-acc", accuracy_m=12.3))
+    await repo.add(new_report("r-noacc"))
+    assert (await repo.get(ReportId("r-acc"))).accuracy_m == pytest.approx(12.3)
+    assert (await repo.get(ReportId("r-noacc"))).accuracy_m is None
+
+
+async def test_database_rejects_an_out_of_range_accuracy(repo):
+    async with repo._session_factory() as session:
+        with pytest.raises(DBAPIError):
+            await session.execute(
+                text(
+                    "INSERT INTO reports (id, reporter_id, location, location_public, photo_keys,"
+                    " status, submitted_at, updated_at, accuracy_m) VALUES ('bad', 'u',"
+                    " 'SRID=4326;POINT(9 45)', 'SRID=4326;POINT(9 45)', '{k}', 'submitted',"
+                    " now(), now(), 6000)"
+                )
+            )
 
 
 async def test_municipality_code_roundtrip(repo):
@@ -287,8 +309,9 @@ async def test_input_is_never_interpolated_into_sql(repo):
     assert len(await repo.find_nearby(BARIANO, 1_000)) == 1
 
 
-def test_migration_0002_backfills_location_public_and_keeps_old_rows(migrated_schema):
-    """Righe create con lo schema 0001 ricevono `location_public`; il Comune resta NULL."""
+def test_migrations_backfill_location_public_and_keep_old_rows(migrated_schema):
+    """Righe create con lo schema 0001 ricevono `location_public` a 5 decimali (0002 + 0003);
+    il Comune e la precisione GPS restano NULL."""
     assert DATABASE_URL
     command.downgrade(migrated_schema, "0001")
 
@@ -305,7 +328,7 @@ def test_migration_0002_backfills_location_public_and_keeps_old_rows(migrated_sc
     asyncio.run(
         run(
             "INSERT INTO reports (id, reporter_id, location, photo_keys, status, submitted_at,"
-            " updated_at) VALUES ('old', 'u-1', 'SRID=4326;POINT(9.63664 45.51264)', '{k}',"
+            " updated_at) VALUES ('old', 'u-1', 'SRID=4326;POINT(9.636642 45.512638)', '{k}',"
             " 'submitted', now(), now())"
         )
     )
@@ -315,8 +338,9 @@ def test_migration_0002_backfills_location_public_and_keeps_old_rows(migrated_sc
     row = asyncio.run(
         run(
             "SELECT ST_X(location_public::geometry), ST_Y(location_public::geometry),"
-            " municipality_code FROM reports WHERE id = 'old'"
+            " municipality_code, accuracy_m FROM reports WHERE id = 'old'"
         )
     )[0]
-    assert (row[0], row[1]) == (pytest.approx(9.637), pytest.approx(45.513))
+    assert (row[0], row[1]) == (pytest.approx(9.63664), pytest.approx(45.51264))
     assert row[2] is None
+    assert row[3] is None

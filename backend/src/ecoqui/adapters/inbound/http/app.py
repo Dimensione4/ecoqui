@@ -21,7 +21,7 @@ from ecoqui.adapters.inbound.http.middleware import (
     BodySizeLimitMiddleware,
     SecurityHeadersMiddleware,
 )
-from ecoqui.adapters.inbound.http.routers import photos, reports
+from ecoqui.adapters.inbound.http.routers import centres, photos, reports
 
 API_VERSION = "0.1.0"
 CORS_METHODS = ["GET", "POST", "OPTIONS"]
@@ -79,6 +79,7 @@ def build_app(
     register_error_handlers(app)
     app.include_router(reports.router)
     app.include_router(photos.router)
+    app.include_router(centres.router)
 
     @app.get("/healthz", tags=["servizio"], include_in_schema=False)
     async def healthz() -> dict[str, str]:

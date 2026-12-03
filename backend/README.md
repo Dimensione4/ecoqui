@@ -43,6 +43,9 @@ Qualità: `ruff check`, `mypy`, `lint-imports`, `bandit -r src`.
 | `RATE_LIMIT_READ_PER_MINUTE` | `120` | Letture, per utente o per IP (IPv6: /64) |
 | `RATE_LIMIT_NEARBY_PER_MINUTE` | `30` | Ricerca per zona (`/v1/reports/nearby`) |
 | `MUNICIPALITIES` | Bariano | Array JSON di Comuni serviti: `code` ISTAT, `name`, bbox `min_lat/min_lon/max_lat/max_lon` |
+| `OVERPASS_ENABLED` | `true` | Centri di raccolta e Comune da OpenStreetMap (Overpass). `false` = solo registro curato, nessuna chiamata di rete (usato nei test) |
+| `OVERPASS_URL` | `https://overpass-api.de/api/interpreter` | Istanza Overpass da usare |
+| `OVERPASS_TIMEOUT_S` | `10` | Timeout delle richieste a Overpass |
 | `STORAGE_DIR` | `var/photos` | Dove salvare le foto ripulite |
 | `MAX_UPLOAD_BYTES` | `8388608` | Massimo per singola foto |
 | `AI_PROVIDER` | `stub` | `stub` o `pydantic_ai` (obbligatorio in prod) |
@@ -79,13 +82,26 @@ Con più ruoli prevale `admin`. Due ruoli `municipality.*` con codici diversi so
 (`auth.ambiguous_roles`, `auth.invalid_roles`). Gli altri ruoli del progetto sono ignorati. I
 claim `role` e `municipality_code` valgono solo con la chiave statica.
 
+## Centri di raccolta
+
+`GET /v1/collection-centres?lat=&lon=&radius_m=` (pubblico, rate limit di lettura, `Cache-Control:
+public, max-age=600`): fino a 10 centri dal più vicino, con distanza, orari reali, `open_now`
+(calcolato in Europe/Rome) e fonte. Raggio di default 15000 m, limitato tra 1000 e 50000.
+Le fonti sono due, unite senza doppioni (entro ~150 m vince il registro):
+
+- **Registro curato**: `src/ecoqui/adapters/outbound/disposal/registry.json`, versionato nel
+  pacchetto. Contiene solo voci verificate sulla fonte ufficiale (con `verified_on`).
+- **OpenStreetMap** via Overpass (`amenity=recycling` + `recycling_type=centre`), con cache di
+  12 ore. Se Overpass non risponde si ottiene comunque il registro, mai un errore. Il Comune del
+  punto si ricava con `is_in` (livello 8, `ref:ISTAT`).
+
 ## Architettura (esagonale)
 
-- `domain/`: regole pure (segnalazione, posizione, guida allo smaltimento, priorità). Nessuna dipendenza.
+- `domain/`: regole pure (segnalazione, posizione, guida allo smaltimento, centri di raccolta e orari, priorità). Nessuna dipendenza.
 - `application/`: casi d'uso (`ReportService`) e porte (`Protocol`); i fake in memoria servono ai test.
 - `adapters/inbound/http/`: FastAPI. Schemi, auth JWT, errori uniformi, header di sicurezza, rate limit.
 - `adapters/outbound/`: persistenza SQLAlchemy/PostGIS, foto su disco, classificatore PydanticAI, ambiente.
 - `config/`: impostazioni e `Container`, l'unico posto che sceglie e collega gli adapter.
 - Le dipendenze vanno solo verso il basso (config → adapters → application → domain): lo verifica `import-linter`.
-- Privacy: la ricerca pubblica filtra sulla posizione arrotondata (`location_public`) e ordina per data, mai per distanza; le segnalazioni respinte le vede solo il Comune competente; la posizione pubblica è arrotondata a ~100 m; le foto perdono EXIF/GPS prima di essere salvate o inviate all'AI.
+- Privacy: la ricerca pubblica filtra sulla posizione arrotondata (`location_public`) e ordina per data, mai per distanza; le segnalazioni respinte le vede solo il Comune competente; il pin pubblico è arrotondato a 5 decimali (~1 m, quindi preciso per tutti: decisione di prodotto) e la precisione del GPS (`accuracy_m`, opzionale, 0-5000 m) è esposta con la segnalazione; le foto perdono EXIF/GPS prima di essere salvate o inviate all'AI.
 - Docker: `docker build -t ecoqui-api .` — utente non root, healthcheck su `/healthz`.

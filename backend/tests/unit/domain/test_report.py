@@ -187,3 +187,15 @@ class TestRejection:
         report.reject(operator, reason="dup", now=NOW)
         with pytest.raises(DomainRuleViolation):
             report.reject(operator, reason="ancora", now=NOW)
+
+
+def test_submit_keeps_the_gps_accuracy_rounded_to_a_tenth():
+    assert _submit(accuracy_m=4.26).accuracy_m == 4.3
+    assert _submit().accuracy_m is None
+
+
+@pytest.mark.parametrize("accuracy", [0, -5, 5000.5, float("nan")])
+def test_submit_rejects_invalid_gps_accuracy(accuracy):
+    with pytest.raises(DomainValidationError) as error:
+        _submit(accuracy_m=accuracy)
+    assert error.value.code == "geo.accuracy"

@@ -17,7 +17,7 @@ from ecoqui.adapters.inbound.http.deps import (
 from ecoqui.adapters.inbound.http.presenters import is_visible_to, to_report_out
 from ecoqui.adapters.inbound.http.schemas import ClassificationIn, NearbyOut, RejectIn, ReportOut
 from ecoqui.application.use_cases.reports import MAX_SEARCH_RADIUS_M, MIN_SEARCH_RADIUS_M
-from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.geo.point import MAX_ACCURACY_M, GeoPoint
 from ecoqui.domain.reports.actor import Actor
 from ecoqui.domain.reports.report import MAX_DESCRIPTION, MAX_PHOTOS, ReportId, ReportStatus
 from ecoqui.domain.shared.errors import DomainValidationError, NotFoundError
@@ -50,13 +50,18 @@ async def submit_report(
     lon: Annotated[float, Form(ge=-180, le=180)],
     photos: Annotated[list[UploadFile], File(description="Da 1 a 5 foto")],
     description: Annotated[str, Form(max_length=MAX_DESCRIPTION)] = "",
+    accuracy_m: Annotated[float | None, Form(gt=0, le=MAX_ACCURACY_M)] = None,
 ) -> ReportOut:
-    """Crea una segnalazione con la posizione e da 1 a 5 foto."""
+    """Crea una segnalazione con la posizione, da 1 a 5 foto e, se nota, la precisione del GPS."""
     if not 1 <= len(photos) <= MAX_PHOTOS:
         raise DomainValidationError(f"Servono da 1 a {MAX_PHOTOS} foto", code="report.photos_count")
     images = [await _read_upload(p, deps.max_upload_bytes) for p in photos]
     view = await deps.service.submit(
-        reporter=actor, location=GeoPoint(lat=lat, lon=lon), images=images, description=description
+        reporter=actor,
+        location=GeoPoint(lat=lat, lon=lon),
+        images=images,
+        description=description,
+        accuracy_m=accuracy_m,
     )
     response.headers["Location"] = f"/v1/reports/{view.report.id}"
     return to_report_out(view, actor)

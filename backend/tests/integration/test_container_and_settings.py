@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 
 import pytest
@@ -25,6 +26,8 @@ pytestmark = pytest.mark.integration
 
 
 def settings(**overrides) -> Settings:
+    # Nei test Overpass è sempre spento: nessuna chiamata di rete.
+    overrides.setdefault("overpass_enabled", False)
     return Settings(_env_file=None, **overrides)
 
 
@@ -224,3 +227,60 @@ def test_end_to_end_with_real_photo_pipeline(memory_app, make_token):
     assert photo.status_code == 200
     assert photo.headers["content-type"] == "image/webp"
     assert photo.content[:4] == b"RIFF"
+
+
+# ── centri di raccolta ─────────────────────────────────────────────────────
+def test_overpass_settings_defaults_and_validation(monkeypatch):
+    s = Settings(_env_file=None)
+    assert s.overpass_enabled is True
+    assert s.overpass_url == "https://overpass-api.de/api/interpreter"
+    assert s.overpass_timeout_s == 10
+
+    monkeypatch.setenv("ECOQUI_OVERPASS_ENABLED", "false")
+    monkeypatch.setenv("ECOQUI_OVERPASS_URL", "https://overpass.example/api/interpreter")
+    s = Settings(_env_file=None)
+    assert s.overpass_enabled is False
+    assert s.overpass_url == "https://overpass.example/api/interpreter"
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, overpass_url="ftp://overpass.example")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, overpass_timeout_s=0)
+
+
+def test_container_without_overpass_serves_the_registry_only(tmp_path, signing_key):
+    container = build_container(
+        settings(
+            app_env="test",
+            storage_dir=tmp_path,
+            jwt_public_key=signing_key.public_pem,
+            jwt_issuer=ISSUER,
+            jwt_audience=AUDIENCE,
+        )
+    )
+    assert container.http_client is None  # nessun client di rete
+
+    with TestClient(create_app(container=container)) as client:
+        body = client.get("/v1/collection-centres", params={"lat": 45.50613, "lon": 9.70098}).json()
+
+    assert body["municipality"] is None
+    assert [c["id"] for c in body["centres"]] == ["bariano-isola-ecologica"]
+
+
+def test_container_with_overpass_builds_a_client_and_closes_it(tmp_path, signing_key):
+    container = build_container(
+        settings(
+            app_env="test",
+            overpass_enabled=True,
+            storage_dir=tmp_path,
+            jwt_public_key=signing_key.public_pem,
+            jwt_issuer=ISSUER,
+            jwt_audience=AUDIENCE,
+        )
+    )
+    http_client = container.http_client
+    assert http_client is not None
+    assert http_client.headers["User-Agent"].startswith("Ecoqui/1.0")
+
+    asyncio.run(container.aclose())
+    assert http_client.is_closed

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
+from ecoqui.domain.disposal.centres import CollectionCentre, Municipality
 from ecoqui.domain.geo.point import GeoPoint
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification
@@ -41,9 +42,11 @@ class ReportRepository(Protocol):
     ) -> list[Report]:
         """Segnalazioni vicine, per la ricerca PUBBLICA.
 
-        Contratto di privacy: il filtro di distanza usa la posizione **arrotondata**
-        (`GeoPoint.coarsened(PUBLIC_PRECISION_DECIMALS)`) e l'ordine è dalla più recente,
-        mai per distanza esatta. Altrimenti la posizione esatta si ricava per trilaterazione.
+        Contratto: il filtro di distanza usa la posizione **pubblica**
+        (`GeoPoint.coarsened(PUBLIC_PRECISION_DECIMALS)`, 5 decimali = ~1 m) e l'ordine è dalla
+        più recente, non per distanza. Il pin è preciso per tutti per scelta di prodotto; si
+        mantiene la separazione `location` / `location_public` per poter cambiare la precisione
+        senza toccare la ricerca.
         """
         ...
 
@@ -86,6 +89,22 @@ class EnvironmentContext(Protocol):
     async def distance_to_water_m(self, point: GeoPoint) -> float | None: ...
 
     async def distance_to_school_m(self, point: GeoPoint) -> float | None: ...
+
+
+class CollectionCentreSource(Protocol):
+    """Fonte di centri di raccolta (registro curato, OpenStreetMap...)."""
+
+    async def near(self, point: GeoPoint, radius_m: float) -> list[CollectionCentre]:
+        """Centri entro `radius_m` metri (anche poco oltre). Mai eccezioni: al limite `[]`."""
+        ...
+
+
+class MunicipalityLocator(Protocol):
+    """Dice in quale Comune cade un punto, con nome e codice ISTAT (per le letture pubbliche)."""
+
+    async def locate(self, point: GeoPoint) -> Municipality | None:
+        """Mai eccezioni: se il Comune non si trova (o il servizio non risponde) `None`."""
+        ...
 
 
 class EventPublisher(Protocol):

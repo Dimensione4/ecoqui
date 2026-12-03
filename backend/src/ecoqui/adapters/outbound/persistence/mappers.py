@@ -55,6 +55,7 @@ def to_row(report: Report) -> ReportRow:
     return ReportRow(
         id=report.id,
         version=report.version,
+        accuracy_m=report.accuracy_m,  # immutabile: non è tra le colonne aggiornabili
         # Calcolata una volta sola: la posizione di una segnalazione non cambia.
         location_public=to_wkt(report.location.coarsened(PUBLIC_PRECISION_DECIMALS)),
         **to_updatable_values(report),
@@ -79,6 +80,7 @@ def to_domain(row: ReportRow) -> Report:
         after_photo_key=row.after_photo_key,
         cleaned_at=row.cleaned_at,
         rejection_reason=row.rejection_reason,
+        accuracy_m=row.accuracy_m,
         version=row.version,
     )
 

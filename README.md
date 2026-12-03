@@ -50,7 +50,7 @@ Ecoqui è pensata **per tutte le età**: pulsanti grandi, testi chiari, una sola
 ## 🔐 Privacy e sicurezza, prima di tutto
 
 - **Le tue foto non raccontano dove abiti.** Dalle immagini vengono tolti tutti i metadati (EXIF/GPS) prima del salvataggio.
-- **Posizione pubblica arrotondata** a circa 100 m. Quella esatta la vedono solo il Comune e chi ripulisce.
+- **Il pin della segnalazione è preciso** (2-3 m, come il GPS) per tutti: serve a trovare davvero il rifiuto. Chi segnala resta comunque anonimo agli altri.
 - **Chi segnala resta riservato**: agli altri cittadini non viene mai mostrato.
 - **L'AI propone, le regole decidono.** Cosa fare con un rifiuto lo stabiliscono regole scritte, testate e leggibili, non il modello. Un errore dell'AI non può mai diventare un consiglio pericoloso.
 - Autenticazione con firme asimmetriche, header di sicurezza, rate limiting, controlli automatici sulle dipendenze e analisi statica a ogni modifica. Dettagli in [SECURITY.md](SECURITY.md).

@@ -55,6 +55,7 @@ class ReportService:
         location: GeoPoint,
         images: Sequence[bytes],
         description: str,
+        accuracy_m: float | None = None,
     ) -> ReportView:
         if not images:
             raise DomainValidationError("Serve almeno una foto", code="report.photo_required")
@@ -76,6 +77,7 @@ class ReportService:
                 description=description,
                 municipality_code=await self.municipalities.resolve(location),
                 now=now,
+                accuracy_m=accuracy_m,
             )
         except BaseException:
             await self._discard(stored)
