@@ -78,7 +78,7 @@ describe('DetailsStep (passo 2 di Stitch)', () => {
       screen.getByRole('button', { name: 'Invia al Comune e ai volontari' }),
     ).toBeInTheDocument();
     expect(screen.getByText('+50 EcoPunti alla verifica')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Correggi sulla mappa' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Affina sulla mappa' })).toBeInTheDocument();
   });
 
   it('con la categoria "pericolosi" compare l\'avviso rosso fisso, con le altre no', async () => {
