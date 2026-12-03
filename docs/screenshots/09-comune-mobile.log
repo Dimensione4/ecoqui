@@ -1,0 +1,7 @@
+[requestfailed] http://localhost:8000/v1/reports/nearby?lat=45.517&lon=9.7&radius_m=25000&limit=200 net::ERR_CONNECTION_REFUSED
+[error] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[diag]
+webgl2 ok
+.maplibregl-map: assente
+.maplibregl-canvas: assente
+main: 375x672 @58 z=auto pos=relative vis=visible op=1

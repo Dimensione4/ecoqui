@@ -1,0 +1,5 @@
+[diag]
+webgl2 ok
+.maplibregl-map: assente
+.maplibregl-canvas: assente
+main: 375x4836 @58 z=auto pos=static vis=visible op=1

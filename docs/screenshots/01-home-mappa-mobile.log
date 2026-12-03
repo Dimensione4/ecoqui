@@ -1,0 +1,11 @@
+[requestfailed] http://localhost:8000/v1/reports/nearby?lat=45.517&lon=9.7&radius_m=3000 net::ERR_CONNECTION_REFUSED
+[error] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[warning] [.WebGL-0x2114003db400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2114003db400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2114003db400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2114003db400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[diag]
+webgl2 ok
+.maplibregl-map: 375x672 @58 z=auto pos=absolute vis=visible op=1
+.maplibregl-canvas: 375x672 @58 z=auto pos=absolute vis=visible op=1
+main: 375x672 @58 z=auto pos=relative vis=visible op=1
