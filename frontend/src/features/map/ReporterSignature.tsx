@@ -1,6 +1,6 @@
 import type { Reporter } from '@/lib/api/schemas';
 import { cn } from '@/lib/cn';
-import { formatRelativeTime } from '@/lib/relative-time';
+import { formatRelativeTime, nowMs } from '@/lib/relative-time';
 import { avatarSrc } from './avatars';
 
 export interface ReporterSignatureProps {
@@ -29,7 +29,7 @@ export function ReporterSignature({
   as: Tag = 'p',
   className,
 }: ReporterSignatureProps) {
-  const when = formatRelativeTime(submittedAt, Date.now(), { locale });
+  const when = formatRelativeTime(submittedAt, nowMs(), { locale });
   const box = size === 'sm' ? 'size-6' : 'size-8';
   return (
     <Tag

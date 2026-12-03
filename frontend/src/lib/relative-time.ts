@@ -13,6 +13,11 @@ export interface RelativeTimeOptions {
   timeZone?: string;
 }
 
+/** Ora corrente (isolata qui: i componenti non chiamano `Date.now` direttamente nel render). */
+export function nowMs(): number {
+  return Date.now();
+}
+
 const NOW_LABEL: Record<string, string> = { it: 'adesso', en: 'just now' };
 
 /**
