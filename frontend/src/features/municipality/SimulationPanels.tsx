@@ -62,7 +62,7 @@ export function SimulationControls({ on, scenario, onToggle, onScenario }: Simul
       {on ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-sm border-2 border-dashed border-tertiary bg-tertiary-container p-4 text-on-tertiary-container"
+          className="flex items-start gap-3 rounded-sm border border-dashed border-outline bg-surface-container-low p-4 text-on-surface"
         >
           <Icon3D name="sparkles" size={40} />
           <div className="flex flex-col gap-1">
