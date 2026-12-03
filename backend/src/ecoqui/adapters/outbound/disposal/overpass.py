@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Sequence
 from typing import Any
 
 import httpx
@@ -26,6 +27,11 @@ from ecoqui.domain.shared.errors import DomainValidationError
 logger = logging.getLogger(__name__)
 
 DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+# Istanze pubbliche alternative: il server principale è spesso sovraccarico (502/504/429).
+DEFAULT_OVERPASS_MIRRORS = (
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+)
 USER_AGENT = "Ecoqui/1.0 (+https://ecoqui.dimensione4.it)"
 DEFAULT_TIMEOUT_S = 10.0
 CACHE_TTL_S = 12 * 60 * 60
@@ -48,16 +54,51 @@ def build_http_client(timeout_s: float = DEFAULT_TIMEOUT_S) -> httpx.AsyncClient
     )
 
 
-class OverpassClient:
-    """Esegue una query Overpass QL e restituisce gli `elements` della risposta JSON."""
+def _worth_another_server(error: httpx.HTTPError) -> bool:
+    """Server occupato o irraggiungibile: un'altra istanza può rispondere.
 
-    def __init__(self, http: httpx.AsyncClient, url: str = DEFAULT_OVERPASS_URL) -> None:
+    Una query errata (4xx diverso da 429) fallirebbe ovunque: niente altri tentativi.
+    """
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+        return status == 429 or status >= 500
+    return True  # timeout, connessione rifiutata, DNS...
+
+
+class OverpassClient:
+    """Esegue una query Overpass QL e restituisce gli `elements` della risposta JSON.
+
+    Con più URL prova le istanze in ordine e passa alla successiva solo se il server è
+    occupato o non risponde; se falliscono tutte rilancia l'ultimo errore.
+    """
+
+    def __init__(
+        self, http: httpx.AsyncClient, url: str | Sequence[str] = DEFAULT_OVERPASS_URL
+    ) -> None:
+        urls = (url,) if isinstance(url, str) else tuple(url)
+        if not urls:
+            raise ValueError("Serve almeno un URL Overpass")
         self._http = http
-        self._url = url
+        self._urls = urls
 
     async def query(self, ql: str) -> list[dict[str, Any]]:
-        response = await self._http.post(self._url, data={"data": ql})
-        response.raise_for_status()
+        last: httpx.HTTPError | None = None
+        for url in self._urls:
+            try:
+                response = await self._http.post(url, data={"data": ql})
+                response.raise_for_status()
+            except httpx.HTTPError as error:
+                if not _worth_another_server(error):
+                    raise
+                logger.info("Overpass: %s non disponibile, provo il successivo", url)
+                last = error
+                continue
+            return self._elements(response)
+        assert last is not None  # noqa: S101 - almeno un URL, quindi almeno un tentativo
+        raise last
+
+    @staticmethod
+    def _elements(response: httpx.Response) -> list[dict[str, Any]]:
         elements = response.json()["elements"]
         if not isinstance(elements, list):
             raise TypeError("`elements` non è una lista")

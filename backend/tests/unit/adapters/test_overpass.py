@@ -339,3 +339,56 @@ def test_parse_municipality_picks_the_first_valid_area_and_normalises_the_code()
 def test_client_ignores_elements_that_are_not_objects():
     recorder = Recorder(body=json.dumps({"elements": [1, {"a": 1}]}).encode())
     assert run(client_for(recorder).query("x")) == [{"a": 1}]
+
+
+# ── mirror di riserva ──────────────────────────────────────────────────────
+MIRROR = "https://mirror.example/api/interpreter"
+
+
+def test_client_falls_back_to_the_next_mirror_on_server_errors_and_timeouts():
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        if request.url.host == "overpass.example":
+            return httpx.Response(502)
+        if request.url.host == "slow.example":
+            raise httpx.ReadTimeout("lento", request=request)
+        return httpx.Response(200, json={"elements": [{"ok": True}]})
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    client = OverpassClient(http, [URL, "https://slow.example/api/interpreter", MIRROR])
+
+    assert run(client.query("x")) == [{"ok": True}]
+    assert [httpx.URL(u).host for u in seen] == [
+        "overpass.example",
+        "slow.example",
+        "mirror.example",
+    ]
+
+
+def test_client_raises_the_last_error_when_every_mirror_fails():
+    http = httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(503)))
+    client = OverpassClient(http, [URL, MIRROR])
+    with pytest.raises(httpx.HTTPStatusError):
+        run(client.query("x"))
+
+
+def test_client_does_not_try_other_mirrors_on_a_bad_request():
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.host)
+        return httpx.Response(400)
+
+    client = OverpassClient(
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)), [URL, MIRROR]
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        run(client.query("x"))
+    assert calls == ["overpass.example"]  # la query è sbagliata: un altro server non aiuta
+
+
+def test_client_requires_at_least_one_url():
+    with pytest.raises(ValueError, match="almeno un URL"):
+        OverpassClient(httpx.AsyncClient(), [])

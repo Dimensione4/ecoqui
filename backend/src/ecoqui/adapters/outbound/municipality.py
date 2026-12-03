@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
+from ecoqui.domain.disposal.centres import Municipality
 from ecoqui.domain.geo.point import GeoPoint
 from ecoqui.domain.reports.actor import validate_municipality_code
 from ecoqui.domain.shared.errors import DomainValidationError
@@ -42,6 +44,10 @@ class MunicipalityArea:
         )
 
 
+class MunicipalityLocatorLike(Protocol):
+    async def locate(self, point: GeoPoint) -> Municipality | None: ...
+
+
 # Bariano (BG), ISTAT 016018: rettangolo un po' più largo del territorio comunale.
 BARIANO = MunicipalityArea(
     code="016018", name="Bariano", min_lat=45.495, min_lon=9.670, max_lat=45.535, max_lon=9.730
@@ -67,4 +73,31 @@ class BoundingBoxMunicipalityResolver:
         for area in self._areas:
             if area.contains(point):
                 return area.code
+        return None
+
+
+class AreaMunicipalityLocator:
+    """`MunicipalityLocator` con i rettangoli locali: ripiego quando OpenStreetMap non risponde."""
+
+    def __init__(self, areas: Sequence[MunicipalityArea] = (BARIANO,)) -> None:
+        self._areas = tuple(sorted(areas, key=lambda area: area.span))
+
+    async def locate(self, point: GeoPoint) -> Municipality | None:
+        for area in self._areas:
+            if area.contains(point):
+                return Municipality(code=area.code, name=area.name)
+        return None
+
+
+class ChainedMunicipalityLocator:
+    """Chiede ai locator in ordine e restituisce la prima risposta (mai eccezioni)."""
+
+    def __init__(self, locators: Sequence[MunicipalityLocatorLike]) -> None:
+        self._locators = tuple(locators)
+
+    async def locate(self, point: GeoPoint) -> Municipality | None:
+        for locator in self._locators:
+            found = await locator.locate(point)
+            if found is not None:
+                return found
         return None

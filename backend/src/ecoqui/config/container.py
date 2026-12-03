@@ -13,6 +13,7 @@ from ecoqui.adapters.inbound.http.oidc import JwksKeyProvider, OidcTokenVerifier
 from ecoqui.adapters.inbound.http.rate_limit import InMemoryRateLimiter
 from ecoqui.adapters.outbound.ai.disabled import DisabledClassifier
 from ecoqui.adapters.outbound.disposal.overpass import (
+    DEFAULT_OVERPASS_MIRRORS,
     OverpassCentreSource,
     OverpassClient,
     OverpassMunicipalityLocator,
@@ -21,13 +22,14 @@ from ecoqui.adapters.outbound.disposal.overpass import (
 from ecoqui.adapters.outbound.disposal.registry import RegistryCentreSource
 from ecoqui.adapters.outbound.environment import NullEnvironment
 from ecoqui.adapters.outbound.municipality import (
+    AreaMunicipalityLocator,
     BoundingBoxMunicipalityResolver,
+    ChainedMunicipalityLocator,
     MunicipalityArea,
 )
 from ecoqui.adapters.outbound.storage.local_photos import LocalPhotoStorage
 from ecoqui.adapters.outbound.system import LoggingEventPublisher, SystemClock, UuidIdGenerator
 from ecoqui.application.fakes import (
-    FixedMunicipalityLocator,
     InMemoryProfileRepository,
     InMemoryReportRepository,
     StubClassifier,
@@ -124,13 +126,17 @@ def _build_centres(
 ) -> tuple[CollectionCentreService, httpx.AsyncClient | None]:
     """Registro curato sempre; OpenStreetMap (Overpass) solo se `overpass_enabled`."""
     sources: list[CollectionCentreSource] = [RegistryCentreSource()]
-    locator: MunicipalityLocator = FixedMunicipalityLocator(municipality=None)
+    # Ripiego sempre disponibile: i rettangoli dei Comuni configurati (es. Bariano).
+    areas = AreaMunicipalityLocator(
+        [MunicipalityArea(**box.model_dump()) for box in settings.municipalities]
+    )
+    locator: MunicipalityLocator = areas
     http_client = None
     if settings.overpass_enabled:
         http_client = build_http_client(settings.overpass_timeout_s)
-        overpass = OverpassClient(http_client, settings.overpass_url)
+        overpass = OverpassClient(http_client, (settings.overpass_url, *DEFAULT_OVERPASS_MIRRORS))
         sources.append(OverpassCentreSource(overpass))
-        locator = OverpassMunicipalityLocator(overpass)
+        locator = ChainedMunicipalityLocator([OverpassMunicipalityLocator(overpass), areas])
     else:
         logger.warning("Overpass disattivato: solo i centri del registro, Comune non rilevato")
     service = CollectionCentreService(

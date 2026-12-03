@@ -266,7 +266,8 @@ def test_container_without_overpass_serves_the_registry_only(tmp_path, signing_k
     with TestClient(create_app(container=container)) as client:
         body = client.get("/v1/collection-centres", params={"lat": 45.50613, "lon": 9.70098}).json()
 
-    assert body["municipality"] is None
+    # Senza OpenStreetMap il Comune arriva dai rettangoli locali (Bariano per default).
+    assert body["municipality"] == {"code": "016018", "name": "Bariano"}
     assert [c["id"] for c in body["centres"]] == ["bariano-isola-ecologica"]
 
 
