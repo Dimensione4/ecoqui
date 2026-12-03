@@ -57,9 +57,12 @@ export function formatVerifiedDate(iso: string | null | undefined): string | nul
   return `${Number(match[3])}/${Number(match[2])}/${match[1]}`;
 }
 
-/** Collegamento a indicazioni stradali su OpenStreetMap verso il centro. */
+/**
+ * Indicazioni stradali verso il centro. URL universale documentato di Google Maps: sul telefono
+ * apre l'app di navigazione (Google Maps o, se manca, il browser) con la destinazione già impostata.
+ */
 export function directionsUrl(point: Point): string {
-  return `https://www.openstreetmap.org/directions?to=${point.lat},${point.lon}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lon}`;
 }
 
 /** Accetta solo http(s): il link alla fonte arriva dall'API e non deve poter essere "javascript:". */

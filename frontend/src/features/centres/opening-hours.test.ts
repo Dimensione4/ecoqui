@@ -65,9 +65,9 @@ describe('distanza, data e link', () => {
     expect(formatVerifiedDate('boh')).toBeNull();
   });
 
-  it('costruisce il link Indicazioni su OpenStreetMap', () => {
+  it('costruisce il link Indicazioni (URL universale di Google Maps)', () => {
     expect(directionsUrl({ lat: 45.518, lon: 9.701 })).toBe(
-      'https://www.openstreetmap.org/directions?to=45.518,9.701',
+      'https://www.google.com/maps/dir/?api=1&destination=45.518,9.701',
     );
   });
 
