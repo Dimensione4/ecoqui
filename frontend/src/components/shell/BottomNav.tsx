@@ -3,15 +3,22 @@
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { fabClassName } from '@/components/ui/fab';
+import { Icon3D, type Icon3DName } from '@/components/ui/icon3d';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
 const ITEMS = [
-  { href: '/', key: 'map', icon: 'map' },
+  { href: '/', key: 'map', icon: 'map', illustration: 'map' },
   { href: '/segnala', key: 'report', icon: 'add', fab: true },
-  { href: '/attivita', key: 'activity', icon: 'checklist' },
-  { href: '/profilo', key: 'profile', icon: 'person' },
-] as const satisfies ReadonlyArray<{ href: string; key: string; icon: IconName; fab?: boolean }>;
+  { href: '/attivita', key: 'activity', icon: 'checklist', illustration: 'cleanup' },
+  { href: '/profilo', key: 'profile', icon: 'person', illustration: 'profile' },
+] as const satisfies ReadonlyArray<{
+  href: string;
+  key: string;
+  icon: IconName;
+  illustration?: Icon3DName;
+  fab?: boolean;
+}>;
 
 export function isActivePath(pathname: string, href: string): boolean {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -53,7 +60,16 @@ export function BottomNav() {
                       active && 'bg-secondary-container',
                     )}
                   >
-                    <Icon name={item.icon} />
+                    {'illustration' in item ? (
+                      <Icon3D
+                        name={item.illustration}
+                        size={28}
+                        priority
+                        className={cn('transition-[filter,opacity] duration-150', !active && 'opacity-75 saturate-50')}
+                      />
+                    ) : (
+                      <Icon name={item.icon} />
+                    )}
                   </span>
                 )}
                 <span className={cn(active && 'font-bold')}>{t(item.key)}</span>

@@ -27,6 +27,7 @@ export function PhotoStep({ state, dispatch }: PhotoStepProps) {
       <Button
         size="lg"
         fullWidth
+        shape="square"
         icon="arrow_forward"
         disabled={state.photos.length === 0}
         onClick={() => dispatch({ type: 'goTo', step: 'details' })}

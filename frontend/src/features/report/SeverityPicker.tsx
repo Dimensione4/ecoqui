@@ -15,11 +15,12 @@ export function SeverityPicker({ value, onChange }: SeverityPickerProps) {
   return (
     <fieldset>
       <legend className="mb-2 type-title-md text-on-surface">{t('legend')}</legend>
-      <div className="glass-1 flex gap-1 rounded-full p-1">
+      <div className="glass-1 flex gap-1 rounded-sm p-1">
         {SEVERITIES.map((severity) => (
           <Chip
             key={severity}
             variant="segment"
+            shape="square"
             name="severity"
             value={severity}
             label={t(severity)}

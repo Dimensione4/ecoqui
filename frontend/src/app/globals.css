@@ -119,3 +119,22 @@
   bottom: var(--map-bottom-inset, 0px);
   transition: bottom var(--motion-duration-base) var(--ease-standard);
 }
+
+/* Riflesso che scorre sul segmento attivo della barra di avanzamento (components/ui/stepper.tsx). */
+@keyframes stepper-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.stepper-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: stepper-shimmer 1.8s var(--ease-standard) 0.5s infinite;
+}

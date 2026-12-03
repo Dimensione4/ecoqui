@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ProfileSession } from '@/features/auth/ProfileSession';
+import { PublicProfileSection } from '@/features/profile-avatar/PublicProfileSection';
 import { resolveLocale } from '@/i18n/params';
 import { buildPageMetadata } from '@/lib/seo/site';
 
@@ -26,6 +27,7 @@ export default async function Page({ params }: Props) {
     <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-6 px-4 pt-6 pb-nav-clearance">
       <h1 className="type-headline-md text-on-surface">{t('title')}</h1>
       <ProfileSession />
+      <PublicProfileSection />
     </div>
   );
 }

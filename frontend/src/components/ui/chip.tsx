@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './icon';
+import { Icon3D, type Icon3DName } from './icon3d';
 
 export interface ChipProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -8,6 +9,10 @@ export interface ChipProps extends Omit<
 > {
   label: ReactNode;
   icon?: IconName;
+  /** Illustrazione 3D al posto dell'icona (solo variante "chip"). */
+  illustration?: Icon3DName;
+  /** "square": angoli piccoli (token radius-sm / radius-xs) invece dei tondi. */
+  shape?: 'round' | 'square';
   /** "radio" per scelte esclusive, "checkbox" per filtri multipli. */
   type?: 'radio' | 'checkbox';
   /** "chip": pillola con icona sopra al testo; "segment": segmento di un controllo segmentato. */
@@ -24,6 +29,8 @@ const FOCUS =
 export function Chip({
   label,
   icon,
+  illustration,
+  shape = 'round',
   type = 'radio',
   variant = 'chip',
   className,
@@ -41,19 +48,25 @@ export function Chip({
       {variant === 'chip' ? (
         <span
           className={cn(
-            'flex touch-target min-w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-outline-variant',
+            'flex touch-target min-w-24 flex-col items-center justify-center gap-1 border-2 border-outline-variant',
+            shape === 'square' ? 'rounded-sm' : 'rounded-lg',
             'bg-surface-container-lowest px-3 py-3 text-center type-label-lg text-on-surface transition-colors duration-150',
             'peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-disabled:opacity-60',
             FOCUS,
           )}
         >
-          {icon ? <Icon name={icon} /> : null}
+          {illustration ? (
+            <Icon3D name={illustration} size={40} />
+          ) : icon ? (
+            <Icon name={icon} />
+          ) : null}
           <span>{label}</span>
         </span>
       ) : (
         <span
           className={cn(
-            'flex touch-target w-full items-center justify-center gap-1 rounded-full px-4 py-2 text-center type-title-md text-on-surface',
+            'flex touch-target w-full items-center justify-center gap-1 px-4 py-2 text-center type-title-md text-on-surface',
+            shape === 'square' ? 'rounded-xs' : 'rounded-full',
             'transition-colors duration-150 peer-checked:bg-primary peer-checked:text-on-primary peer-disabled:opacity-60',
             FOCUS,
           )}
