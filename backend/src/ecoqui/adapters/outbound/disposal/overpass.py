@@ -122,7 +122,7 @@ class OverpassCentreSource:
         self, client: OverpassClient, *, cache: TtlCache[list[CollectionCentre]] | None = None
     ) -> None:
         self._client = client
-        self._cache = cache or TtlCache(ttl_s=CACHE_TTL_S)
+        self._cache = cache if cache is not None else TtlCache(ttl_s=CACHE_TTL_S)
 
     async def near(self, point: GeoPoint, radius_m: float) -> list[CollectionCentre]:
         centre = GeoPoint(
@@ -183,7 +183,7 @@ class OverpassMunicipalityLocator:
         self, client: OverpassClient, *, cache: TtlCache[Municipality | None] | None = None
     ) -> None:
         self._client = client
-        self._cache = cache or TtlCache(ttl_s=CACHE_TTL_S)
+        self._cache = cache if cache is not None else TtlCache(ttl_s=CACHE_TTL_S)
 
     async def locate(self, point: GeoPoint) -> Municipality | None:
         lat = round(point.lat, LOCALITY_KEY_DECIMALS)
