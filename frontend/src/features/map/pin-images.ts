@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap, StyleImageMetadata } from 'maplibre-gl';
 import { colors, wasteColors } from '@/lib/design/tokens';
-import { avatarSrc } from './avatars';
+import { avatarByKey } from '@/features/profile-avatar/avatars';
 import { parsePinImageId, pinStatusColor, type PinSpec } from './pins';
 
 /**
@@ -45,7 +45,7 @@ function loadAvatar(key: string): Promise<HTMLImageElement | null> {
       img.decoding = 'async';
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = avatarSrc(key, 64);
+      img.src = avatarByKey(key).srcSmall;
     });
     avatarCache.set(key, cached);
   }

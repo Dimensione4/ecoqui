@@ -3,12 +3,13 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { buttonStyles } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Icon3D } from '@/components/ui/icon3d';
+import { CATEGORY_ICON_3D } from '@/components/ui/icon3d-map';
 import { IconButton } from '@/components/ui/icon-button';
 import { Link } from '@/i18n/navigation';
 import { resolveApiUrl } from '@/lib/api/reports';
 import type { Report } from '@/lib/api/schemas';
 import { publicConfig } from '@/lib/config';
-import { wasteColors } from '@/lib/design/tokens';
 import { openStreetMapUrl } from '@/lib/geo';
 import { formatAccuracy } from '@/lib/relative-time';
 import { ReporterSignature } from './ReporterSignature';
@@ -37,12 +38,12 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {report.is_hazardous ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-error px-3 py-1 type-label-lg text-on-error">
-              <Icon name="warning" size="1rem" />
+            <span className="inline-flex items-center gap-1.5 rounded-sm bg-error px-3 py-1 type-label-lg text-on-error">
+              <Icon3D name="warning" size={18} />
               {t('map.preview.hazard')}
             </span>
           ) : null}
-          <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container px-3 py-1 type-label-lg text-primary">
+          <span className="inline-flex items-center gap-2 rounded-sm bg-secondary-container px-3 py-1 type-label-lg text-primary">
             <span
               aria-hidden="true"
               className="size-2.5 rounded-full"
@@ -63,19 +64,15 @@ export function ReportPreviewCard({ report, onClose }: ReportPreviewCardProps) {
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="size-24 shrink-0 rounded-lg object-cover"
+            className="size-24 shrink-0 rounded-md object-cover"
           />
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h3 className="line-clamp-3 type-title-md text-on-surface">
             {report.classification?.summary ?? categoryLabel}
           </h3>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-surface-container-high px-3 py-1 type-label-lg text-on-surface">
-            <span
-              aria-hidden="true"
-              className="size-2.5 rounded-full"
-              style={{ backgroundColor: wasteColors[category] }}
-            />
+          <span className="inline-flex w-fit items-center gap-2 rounded-sm bg-surface-container-high py-1 pr-3 pl-2 type-label-lg text-on-surface">
+            <Icon3D name={CATEGORY_ICON_3D[category]} size={22} />
             {categoryLabel}
           </span>
         </div>

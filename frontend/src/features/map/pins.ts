@@ -1,5 +1,6 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
-import { AVATAR_KEYS, DEFAULT_AVATAR, REPORT_STATUSES, type AvatarKey } from '@/lib/api/schemas';
+import { AVATAR_KEYS, DEFAULT_AVATAR, type AvatarKey } from '@/features/profile-avatar/avatars';
+import { REPORT_STATUSES } from '@/lib/api/schemas';
 import { statusColors, colors } from '@/lib/design/tokens';
 
 /**

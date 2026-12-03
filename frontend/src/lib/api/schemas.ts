@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  AVATAR_KEYS,
+  DEFAULT_AVATAR,
+  isAvatarKey as isAvatarString,
+} from '@/features/profile-avatar/avatars';
 
 /**
  * Schemi Zod del contratto /v1/reports.
@@ -60,27 +65,10 @@ export const locationSchema = pointSchema.extend({
 });
 export type ReportLocation = z.infer<typeof locationSchema>;
 
-/** Avatar 3D scelti dai cittadini (file in public/icons3d/avatars/<chiave>.webp). */
-export const AVATAR_KEYS = [
-  'seedling',
-  'deciduous_tree',
-  'recycling',
-  'broom',
-  'leaf',
-  'sunflower',
-  'hedgehog',
-  'fox',
-  'owl',
-  'honeybee',
-  'turtle',
-  'globe',
-] as const;
-export type AvatarKey = (typeof AVATAR_KEYS)[number];
-export const DEFAULT_AVATAR: AvatarKey = 'seedling';
 export const DEFAULT_REPORTER_NAME = 'Un cittadino';
 
-export function isAvatarKey(value: unknown): value is AvatarKey {
-  return typeof value === 'string' && (AVATAR_KEYS as readonly string[]).includes(value);
+function isAvatarKey(value: unknown): value is (typeof AVATAR_KEYS)[number] {
+  return typeof value === 'string' && isAvatarString(value);
 }
 
 /**

@@ -1,7 +1,7 @@
+import { avatarByKey } from '@/features/profile-avatar/avatars';
 import type { Reporter } from '@/lib/api/schemas';
 import { cn } from '@/lib/cn';
 import { formatRelativeTime, nowMs } from '@/lib/relative-time';
-import { avatarSrc } from './avatars';
 
 export interface ReporterSignatureProps {
   reporter: Reporter;
@@ -42,7 +42,7 @@ export function ReporterSignature({
       <span>{prefix}</span>
       {/* eslint-disable-next-line @next/next/no-img-element -- avatar 3D statico in /public */}
       <img
-        src={avatarSrc(reporter.avatar, 64)}
+        src={avatarByKey(reporter.avatar).srcSmall}
         alt=""
         width={64}
         height={64}

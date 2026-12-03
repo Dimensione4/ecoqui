@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AVATAR_KEYS, REPORT_STATUSES } from '@/lib/api/schemas';
-import { avatarSrc } from './avatars';
+import { AVATAR_KEYS } from '@/features/profile-avatar/avatars';
+import { REPORT_STATUSES } from '@/lib/api/schemas';
 import {
   parsePinImageId,
   pinIconExpression,
@@ -81,13 +81,5 @@ describe('espressioni dei pin', () => {
   it('i colori di stato vengono dai token', () => {
     expect(pinStatusColor('in_progress')).toBe('#b26a00');
     expect(pinStatusColor('cleaned')).toBe('#137333');
-  });
-});
-
-describe('avatarSrc', () => {
-  it('sceglie la versione a 64 o 128 px e ripiega su seedling', () => {
-    expect(avatarSrc('owl')).toBe('/icons3d/avatars/owl-64.webp');
-    expect(avatarSrc('owl', 128)).toBe('/icons3d/avatars/owl.webp');
-    expect(avatarSrc('../x')).toBe('/icons3d/avatars/seedling-64.webp');
   });
 });
