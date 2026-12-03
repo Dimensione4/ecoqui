@@ -168,6 +168,8 @@ function statusFor(ageDays: number, rng: () => number): ReportStatus {
 const VOLUME = ['small', 'medium', 'large', 'very_large'] as const;
 const PACKAGING = ['loose', 'bagged', 'container'] as const;
 
+const DEMO_AVATARS = ['seedling', 'fox', 'owl', 'turtle', 'sunflower', 'hedgehog'] as const;
+
 function buildReport(
   index: number,
   category: WasteCategory,
@@ -210,7 +212,10 @@ function buildReport(
       by_human: false,
       needs_human_review: category === 'unknown',
       model_version: 'demo',
+      summary: null,
     },
+    // Firma dimostrativa deterministica (non consuma il generatore casuale).
+    reporter: { display_name: 'Un cittadino', avatar: DEMO_AVATARS[index % DEMO_AVATARS.length] ?? 'seedling' },
     needs_human_review: category === 'unknown',
     is_hazardous: hazardous,
     priority,
