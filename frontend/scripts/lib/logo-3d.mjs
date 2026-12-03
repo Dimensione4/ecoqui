@@ -7,7 +7,6 @@
 import {
   GREEN,
   WHITE,
-  bar,
   bounds,
   circle,
   flatten,

@@ -646,6 +646,36 @@
       }
     }
   },
+  "publicProfile": {
+    "title": "Il tuo profilo pubblico",
+    "name": {
+      "label": "Nome pubblico",
+      "hint": "Comparirà come firma sulle tue segnalazioni. Non usare il cognome se preferisci restare riservato.",
+      "error": "Scrivi un nome da {min} a {max} caratteri."
+    },
+    "avatar": {
+      "legend": "Il tuo avatar sulla mappa"
+    },
+    "avatars": {
+      "seedling": "Germoglio",
+      "deciduous_tree": "Albero",
+      "recycling": "Riciclo",
+      "broom": "Scopa",
+      "leaf": "Foglia al vento",
+      "sunflower": "Girasole",
+      "hedgehog": "Riccio",
+      "fox": "Volpe",
+      "owl": "Gufo",
+      "honeybee": "Ape",
+      "turtle": "Tartaruga",
+      "globe": "Mondo"
+    },
+    "save": "Salva",
+    "saving": "Salvo…",
+    "saved": "Profilo salvato.",
+    "saveError": "Non riesco a salvare ora. Riprova tra poco.",
+    "loadError": "Non riesco a caricare il tuo profilo ora."
+  },
   "legal": {
     "pageTitle": "Note legali e privacy",
     "metaDescription": "Condizioni d'uso, informazioni sulla privacy, licenza e crediti di Ecoqui, l'app open source per segnalare i rifiuti abbandonati.",

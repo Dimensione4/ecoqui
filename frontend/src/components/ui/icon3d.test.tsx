@@ -1,12 +1,13 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { WASTE_CATEGORIES } from '@/lib/api/schemas';
 import { Icon3D } from './icon3d';
 import { CATEGORY_ICON_3D, ICONS_3D } from './icon3d-map';
 
-const dir = fileURLToPath(new URL('../../../public/icons3d/', import.meta.url));
+// pnpm test gira dalla cartella frontend/
+const dir = `${resolve(process.cwd(), 'public/icons3d')}/`;
 
 describe('illustrazioni 3D', () => {
   it('ogni nome mappato ha i file a 128 e 256 px', () => {

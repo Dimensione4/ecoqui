@@ -646,6 +646,36 @@
       }
     }
   },
+  "publicProfile": {
+    "title": "Your public profile",
+    "name": {
+      "label": "Public name",
+      "hint": "It will appear as the signature on your reports. Don't use your surname if you prefer to stay private.",
+      "error": "Enter a name of {min} to {max} characters."
+    },
+    "avatar": {
+      "legend": "Your avatar on the map"
+    },
+    "avatars": {
+      "seedling": "Seedling",
+      "deciduous_tree": "Tree",
+      "recycling": "Recycling",
+      "broom": "Broom",
+      "leaf": "Leaf in the wind",
+      "sunflower": "Sunflower",
+      "hedgehog": "Hedgehog",
+      "fox": "Fox",
+      "owl": "Owl",
+      "honeybee": "Honeybee",
+      "turtle": "Turtle",
+      "globe": "Globe"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Profile saved.",
+    "saveError": "I can't save right now. Try again soon.",
+    "loadError": "I can't load your profile right now."
+  },
   "legal": {
     "pageTitle": "Legal notes and privacy",
     "metaDescription": "Terms of use, privacy information, licence and credits for Ecoqui, the open source app for reporting abandoned waste.",
