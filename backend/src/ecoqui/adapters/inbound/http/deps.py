@@ -17,6 +17,7 @@ from ecoqui.adapters.inbound.http.errors import ApiError
 from ecoqui.adapters.inbound.http.rate_limit import RateLimiter, client_identity
 from ecoqui.application.ports import PhotoStorage
 from ecoqui.application.use_cases.centres import CollectionCentreService
+from ecoqui.application.use_cases.profiles import ProfileService
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.domain.reports.actor import Actor
 
@@ -33,6 +34,7 @@ class HttpDependencies:
     service: ReportService
     photos: PhotoStorage
     centres: CollectionCentreService
+    profiles: ProfileService
     verifier: TokenVerifier
     rate_limiter: RateLimiter
     max_upload_bytes: int

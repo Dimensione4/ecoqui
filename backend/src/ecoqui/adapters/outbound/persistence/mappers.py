@@ -41,6 +41,7 @@ def to_updatable_values(report: Report) -> dict[str, Any]:
         "model_version": c.model_version if c else None,
         "labels": list(c.labels) if c else [],
         "by_human": c.by_human if c else False,
+        "summary": c.summary if c else None,
         "confirmed_by": sorted(report.confirmed_by),
         "assignee_id": a.user_id if a else None,
         "assignee_role": a.role.value if a else None,
@@ -102,6 +103,7 @@ def _classification(row: ReportRow) -> Classification | None:
         model_version=row.model_version,
         labels=tuple(row.labels),
         by_human=row.by_human,
+        summary=row.summary,
     )
 
 

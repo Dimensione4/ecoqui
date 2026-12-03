@@ -199,3 +199,84 @@ def test_submit_rejects_invalid_gps_accuracy(accuracy):
     with pytest.raises(DomainValidationError) as error:
         _submit(accuracy_m=accuracy)
     assert error.value.code == "geo.accuracy"
+
+
+def test_summary_is_one_line_capped_at_140_characters():
+    long = Classification(
+        category=WasteCategory.PLASTIC,
+        confidence=0.9,
+        volume=Volume.SMALL,
+        packaging=Packaging.BAGGED,
+        model_version="t",
+        summary="  Sacchi \n di   plastica\r\n  vicino al fosso  ",
+    )
+    assert long.summary == "Sacchi di plastica vicino al fosso"
+    capped = Classification(
+        category=WasteCategory.PLASTIC,
+        confidence=0.9,
+        volume=Volume.SMALL,
+        packaging=Packaging.BAGGED,
+        model_version="t",
+        summary="a" * 300,
+    )
+    assert capped.summary == "a" * 140
+
+
+@pytest.mark.parametrize("raw", [None, "", "  \n "])
+def test_blank_summary_is_none(raw):
+    c = Classification(
+        category=WasteCategory.PLASTIC,
+        confidence=0.9,
+        volume=Volume.SMALL,
+        packaging=Packaging.BAGGED,
+        model_version="t",
+        summary=raw,
+    )
+    assert c.summary is None
+
+
+def test_human_review_keeps_the_ai_summary_unless_a_new_one_is_given():
+    report = _submit()
+    ai = _classification()
+    report.attach_classification(
+        Classification(
+            category=ai.category,
+            confidence=ai.confidence,
+            volume=ai.volume,
+            packaging=ai.packaging,
+            model_version=ai.model_version,
+            summary="Sacchi vicino al fosso",
+        ),
+        now=NOW,
+    )
+    report.review_classification(
+        operator,
+        category=WasteCategory.PAPER,
+        volume=Volume.SMALL,
+        packaging=Packaging.LOOSE,
+        now=NOW,
+    )
+    assert report.classification.summary == "Sacchi vicino al fosso"
+    assert report.classification.by_human is True
+
+    report.review_classification(
+        operator,
+        category=WasteCategory.PAPER,
+        volume=Volume.SMALL,
+        packaging=Packaging.LOOSE,
+        now=NOW,
+        summary="Cartoni accatastati",
+    )
+    assert report.classification.summary == "Cartoni accatastati"
+
+
+def test_human_review_of_an_unclassified_report_has_no_summary():
+    report = _submit()
+    report.review_classification(
+        operator,
+        category=WasteCategory.PAPER,
+        volume=Volume.SMALL,
+        packaging=Packaging.LOOSE,
+        now=NOW,
+    )
+    assert report.classification.summary is None

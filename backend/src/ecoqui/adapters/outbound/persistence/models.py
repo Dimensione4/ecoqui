@@ -54,6 +54,7 @@ class ReportRow(Base):
     volume: Mapped[str | None] = mapped_column(String(16))
     packaging: Mapped[str | None] = mapped_column(String(16))
     model_version: Mapped[str | None] = mapped_column(String(200))
+    summary: Mapped[str | None] = mapped_column(String(140))
     labels: Mapped[list[str]] = mapped_column(
         ARRAY(Text), nullable=False, server_default=text("'{}'::text[]")
     )
@@ -98,3 +99,14 @@ class ReportRow(Base):
             name="ck_reports_municipality_code",
         ),
     )
+
+
+class ProfileRow(Base):
+    """Profilo pubblico (la "firma" di chi segnala). Una riga per utente, solo se l'ha impostato."""
+
+    __tablename__ = "profiles"
+
+    user_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    display_name: Mapped[str | None] = mapped_column(String(30))
+    avatar: Mapped[str] = mapped_column(String(32), nullable=False, server_default="seedling")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

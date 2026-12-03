@@ -100,3 +100,15 @@ def test_prompt_contains_the_safety_rules():
     assert "hazardous" in SYSTEM_PROMPT
     assert "amianto" in SYSTEM_PROMPT.lower()
     assert "NON identificare" in SYSTEM_PROMPT
+
+
+def test_summary_is_mapped_cleaned_and_capped():
+    result = classify(FakeAgent(output(summary="  Sacchi di plastica\ne un materasso  ")))
+    assert result.summary == "Sacchi di plastica e un materasso"
+    assert classify(FakeAgent(output(summary="x" * 400))).summary == "x" * 140
+    assert classify(FakeAgent(output())).summary is None  # il modello non l'ha fornita
+
+
+def test_prompt_asks_for_a_short_summary_and_version_is_bumped():
+    assert "summary" in SYSTEM_PROMPT and "140" in SYSTEM_PROMPT
+    assert classify(FakeAgent(output())).model_version.endswith("#prompt-v2")

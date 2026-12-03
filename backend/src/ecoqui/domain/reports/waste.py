@@ -5,6 +5,7 @@ from enum import StrEnum
 from ecoqui.domain.shared.errors import DomainValidationError
 
 HUMAN_REVIEW_THRESHOLD = 0.6
+MAX_SUMMARY = 140
 
 
 class WasteCategory(StrEnum):
@@ -42,6 +43,14 @@ class Packaging(StrEnum):
     CONTAINER = "container"  # in secchi/bidoni/scatole
 
 
+def normalize_summary(text: str | None) -> str | None:
+    """Una sola riga (a capo e spazi doppi diventano uno spazio), al massimo 140 caratteri."""
+    if text is None:
+        return None
+    single_line = " ".join(text.split())
+    return single_line[:MAX_SUMMARY].rstrip() or None
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Classification:
     """Esito di una classificazione (AI o umana) di quanto fotografato."""
@@ -53,8 +62,11 @@ class Classification:
     model_version: str
     labels: tuple[str, ...] = ()
     by_human: bool = False
+    # Una frase breve su ciò che si vede; opzionale. Vedi `normalize_summary`.
+    summary: str | None = None
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "summary", normalize_summary(self.summary))
         if not math.isfinite(self.confidence) or not 0.0 <= self.confidence <= 1.0:
             raise DomainValidationError(
                 "La confidenza deve essere tra 0 e 1", code="classification.confidence"

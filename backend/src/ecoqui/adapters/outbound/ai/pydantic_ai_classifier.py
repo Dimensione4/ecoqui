@@ -24,7 +24,7 @@ from ecoqui.domain.reports.waste import Classification, Packaging, Volume, Waste
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "google-gla:gemini-flash-lite-latest"
-PROMPT_VERSION = "prompt-v1"
+PROMPT_VERSION = "prompt-v2"
 CLASSIFIER_IMAGE_SIDE_PX = 1024  # basta per riconoscere un rifiuto e costa meno token
 MAX_IMAGES = 5
 
@@ -45,7 +45,10 @@ large (serve un furgone), very_large (discarica abusiva, servono mezzi del Comun
 - packaging: loose (sparso), bagged (in sacchi), container (in secchi, bidoni o scatole);
 - confidence: da 0 a 1, quanto sei sicuro della categoria. Sii onesto: se la foto è sfocata, \
 buia o ambigua, abbassala o usa unknown;
-- labels: fino a 10 parole chiave brevi in italiano sugli oggetti riconosciuti.
+- labels: fino a 10 parole chiave brevi in italiano sugli oggetti riconosciuti;
+- summary: UNA frase breve in italiano (al massimo 140 caratteri, su una sola riga) che \
+descrive cosa si vede, per esempio "Sacchi di plastica e un materasso abbandonati vicino al \
+fosso". Descrivi solo i rifiuti e il luogo in modo generico, mai persone, targhe o indirizzi.
 
 REGOLE DI SICUREZZA
 - Nel dubbio che il materiale possa essere amianto, eternit, lastre ondulate grigie, \
@@ -86,6 +89,11 @@ class ClassificationOutput(BaseModel):
         description="Parole chiave brevi in italiano sugli oggetti visibili",
     )
 
+    summary: str = Field(
+        default="",
+        description="Una frase breve in italiano (max 140 caratteri) su cosa si vede",
+    )
+
     def to_domain(self, *, model_version: str) -> Classification:
         category = self.category
         if category is not WasteCategory.HAZARDOUS and _looks_hazardous(self.labels):
@@ -98,6 +106,7 @@ class ClassificationOutput(BaseModel):
             packaging=self.packaging,
             model_version=model_version,
             labels=tuple(label.strip()[:60] for label in self.labels if label.strip()),
+            summary=self.summary,  # ripulita e accorciata da `Classification`
         )
 
 

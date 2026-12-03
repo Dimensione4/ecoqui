@@ -26,6 +26,7 @@ from ecoqui.application.fakes import (
     FixedMunicipalityLocator,
     InMemoryCentreSource,
     InMemoryPhotoStorage,
+    InMemoryProfileRepository,
     InMemoryReportRepository,
     RecordingPublisher,
     SequentialIds,
@@ -34,6 +35,7 @@ from ecoqui.application.fakes import (
 )
 from ecoqui.application.ports import ConcurrencyError
 from ecoqui.application.use_cases.centres import CollectionCentreService, CompositeCentreSource
+from ecoqui.application.use_cases.profiles import ProfileService
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
 from integration_support import AUDIENCE, ISSUER, SigningKey, generate_ed25519
@@ -55,6 +57,7 @@ def make_client(  # noqa: PLR0913
     signing_key: SigningKey,
     *,
     repo: InMemoryReportRepository | None = None,
+    profile_repo: InMemoryProfileRepository | None = None,
     classifier: StubClassifier | None = None,
     rate_limit: int = 1000,
     read_limit: int = 1000,
@@ -81,6 +84,9 @@ def make_client(  # noqa: PLR0913
             source=CompositeCentreSource([InMemoryCentreSource()]),
             locator=FixedMunicipalityLocator(),
             clock=FixedClock(),
+        ),
+        profiles=ProfileService(
+            profiles=profile_repo or InMemoryProfileRepository(), clock=FixedClock()
         ),
         verifier=verifier or JwtVerifier(signing_key.public_pem, issuer=ISSUER, audience=AUDIENCE),
         rate_limiter=InMemoryRateLimiter(limit=rate_limit),
@@ -293,6 +299,86 @@ def test_submit_rejects_invalid_gps_accuracy(client, bearer, accuracy):
         data={"lat": str(LAT), "lon": str(LON), "accuracy_m": accuracy},
         files=[("photos", JPEG)],
         headers=bearer("u-1"),
+    )
+    assert response.status_code == 422
+
+
+# ── firma di chi segnala e sintesi AI ──────────────────────────────────────
+def test_report_shows_the_reporter_signature_but_never_the_account(signing_key, bearer):
+    profiles = InMemoryProfileRepository()
+    client = make_client(signing_key, profile_repo=profiles)
+    client.put(
+        "/v1/me/profile", json={"display_name": "Mario", "avatar": "fox"}, headers=bearer("u-1")
+    )
+
+    created = submit(client, bearer("u-1"))
+
+    assert created["reporter"] == {"display_name": "Mario", "avatar": "fox"}
+    for viewer in (None, bearer("u-2")):
+        seen = client.get(f"/v1/reports/{created['id']}", headers=viewer).json()
+        assert seen["reporter"] == {"display_name": "Mario", "avatar": "fox"}
+        assert seen["reporter_id"] is None
+        assert "u-1" not in json.dumps(seen)
+
+
+def test_reporter_without_profile_is_a_citizen_with_the_default_avatar(client, bearer):
+    created = submit(client, bearer("u-1"))
+    assert created["reporter"] == {"display_name": "Un cittadino", "avatar": "seedling"}
+
+
+def test_nearby_looks_up_all_profiles_in_one_query(signing_key, bearer):
+    profiles = InMemoryProfileRepository()
+    client = make_client(signing_key, profile_repo=profiles)
+    for user in ("u-1", "u-2", "u-3"):
+        client.put("/v1/me/profile", json={"display_name": f"Utente {user}"}, headers=bearer(user))
+        submit(client, bearer(user))
+    profiles.lookups.clear()
+
+    items = client.get("/v1/reports/nearby", params={"lat": LAT, "lon": LON}).json()["items"]
+
+    assert sorted(i["reporter"]["display_name"] for i in items) == [
+        "Utente u-1",
+        "Utente u-2",
+        "Utente u-3",
+    ]
+    assert len(profiles.lookups) == 1
+
+
+def test_classification_summary_is_exposed_and_kept_by_the_human_review(client, bearer):
+    created = submit(client, bearer("u-1"))
+    assert created["classification"]["summary"] == "Rifiuti di plastica in sacchi abbandonati"
+
+    client.post(
+        f"/v1/reports/{created['id']}/confirm",
+        headers=bearer("m-1", "municipality", municipality_code=BARIANO),
+    )
+    kept = client.post(
+        f"/v1/reports/{created['id']}/classification",
+        json={"category": "metal", "volume": "small", "packaging": "loose"},
+        headers=bearer("m-1", "municipality", municipality_code=BARIANO),
+    ).json()
+    assert kept["classification"]["by_human"] is True
+    assert kept["classification"]["summary"] == "Rifiuti di plastica in sacchi abbandonati"
+
+    replaced = client.post(
+        f"/v1/reports/{created['id']}/classification",
+        json={
+            "category": "metal",
+            "volume": "small",
+            "packaging": "loose",
+            "summary": "Una bicicletta arrugginita",
+        },
+        headers=bearer("m-1", "municipality", municipality_code=BARIANO),
+    ).json()
+    assert replaced["classification"]["summary"] == "Una bicicletta arrugginita"
+
+
+def test_review_rejects_a_summary_longer_than_140_characters(client, bearer):
+    created = submit(client, bearer("u-1"))
+    response = client.post(
+        f"/v1/reports/{created['id']}/classification",
+        json={"category": "metal", "volume": "small", "packaging": "loose", "summary": "x" * 141},
+        headers=bearer("m-1", "municipality", municipality_code=BARIANO),
     )
     assert response.status_code == 422
 

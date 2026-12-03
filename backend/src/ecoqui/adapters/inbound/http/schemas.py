@@ -7,8 +7,9 @@ from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from ecoqui.domain.disposal.guide import DisposalDestination
+from ecoqui.domain.profiles.profile import Avatar
 from ecoqui.domain.reports.report import MAX_REASON, ReportStatus
-from ecoqui.domain.reports.waste import Packaging, Volume, WasteCategory
+from ecoqui.domain.reports.waste import MAX_SUMMARY, Packaging, Volume, WasteCategory
 
 
 class LocationOut(BaseModel):
@@ -27,6 +28,7 @@ class ClassificationOut(BaseModel):
     by_human: bool
     needs_human_review: bool
     model_version: str
+    summary: str | None
 
 
 class AdviceOut(BaseModel):
@@ -36,9 +38,29 @@ class AdviceOut(BaseModel):
     safety_notes: list[str]
 
 
+class ReporterOut(BaseModel):
+    """La "firma" di chi ha segnalato: solo nome scelto e avatar, mai l'identità dell'account."""
+
+    display_name: str  # il nome scelto, oppure "Un cittadino"
+    avatar: Avatar
+
+
+class ProfileIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str | None = None
+    avatar: Avatar = Avatar.SEEDLING
+
+
+class ProfileOut(BaseModel):
+    display_name: str | None
+    avatar: Avatar
+
+
 class ReportOut(BaseModel):
     id: str
     status: ReportStatus
+    reporter: ReporterOut
     location: LocationOut
     # Precisione del GPS in metri, se il dispositivo l'ha comunicata.
     accuracy_m: float | None
@@ -76,6 +98,8 @@ class ClassificationIn(BaseModel):
     category: WasteCategory
     volume: Volume
     packaging: Packaging
+    # Facoltativa: se manca resta la sintesi dell'AI.
+    summary: str | None = Field(default=None, max_length=MAX_SUMMARY)
 
 
 class RejectIn(BaseModel):

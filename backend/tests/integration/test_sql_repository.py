@@ -22,10 +22,12 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from ecoqui.adapters.outbound.persistence.profiles import SqlProfileRepository
 from ecoqui.adapters.outbound.persistence.repository import SqlReportRepository
 from ecoqui.adapters.outbound.persistence.session import create_engine, create_session_factory
 from ecoqui.application.ports import ConcurrencyError
 from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.profiles.profile import Avatar, PublicProfile
 from ecoqui.domain.reports.actor import Actor, Role
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
@@ -60,7 +62,7 @@ async def repo():
     assert DATABASE_URL
     engine = create_engine(DATABASE_URL)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE reports"))
+        await connection.execute(text("TRUNCATE reports, profiles"))
     yield SqlReportRepository(create_session_factory(engine))
     await engine.dispose()
 
@@ -344,3 +346,45 @@ def test_migrations_backfill_location_public_and_keep_old_rows(migrated_schema):
     assert (row[0], row[1]) == (pytest.approx(9.63664), pytest.approx(45.51264))
     assert row[2] is None
     assert row[3] is None
+
+
+async def test_classification_summary_roundtrip_and_null_for_old_rows(repo):
+    report = new_report("r-sum")
+    report.attach_classification(
+        Classification(
+            category=WasteCategory.PLASTIC,
+            confidence=0.9,
+            volume=Volume.SMALL,
+            packaging=Packaging.BAGGED,
+            model_version="m#1",
+            summary="Sacchi di plastica vicino al fosso",
+        ),
+        now=NOW,
+    )
+    await repo.add(report)
+    await repo.add(new_report("r-none"))
+
+    loaded = await repo.get(ReportId("r-sum"))
+    assert loaded is not None and loaded.classification is not None
+    assert loaded.classification.summary == "Sacchi di plastica vicino al fosso"
+    untouched = await repo.get(ReportId("r-none"))
+    assert untouched is not None and untouched.classification is None
+
+
+async def test_profiles_upsert_and_batch_lookup(repo):
+    profiles = SqlProfileRepository(repo._session_factory)
+    assert await profiles.get_many([]) == {}
+    assert await profiles.get_many(["u-1"]) == {}
+
+    await profiles.save(PublicProfile("u-1", "Mario", Avatar.FOX), now=NOW)
+    await profiles.save(PublicProfile("u-2", None, Avatar.OWL), now=NOW)
+    await profiles.save(
+        PublicProfile("u-1", "Mario R.", Avatar.TURTLE), now=NOW + timedelta(hours=1)
+    )
+
+    found = await profiles.get_many(["u-1", "u-2", "u-3"])
+
+    assert found == {
+        "u-1": PublicProfile("u-1", "Mario R.", Avatar.TURTLE),
+        "u-2": PublicProfile("u-2", None, Avatar.OWL),
+    }

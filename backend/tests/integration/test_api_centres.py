@@ -24,6 +24,7 @@ from ecoqui.application.fakes import (
     FixedMunicipalityLocator,
     InMemoryCentreSource,
     InMemoryPhotoStorage,
+    InMemoryProfileRepository,
     InMemoryReportRepository,
     RecordingPublisher,
     SequentialIds,
@@ -31,6 +32,7 @@ from ecoqui.application.fakes import (
     StubClassifier,
 )
 from ecoqui.application.use_cases.centres import CollectionCentreService, CompositeCentreSource
+from ecoqui.application.use_cases.profiles import ProfileService
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.domain.disposal.centres import Municipality
 from integration_support import AUDIENCE, ISSUER, SigningKey
@@ -71,6 +73,7 @@ def make_client(
         service=service,
         photos=service.photos,
         centres=centres,
+        profiles=ProfileService(profiles=InMemoryProfileRepository(), clock=FixedClock()),
         verifier=JwtVerifier(signing_key.public_pem, issuer=ISSUER, audience=AUDIENCE),
         rate_limiter=InMemoryRateLimiter(limit=1000),
         max_upload_bytes=1_000_000,

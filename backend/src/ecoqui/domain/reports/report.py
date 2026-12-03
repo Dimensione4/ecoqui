@@ -24,7 +24,13 @@ from ecoqui.domain.reports.events import (
     ReportTakenInCharge,
     ReportVerified,
 )
-from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
+from ecoqui.domain.reports.waste import (
+    Classification,
+    Packaging,
+    Volume,
+    WasteCategory,
+    normalize_summary,
+)
 from ecoqui.domain.shared.errors import DomainRuleViolation, DomainValidationError
 from ecoqui.domain.shared.events import DomainEvent, EventRecorder
 
@@ -233,10 +239,15 @@ class Report(EventRecorder):
         volume: Volume,
         packaging: Packaging,
         now: datetime,
+        summary: str | None = None,
     ) -> None:
-        """Il Comune corregge o conferma la classificazione: vale più dell'AI."""
+        """Il Comune corregge o conferma la classificazione: vale più dell'AI.
+
+        La frase di sintesi dell'AI resta, salvo che il Comune ne fornisca una sua.
+        """
         self._ensure_governed_by(actor)
         labels = self.classification.labels if self.classification is not None else ()
+        previous_summary = self.classification.summary if self.classification is not None else None
         self.attach_classification(
             Classification(
                 category=category,
@@ -246,6 +257,7 @@ class Report(EventRecorder):
                 model_version=f"human:{actor.user_id}",
                 labels=labels,
                 by_human=True,
+                summary=normalize_summary(summary) or previous_summary,
             ),
             now=now,
         )

@@ -3,20 +3,25 @@
 - La posizione pubblica è `location.coarsened(5)` (~1 m: il pin è preciso per tutti); quella
   non arrotondata solo al Comune competente (o admin) e all'assegnatario, quest'ultimo solo
   finché la segnalazione è in corso.
-- `reporter_id` e `assignee_id` sono visibili solo al Comune competente (o admin); agli
-  altri restano solo flag relativi a loro stessi (`is_mine`, `assigned_to_me`).
+- `reporter` (nome scelto e avatar) è pubblico. `reporter_id` e `assignee_id` sono visibili solo
+  al Comune competente (o admin); agli altri restano solo flag relativi a loro stessi
+  (`is_mine`, `assigned_to_me`).
 """
 
 from __future__ import annotations
+
+from collections.abc import Mapping
 
 from ecoqui.adapters.inbound.http.schemas import (
     AdviceOut,
     ClassificationOut,
     LocationOut,
+    ReporterOut,
     ReportOut,
 )
 from ecoqui.application.use_cases.reports import ReportView
 from ecoqui.domain.geo.point import PUBLIC_PRECISION_DECIMALS
+from ecoqui.domain.profiles.profile import PublicProfile
 from ecoqui.domain.reports.actor import Actor
 from ecoqui.domain.reports.report import Report, ReportStatus
 
@@ -51,7 +56,15 @@ def can_see_exact_location(report: Report, actor: Actor | None) -> bool:
     )
 
 
-def to_report_out(view: ReportView, actor: Actor | None) -> ReportOut:
+def reporter_out(report: Report, profiles: Mapping[str, PublicProfile] | None) -> ReporterOut:
+    """La firma di chi ha segnalato; senza profilo: "Un cittadino" con l'avatar predefinito."""
+    profile = (profiles or {}).get(report.reporter_id) or PublicProfile(report.reporter_id)
+    return ReporterOut(display_name=profile.shown_name, avatar=profile.avatar)
+
+
+def to_report_out(
+    view: ReportView, actor: Actor | None, profiles: Mapping[str, PublicProfile] | None = None
+) -> ReportOut:
     report = view.report
     precise = can_see_exact_location(report, actor)
     point = report.location if precise else report.location.coarsened(PUBLIC_LOCATION_DECIMALS)
@@ -63,6 +76,7 @@ def to_report_out(view: ReportView, actor: Actor | None) -> ReportOut:
     return ReportOut(
         id=report.id,
         status=report.status,
+        reporter=reporter_out(report, profiles),
         location=LocationOut(lat=point.lat, lon=point.lon, precise=precise),
         accuracy_m=report.accuracy_m,
         description=report.description,
@@ -78,6 +92,7 @@ def to_report_out(view: ReportView, actor: Actor | None) -> ReportOut:
                 by_human=c.by_human,
                 needs_human_review=c.needs_human_review,
                 model_version=c.model_version,
+                summary=c.summary,
             )
             if c is not None
             else None

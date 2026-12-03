@@ -3,13 +3,14 @@
 Gli adapter in `ecoqui.adapters` le implementano; i test usano i fake in memoria.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
 from ecoqui.domain.disposal.centres import CollectionCentre, Municipality
 from ecoqui.domain.geo.point import GeoPoint
+from ecoqui.domain.profiles.profile import PublicProfile
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification
 from ecoqui.domain.shared.events import DomainEvent
@@ -104,6 +105,16 @@ class MunicipalityLocator(Protocol):
 
     async def locate(self, point: GeoPoint) -> Municipality | None:
         """Mai eccezioni: se il Comune non si trova (o il servizio non risponde) `None`."""
+        ...
+
+
+class ProfileRepository(Protocol):
+    async def get_many(self, user_ids: Collection[str]) -> dict[str, PublicProfile]:
+        """Profili degli utenti indicati, in una sola interrogazione (mancano quelli senza)."""
+        ...
+
+    async def save(self, profile: PublicProfile, *, now: datetime) -> None:
+        """Crea o sostituisce il profilo di quell'utente."""
         ...
 
 

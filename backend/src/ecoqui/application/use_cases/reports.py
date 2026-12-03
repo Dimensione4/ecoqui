@@ -138,10 +138,16 @@ class ReportService:
         category: WasteCategory,
         volume: Volume,
         packaging: Packaging,
+        summary: str | None = None,
     ) -> ReportView:
         report = await self._load(report_id)
         report.review_classification(
-            actor, category=category, volume=volume, packaging=packaging, now=self.clock.now()
+            actor,
+            category=category,
+            volume=volume,
+            packaging=packaging,
+            now=self.clock.now(),
+            summary=summary,
         )
         return await self._commit(report)
 

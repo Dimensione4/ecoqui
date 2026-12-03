@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import copy
 import itertools
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from ecoqui.application.ports import ConcurrencyError, StoredPhoto
 from ecoqui.domain.disposal.centres import CollectionCentre, Municipality
 from ecoqui.domain.geo.point import PUBLIC_PRECISION_DECIMALS, GeoPoint
+from ecoqui.domain.profiles.profile import PublicProfile
 from ecoqui.domain.reports.report import Report, ReportId, ReportStatus
 from ecoqui.domain.reports.waste import Classification, Packaging, Volume, WasteCategory
 from ecoqui.domain.shared.errors import DomainValidationError
@@ -102,6 +103,19 @@ class FixedMunicipality:
 
 
 @dataclass
+class InMemoryProfileRepository:
+    items: dict[str, PublicProfile] = field(default_factory=dict)
+    lookups: list[frozenset[str]] = field(default_factory=list)  # una voce per interrogazione
+
+    async def get_many(self, user_ids: Collection[str]) -> dict[str, PublicProfile]:
+        self.lookups.append(frozenset(user_ids))
+        return {u: self.items[u] for u in user_ids if u in self.items}
+
+    async def save(self, profile: PublicProfile, *, now: datetime) -> None:
+        self.items[profile.user_id] = profile
+
+
+@dataclass
 class FixedMunicipalityLocator:
     """Rileva sempre lo stesso Comune (o nessuno: `municipality=None`)."""
 
@@ -137,6 +151,7 @@ class StubClassifier:
             volume=Volume.SMALL,
             packaging=Packaging.BAGGED,
             model_version="stub-1",
+            summary="Rifiuti di plastica in sacchi abbandonati",
         )
     )
     fail: bool = False

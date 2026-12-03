@@ -28,6 +28,7 @@ from ecoqui.adapters.outbound.storage.local_photos import LocalPhotoStorage
 from ecoqui.adapters.outbound.system import LoggingEventPublisher, SystemClock, UuidIdGenerator
 from ecoqui.application.fakes import (
     FixedMunicipalityLocator,
+    InMemoryProfileRepository,
     InMemoryReportRepository,
     StubClassifier,
 )
@@ -35,10 +36,12 @@ from ecoqui.application.ports import (
     Clock,
     CollectionCentreSource,
     MunicipalityLocator,
+    ProfileRepository,
     ReportRepository,
     WasteClassifier,
 )
 from ecoqui.application.use_cases.centres import CollectionCentreService, CompositeCentreSource
+from ecoqui.application.use_cases.profiles import ProfileService
 from ecoqui.application.use_cases.reports import ReportService
 from ecoqui.config.settings import MIB, Settings
 from ecoqui.domain.reports.report import MAX_PHOTOS
@@ -71,7 +74,7 @@ class Container:
 
 
 def build_container(settings: Settings) -> Container:
-    reports, engine = _build_repository(settings)
+    reports, profiles, engine = _build_repository(settings)
     verifier, dev_private_key = _build_verifier(settings)
     clock = SystemClock()
     centres, http_client = _build_centres(settings, clock)
@@ -92,6 +95,7 @@ def build_container(settings: Settings) -> Container:
         service=service,
         photos=service.photos,
         centres=centres,
+        profiles=ProfileService(profiles=profiles, clock=clock),
         verifier=verifier,
         rate_limiter=InMemoryRateLimiter(limit=settings.rate_limit_per_minute),
         max_upload_bytes=settings.max_upload_bytes,
@@ -135,12 +139,15 @@ def _build_centres(
     return service, http_client
 
 
-def _build_repository(settings: Settings) -> tuple[ReportRepository, AsyncEngine | None]:
+def _build_repository(
+    settings: Settings,
+) -> tuple[ReportRepository, ProfileRepository, AsyncEngine | None]:
     if settings.database_url is None:
         logger.warning("ECOQUI_DATABASE_URL non impostata: repository in memoria, dati volatili")
-        return InMemoryReportRepository(), None
+        return InMemoryReportRepository(), InMemoryProfileRepository(), None
 
     # Import pigro: SQLAlchemy serve solo se c'è davvero un database.
+    from ecoqui.adapters.outbound.persistence.profiles import SqlProfileRepository  # noqa: PLC0415
     from ecoqui.adapters.outbound.persistence.repository import SqlReportRepository  # noqa: PLC0415
     from ecoqui.adapters.outbound.persistence.session import (  # noqa: PLC0415
         create_engine,
@@ -148,7 +155,8 @@ def _build_repository(settings: Settings) -> tuple[ReportRepository, AsyncEngine
     )
 
     engine = create_engine(settings.database_url.get_secret_value())
-    return SqlReportRepository(create_session_factory(engine)), engine
+    factory = create_session_factory(engine)
+    return SqlReportRepository(factory), SqlProfileRepository(factory), engine
 
 
 def _build_classifier(settings: Settings) -> WasteClassifier:
