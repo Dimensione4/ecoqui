@@ -112,35 +112,35 @@
   --text-title-md: 1.0625rem;
   --text-title-md--line-height: 1.625rem;
   --text-title-md--font-weight: 600;
-  --text-title-md--letter-spacing: 0;
+  --text-title-md--letter-spacing: -0.005em;
   --text-title-sm: 0.9375rem;
   --text-title-sm--line-height: 1.375rem;
   --text-title-sm--font-weight: 600;
-  --text-title-sm--letter-spacing: 0;
+  --text-title-sm--letter-spacing: -0.005em;
   --text-body-lg: 1.0625rem;
   --text-body-lg--line-height: 1.625rem;
   --text-body-lg--font-weight: 400;
-  --text-body-lg--letter-spacing: 0;
+  --text-body-lg--letter-spacing: -0.01em;
   --text-body-md: 0.9375rem;
   --text-body-md--line-height: 1.375rem;
   --text-body-md--font-weight: 400;
-  --text-body-md--letter-spacing: 0;
+  --text-body-md--letter-spacing: -0.01em;
   --text-body-sm: 0.8125rem;
   --text-body-sm--line-height: 1.125rem;
   --text-body-sm--font-weight: 400;
-  --text-body-sm--letter-spacing: 0;
+  --text-body-sm--letter-spacing: -0.005em;
   --text-label-lg: 0.9375rem;
   --text-label-lg--line-height: 1.25rem;
   --text-label-lg--font-weight: 600;
-  --text-label-lg--letter-spacing: 0.01em;
+  --text-label-lg--letter-spacing: 0;
   --text-label-md: 0.8125rem;
   --text-label-md--line-height: 1rem;
   --text-label-md--font-weight: 500;
-  --text-label-md--letter-spacing: 0.015em;
+  --text-label-md--letter-spacing: 0;
   --text-label-sm: 0.75rem;
   --text-label-sm--line-height: 1rem;
   --text-label-sm--font-weight: 600;
-  --text-label-sm--letter-spacing: 0.02em;
+  --text-label-sm--letter-spacing: 0;
 
   /* Easing */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -260,7 +260,7 @@
   font-size: 1.0625rem;
   line-height: 1.625rem;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
 }
 
 @utility type-title-sm {
@@ -268,7 +268,7 @@
   font-size: 0.9375rem;
   line-height: 1.375rem;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
 }
 
 @utility type-body-lg {
@@ -276,7 +276,7 @@
   font-size: 1.0625rem;
   line-height: 1.625rem;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 
 @utility type-body-md {
@@ -284,7 +284,7 @@
   font-size: 0.9375rem;
   line-height: 1.375rem;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 
 @utility type-body-sm {
@@ -292,7 +292,7 @@
   font-size: 0.8125rem;
   line-height: 1.125rem;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
 }
 
 @utility type-label-lg {
@@ -300,7 +300,7 @@
   font-size: 0.9375rem;
   line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 @utility type-label-md {
@@ -308,7 +308,7 @@
   font-size: 0.8125rem;
   line-height: 1rem;
   font-weight: 500;
-  letter-spacing: 0.015em;
+  letter-spacing: 0;
 }
 
 @utility type-label-sm {
@@ -316,6 +316,6 @@
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 

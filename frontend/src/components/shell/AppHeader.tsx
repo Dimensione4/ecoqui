@@ -13,7 +13,7 @@ export async function AppHeader() {
         aria-label={t('homeLabel')}
         className="flex touch-target items-center gap-2 rounded-full"
       >
-        <LogoMark size={36} />
+        <LogoMark size={40} />
         <span className="type-headline-sm text-primary">Ecoqui</span>
       </Link>
       <LanguageSwitch />

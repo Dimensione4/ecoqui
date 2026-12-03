@@ -57,7 +57,7 @@ describe('generatore di token: CSS coerente con tokens.json', () => {
     expect(generated.css).toContain('--text-display-lg: 2.75rem;');
     expect(generated.css).toContain('--text-display-lg--line-height: 3.25rem;');
     expect(generated.css).toContain('--text-body-lg: 1.0625rem;');
-    expect(generated.css).toContain('--text-body-lg--letter-spacing: 0;');
+    expect(generated.css).toContain('--text-body-lg--letter-spacing: -0.01em;');
     expect(generated.css).toContain('@utility type-headline-lg-mobile');
   });
 

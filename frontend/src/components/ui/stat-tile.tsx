@@ -15,7 +15,7 @@ export interface StatTileProps {
 }
 
 const TONES = {
-  primary: 'bg-secondary-container text-primary',
+  primary: 'bg-brand-mint-wash text-primary',
   error: 'bg-error-container text-on-error-container',
   info: 'bg-surface-container-high text-tertiary',
 } as const;

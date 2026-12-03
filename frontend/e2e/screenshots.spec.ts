@@ -104,6 +104,9 @@ test.describe('galleria interattiva', () => {
       path: path.join(OUT, `13-segnala-dettagli-${info.project.name}.png`),
       fullPage: true,
     });
+    // selettore di categoria (tessere 3D): la pagina scorre in un contenitore, quindi si porta in vista
+    await p.locator('input[name=category]').first().scrollIntoViewIfNeeded();
+    await p.screenshot({ path: path.join(OUT, `13b-segnala-categorie-${info.project.name}.png`) });
   });
 
   test('14-segnala-pulsanti', async ({ page: p }, info) => {

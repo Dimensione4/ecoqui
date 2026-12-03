@@ -53,7 +53,7 @@ export default async function WelcomePage({ params }: Props) {
             <Card level={2} className="flex items-start gap-4">
               <span
                 aria-hidden="true"
-                className="grid size-16 shrink-0 place-items-center rounded-md bg-secondary-container"
+                className="grid size-16 shrink-0 place-items-center rounded-md bg-brand-mint-wash ring-1 ring-primary/10"
               >
                 <Icon3D name={step.illustration} size={48} />
               </span>

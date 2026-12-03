@@ -198,56 +198,56 @@ export const typography = {
     "fontSizePx": 17,
     "lineHeightPx": 26,
     "fontWeight": 600,
-    "letterSpacing": "0"
+    "letterSpacing": "-0.005em"
   },
   "title-sm": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 15,
     "lineHeightPx": 22,
     "fontWeight": 600,
-    "letterSpacing": "0"
+    "letterSpacing": "-0.005em"
   },
   "body-lg": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 17,
     "lineHeightPx": 26,
     "fontWeight": 400,
-    "letterSpacing": "0"
+    "letterSpacing": "-0.01em"
   },
   "body-md": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 15,
     "lineHeightPx": 22,
     "fontWeight": 400,
-    "letterSpacing": "0"
+    "letterSpacing": "-0.01em"
   },
   "body-sm": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 13,
     "lineHeightPx": 18,
     "fontWeight": 400,
-    "letterSpacing": "0"
+    "letterSpacing": "-0.005em"
   },
   "label-lg": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 15,
     "lineHeightPx": 20,
     "fontWeight": 600,
-    "letterSpacing": "0.01em"
+    "letterSpacing": "0"
   },
   "label-md": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 13,
     "lineHeightPx": 16,
     "fontWeight": 500,
-    "letterSpacing": "0.015em"
+    "letterSpacing": "0"
   },
   "label-sm": {
     "fontFamily": "Atkinson Hyperlegible Next",
     "fontSizePx": 12,
     "lineHeightPx": 16,
     "fontWeight": 600,
-    "letterSpacing": "0.02em"
+    "letterSpacing": "0"
   }
 } as const;
 

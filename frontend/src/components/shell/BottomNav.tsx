@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 const ITEMS = [
   { href: '/', key: 'map', icon: 'map', illustration: 'map' },
   { href: '/segnala', key: 'report', icon: 'add', fab: true },
-  { href: '/attivita', key: 'activity', icon: 'checklist', illustration: 'cleanup' },
+  { href: '/attivita', key: 'activity', icon: 'checklist', illustration: 'clipboard' },
   { href: '/profilo', key: 'profile', icon: 'person', illustration: 'profile' },
 ] as const satisfies ReadonlyArray<{
   href: string;
@@ -57,7 +57,7 @@ export function BottomNav() {
                   <span
                     className={cn(
                       'flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-150',
-                      active && 'bg-secondary-container',
+                      active && 'bg-brand-mint-wash ring-1 ring-primary/15',
                     )}
                   >
                     {'illustration' in item ? (
@@ -65,7 +65,7 @@ export function BottomNav() {
                         name={item.illustration}
                         size={28}
                         priority
-                        className={cn('transition-[filter,opacity] duration-150', !active && 'opacity-75 saturate-50')}
+                        className={cn('transition-[filter,opacity] duration-150', !active && 'opacity-90')}
                       />
                     ) : (
                       <Icon name={item.icon} />
