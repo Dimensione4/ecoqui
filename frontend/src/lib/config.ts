@@ -21,16 +21,65 @@ export const DEFAULT_GLYPHS_URL =
 export const DEFAULT_ORTHO_TILES_URL =
   'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg';
 
+/**
+ * Esri World Imagery (risoluzione sub-metrica sull'Italia) via ArcGIS Location Platform.
+ * La chiave è pubblica nel browser: si limita per referrer dal portale ArcGIS.
+ */
+export const ARCGIS_IMAGERY_URL =
+  'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+export const ARCGIS_ATTRIBUTION =
+  'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener noreferrer">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+
 export const OSM_ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>';
 export const ORTHO_ATTRIBUTION =
   '<a href="https://s2maps.eu" target="_blank" rel="noopener noreferrer">Sentinel-2 cloudless – s2maps.eu</a> by <a href="https://eox.at" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a>, contains modified Copernicus Sentinel data';
 
-/** Bariano (BG), primo pilota. */
+/** Bariano (BG), primo pilota: centro del paese. */
 export const MAP_DEFAULTS = {
-  center: { lat: 45.5126, lon: 9.6366 },
+  center: { lat: 45.517, lon: 9.7 },
   zoom: 14,
 } as const;
+
+/** Zoom massimo della mappa: permette di avvicinarsi per posizionare il segnaposto al metro. */
+export const MAP_MAX_ZOOM = 20;
+
+export interface OrthoSource {
+  tilesUrl: string;
+  /** Zoom massimo reale delle tile (oltre: sovracampionate). */
+  maxZoom: number;
+  attribution: string;
+  provider: 'custom' | 'esri' | 'sentinel';
+}
+
+/**
+ * Sceglie la sorgente satellite. Precedenza: URL esplicito (NEXT_PUBLIC_ORTHO_TILES_URL),
+ * poi Esri World Imagery se c'è la chiave ArcGIS, altrimenti Sentinel-2 cloudless (10 m/pixel).
+ */
+export function resolveOrthoSource(
+  explicitUrl: string | undefined,
+  arcgisApiKey: string | undefined,
+): OrthoSource {
+  const explicit = clean(explicitUrl);
+  if (explicit) {
+    return { tilesUrl: explicit, maxZoom: 14, attribution: ORTHO_ATTRIBUTION, provider: 'custom' };
+  }
+  const key = clean(arcgisApiKey);
+  if (key) {
+    return {
+      tilesUrl: `${ARCGIS_IMAGERY_URL}?token=${encodeURIComponent(key)}`,
+      maxZoom: 19,
+      attribution: ARCGIS_ATTRIBUTION,
+      provider: 'esri',
+    };
+  }
+  return {
+    tilesUrl: DEFAULT_ORTHO_TILES_URL,
+    maxZoom: 14,
+    attribution: ORTHO_ATTRIBUTION,
+    provider: 'sentinel',
+  };
+}
 
 function clean(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -52,6 +101,7 @@ export interface RawPublicEnv {
   NEXT_PUBLIC_PMTILES_URL: string | undefined;
   NEXT_PUBLIC_GLYPHS_URL: string | undefined;
   NEXT_PUBLIC_ORTHO_TILES_URL: string | undefined;
+  NEXT_PUBLIC_ARCGIS_API_KEY: string | undefined;
   NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: string | undefined;
   NEXT_PUBLIC_CONTACT_EMAIL: string | undefined;
   NEXT_PUBLIC_OIDC_ISSUER: string | undefined;
@@ -91,6 +141,7 @@ export function resolvePublicConfig(env: RawPublicEnv, nodeEnv: string | undefin
     },
     siteUrl,
   );
+  const ortho = resolveOrthoSource(env.NEXT_PUBLIC_ORTHO_TILES_URL, env.NEXT_PUBLIC_ARCGIS_API_KEY);
   return {
     siteUrl,
     apiUrl,
@@ -99,7 +150,11 @@ export function resolvePublicConfig(env: RawPublicEnv, nodeEnv: string | undefin
     mediaUrl: clean(env.NEXT_PUBLIC_MEDIA_URL),
     pmtilesUrl: clean(env.NEXT_PUBLIC_PMTILES_URL) ?? DEFAULT_PMTILES_URL,
     glyphsUrl: clean(env.NEXT_PUBLIC_GLYPHS_URL) ?? DEFAULT_GLYPHS_URL,
-    orthoTilesUrl: clean(env.NEXT_PUBLIC_ORTHO_TILES_URL) ?? DEFAULT_ORTHO_TILES_URL,
+    orthoTilesUrl: ortho.tilesUrl,
+    orthoMaxZoom: ortho.maxZoom,
+    orthoAttribution: ortho.attribution,
+    /** 'sentinel' = solo 10 m/pixel: inutile per posizionare al metro. */
+    orthoProvider: ortho.provider,
     enableLanguageSwitch: env.NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH === 'true',
     contactEmail: clean(env.NEXT_PUBLIC_CONTACT_EMAIL),
   };
@@ -114,6 +169,7 @@ export const publicConfig = resolvePublicConfig(
     NEXT_PUBLIC_PMTILES_URL: process.env.NEXT_PUBLIC_PMTILES_URL,
     NEXT_PUBLIC_GLYPHS_URL: process.env.NEXT_PUBLIC_GLYPHS_URL,
     NEXT_PUBLIC_ORTHO_TILES_URL: process.env.NEXT_PUBLIC_ORTHO_TILES_URL,
+    NEXT_PUBLIC_ARCGIS_API_KEY: process.env.NEXT_PUBLIC_ARCGIS_API_KEY,
     NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH: process.env.NEXT_PUBLIC_ENABLE_LANGUAGE_SWITCH,
     NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
     NEXT_PUBLIC_OIDC_ISSUER: process.env.NEXT_PUBLIC_OIDC_ISSUER,

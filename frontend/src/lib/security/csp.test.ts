@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ARCGIS_IMAGERY_URL } from '@/lib/config';
 import { buildCsp, originOf, type CspOptions } from './csp';
 
 const base: CspOptions = {
@@ -85,6 +86,22 @@ describe('buildCsp', () => {
     const plain = buildCsp(base);
     expect(buildCsp({ ...base, oidcIssuer: undefined })).toBe(plain);
     expect(buildCsp({ ...base, oidcIssuer: 'non un url' })).toBe(plain);
+  });
+});
+
+describe('buildCsp con le tile Esri', () => {
+  const esri = `${ARCGIS_IMAGERY_URL}?token=k`;
+
+  it("aggiunge l'host ArcGIS a img-src e connect-src solo se è la sorgente satellite", () => {
+    const csp = buildCsp({ ...base, orthoTilesUrl: esri });
+    expect(directive(csp, 'img-src')).toContain('https://ibasemaps-api.arcgis.com');
+    expect(directive(csp, 'connect-src')).toContain('https://ibasemaps-api.arcgis.com');
+    const plain = buildCsp(base);
+    expect(plain).not.toContain('arcgis.com');
+  });
+
+  it('non mette il token nella CSP', () => {
+    expect(buildCsp({ ...base, orthoTilesUrl: esri })).not.toContain('token=');
   });
 });
 

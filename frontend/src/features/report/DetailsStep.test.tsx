@@ -48,7 +48,7 @@ beforeEach(() => {
   // GPS che non risponde mai: il test non dipende dalla posizione.
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
-    value: { getCurrentPosition: vi.fn() },
+    value: { watchPosition: vi.fn(() => 1), clearWatch: vi.fn() },
   });
 });
 

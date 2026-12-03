@@ -29,9 +29,22 @@ export const LAYER = {
   REPORTS_POINT: 'reports-point',
 } as const;
 
-/** I layer con questo metadato vengono nascosti in modalità satellite. */
+/**
+ * I layer con questo metadato vengono nascosti in modalità satellite: sfondo e strade (linee).
+ * Restano visibili etichette (vie, località, POI), rogge, confini e segnalazioni.
+ */
 export const BASE_GROUP = 'base';
 export const GROUP_KEY = 'ecoqui:group';
+
+/** Etichette che restano sopra il satellite, con colori propri (testo chiaro, alone scuro). */
+export const LABEL_LAYER_IDS = ['roads-labels', 'places', 'poi-labels'] as const;
+export const LABEL_PAINT = {
+  standard: {
+    'text-color': colors['on-surface'],
+    'text-halo-color': colors['surface-container-lowest'],
+  },
+  satellite: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0, 0, 0, 0.75)' },
+} as const;
 
 const FONT_REGULAR = ['Noto Sans Regular'];
 const FONT_MEDIUM = ['Noto Sans Medium'];
@@ -63,6 +76,8 @@ export interface MapStyleOptions {
   orthoTilesUrl: string;
   /** Zoom massimo reale delle tile satellite (oltre: sovracampionate). */
   orthoMaxZoom?: number;
+  /** Attribuzione della sorgente satellite (HTML); default: Sentinel-2 cloudless. */
+  orthoAttribution?: string;
 }
 
 const expr = (value: unknown) => value as ExpressionSpecification;
@@ -208,6 +223,7 @@ function overlayLayers(): LayerSpecification[] {
       'source-layer': 'roads',
       filter: kindIn(kinds),
       minzoom,
+      metadata: { [GROUP_KEY]: BASE_GROUP },
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': colors['outline-variant'],
@@ -225,6 +241,7 @@ function overlayLayers(): LayerSpecification[] {
       'source-layer': 'roads',
       filter: kindIn(kinds),
       minzoom,
+      metadata: { [GROUP_KEY]: BASE_GROUP },
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': colors['surface-container-lowest'],
@@ -307,6 +324,7 @@ function overlayLayers(): LayerSpecification[] {
       'source-layer': 'roads',
       filter: kindIn(['path']),
       minzoom: 13,
+      metadata: { [GROUP_KEY]: BASE_GROUP },
       paint: {
         'line-color': colors['surface-tint'],
         'line-width': zoomStops([13, 1], [18, 3]),
@@ -478,7 +496,7 @@ export function buildMapStyle(options: MapStyleOptions): StyleSpecification {
         tiles: [options.orthoTilesUrl],
         tileSize: 256,
         maxzoom: options.orthoMaxZoom ?? 14,
-        attribution: ORTHO_ATTRIBUTION,
+        attribution: options.orthoAttribution ?? ORTHO_ATTRIBUTION,
       },
       [SOURCE.REPORTS]: {
         type: 'geojson',

@@ -6,6 +6,7 @@ import { buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { CopyButton } from '@/components/CopyButton';
+import { CentresList } from '@/features/centres/CentresList';
 import { StatusTimeline } from '@/features/report/StatusTimeline';
 import { ReportActions } from '@/features/report/ReportActions';
 import { Link } from '@/i18n/navigation';
@@ -19,7 +20,7 @@ import {
 } from '@/lib/api';
 import { publicConfig } from '@/lib/config';
 import { statusColors } from '@/lib/design/tokens';
-import { coarsen, formatCoordinates, openStreetMapUrl } from '@/lib/geo';
+import { formatCoordinates, openStreetMapUrl } from '@/lib/geo';
 import { isIndexableStatus } from '@/lib/seo/indexing';
 import { buildPageMetadata, truncate } from '@/lib/seo/site';
 
@@ -90,9 +91,11 @@ export default async function ReportDetailPage({ params }: Props) {
   const format = await getFormatter({ locale });
   const category = report.classification?.category ?? 'unknown';
   const statusColor = (statusColors as Record<string, string>)[report.status.replace('_', '-')];
-  // Pubblico: solo la posizione arrotondata (~100 m), mai quella esatta né dati personali.
-  const publicPoint = coarsen(report.location);
-  const coordinates = formatCoordinates(publicPoint);
+  // La posizione è pubblicata con precisione di circa 1 m (5 decimali), così chi interviene trova i
+  // rifiuti; il nome di chi segnala non compare mai.
+  const publicPoint = { lat: report.location.lat, lon: report.location.lon };
+  const coordinates = formatCoordinates(publicPoint, 5);
+  const accuracyM = report.accuracy_m;
   const adviceText =
     report.advice && root.has(report.advice.i18n_key) ? root(report.advice.i18n_key) : null;
   const photoUrl = (path: string) => resolveApiUrl(publicConfig.apiUrl, path);
@@ -154,7 +157,7 @@ export default async function ReportDetailPage({ params }: Props) {
           />
         </div>
         <a
-          href={openStreetMapUrl(publicPoint)}
+          href={openStreetMapUrl(publicPoint, 19)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex touch-target items-center gap-1 type-title-md text-primary underline"
@@ -162,6 +165,11 @@ export default async function ReportDetailPage({ params }: Props) {
           {t('openMap')}
           <Icon name="open_in_new" size="1.25rem" />
         </a>
+        {accuracyM != null ? (
+          <p className="type-body-md text-on-surface-variant">
+            {t('accuracy', { meters: Math.max(1, Math.round(accuracyM)) })}
+          </p>
+        ) : null}
         <p className="type-body-md text-on-surface-variant">{t('locationPrivacy')}</p>
       </Card>
 
@@ -300,6 +308,12 @@ export default async function ReportDetailPage({ params }: Props) {
                 )}
               </ul>
             </>
+          ) : null}
+          {report.advice.destination !== 'do_not_touch' ? (
+            <div className="mt-3 flex flex-col gap-3">
+              <h3 className="type-title-md text-on-surface">{root('centres.title')}</h3>
+              <CentresList point={publicPoint} />
+            </div>
           ) : null}
         </Card>
       ) : null}

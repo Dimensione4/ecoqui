@@ -6,6 +6,7 @@ import { Button, buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ComingSoon } from '@/components/ui/coming-soon';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { MunicipalityCard } from '@/features/centres/MunicipalityCard';
 import { Link } from '@/i18n/navigation';
 import { roleLevel } from '@/lib/auth/roles';
 import { getAuthProvider, isAuthConfigured } from '@/lib/auth/session';
@@ -113,6 +114,8 @@ export function ProfileSession() {
           )}
         </Card>
       )}
+
+      <MunicipalityCard />
 
       <section aria-labelledby="privacy-title" className="flex flex-col gap-3">
         <h2 id="privacy-title" className="type-headline-sm text-on-surface">

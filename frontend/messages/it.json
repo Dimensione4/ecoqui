@@ -31,7 +31,9 @@
     "label": "Lingua",
     "comingSoon": "Presto disponibile",
     "it": "Italiano",
-    "en": "English"
+    "en": "English",
+    "flagLabel": "Lingua: italiano",
+    "comingSoonLanguages": "Presto disponibile in altre lingue"
   },
   "map": {
     "title": "Mappa delle segnalazioni di rifiuti abbandonati",
@@ -60,7 +62,7 @@
       "openReport": "Apri la segnalazione: {category}, {status}"
     },
     "pick": {
-      "hint": "Sposta la mappa: il segnaposto al centro indica dove sono i rifiuti.",
+      "hint": "Sposta la mappa: il segnaposto al centro indica il punto esatto dei rifiuti. Avvicinati con lo zoom per essere preciso.",
       "pinLabel": "Posizione scelta"
     },
     "filters": {
@@ -107,15 +109,20 @@
       "location": {
         "title": "Posizione",
         "locating": "Sto cercando la tua posizione…",
-        "precise": "Posizione GPS rilevata (alta precisione)",
-        "approximate": "Posizione rilevata (precisione ridotta, circa {meters} m)",
-        "manual": "Posizione scelta sulla mappa",
+        "manual": "Posizionata a mano sulla mappa",
         "denied": "Non ho il permesso di usare la posizione. Scegli il punto sulla mappa.",
         "unavailable": "Posizione non disponibile. Scegli il punto sulla mappa.",
-        "fix": "Correggi sulla mappa",
+        "fix": "Affina sulla mappa",
         "pickTitle": "Dove sono i rifiuti?",
         "confirm": "Conferma questa posizione",
-        "cancel": "Annulla"
+        "cancel": "Annulla",
+        "refining": "Precisione ±{meters} m: sto cercando di migliorarla…",
+        "detected": "Posizione GPS rilevata",
+        "accuracy": "Precisione ±{meters} m",
+        "qualityGood": "Ottimo: il punto è preciso. Puoi comunque affinarlo sulla mappa.",
+        "qualityPoor": "Precisione bassa. Spostati all'aperto oppure regola il segnaposto sulla mappa.",
+        "gpsPlaced": "Posizione GPS: precisione ±{meters} m",
+        "manualPlaced": "Posizionata a mano"
       },
       "category": {
         "legend": "Che tipo di rifiuto è?",
@@ -248,7 +255,7 @@
     },
     "privacy": {
       "title": "La tua privacy",
-      "location": "La posizione pubblicata è arrotondata a circa 100 metri.",
+      "location": "La posizione della segnalazione è mostrata con precisione, così chi aiuta trova i rifiuti.",
       "photos": "Prima dell'invio le foto vengono ridotte e i dati nascosti (come la posizione) vengono rimossi.",
       "name": "Il tuo nome non compare sulle segnalazioni pubbliche."
     },
@@ -283,8 +290,8 @@
     "metaDescriptionFallback": "Segnalazione di rifiuti abbandonati su Ecoqui.",
     "status": "Stato",
     "category": "Tipo di rifiuto",
-    "location": "Zona (posizione approssimata)",
-    "openMap": "Apri la zona su OpenStreetMap",
+    "location": "Posizione della segnalazione",
+    "openMap": "Apri il punto su OpenStreetMap",
     "description": "Descrizione",
     "submittedAt": "Segnalata il",
     "photos": "Foto",
@@ -294,12 +301,12 @@
     "confirmations": "{count, plural, =0 {Nessuna conferma dalla comunità} one {# conferma dalla comunità} other {# conferme dalla comunità}}",
     "backToMap": "Torna alla mappa",
     "unavailable": "Non riesco a caricare questa segnalazione ora. Riprova tra poco.",
-    "locationPrivacy": "Per tutelare chi segnala, la posizione è arrotondata a circa 100 metri.",
+    "locationPrivacy": "La posizione è precisa per aiutare volontari e Comune a trovare i rifiuti. Il nome di chi segnala non compare mai.",
     "idLabel": "Segnalazione n. {id}",
     "urgency": "Urgenza",
     "urgencyHazard": "Alta: rifiuto pericoloso",
     "urgencyNormal": "Ordinaria",
-    "coordinates": "Coordinate (approssimate)",
+    "coordinates": "Coordinate",
     "copy": "Copia",
     "copied": "Copiato",
     "copyAria": "Copia le coordinate negli appunti",
@@ -329,7 +336,8 @@
       "sessionExpired": "La sessione è scaduta: accedi di nuovo per continuare.",
       "signIn": "Accedi per partecipare",
       "signInHint": "Per confermare o prendere in carico una segnalazione serve un account Ecoqui."
-    }
+    },
+    "accuracy": "Precisione GPS di chi ha segnalato: circa ±{meters} m."
   },
   "comuni": {
     "pageTitle": "Ecoqui per i Comuni",
@@ -365,7 +373,7 @@
       },
       "privacy": {
         "title": "Privacy di chi segnala",
-        "body": "Online la posizione è arrotondata a circa 100 metri; quella esatta la vedono solo il Comune e chi interviene."
+        "body": "Online la posizione è precisa, così volontari e Comune trovano i rifiuti. Il nome di chi segnala non si vede mai."
       }
     },
     "howTitle": "Come funziona",
@@ -390,8 +398,8 @@
         "a": "Ecoqui è un progetto open source: il software è libero. Le condizioni per attivarlo nel tuo Comune le definiamo insieme nella fase pilota."
       },
       "privacy": {
-        "q": "Chi vede la posizione esatta delle segnalazioni?",
-        "a": "Pubblicamente la posizione è arrotondata a circa 100 metri. La posizione esatta è visibile solo al Comune e a chi prende in carico la pulizia."
+        "q": "Chi vede dove sono i rifiuti e chi ha segnalato?",
+        "a": "La posizione dei rifiuti è mostrata con precisione, così volontari e Comune li trovano. Il nome di chi segnala non compare mai."
       },
       "hazard": {
         "q": "Cosa succede con i rifiuti pericolosi?",
@@ -524,7 +532,7 @@
     "start": "Inizia",
     "haveAccount": "Hai già un account?",
     "signIn": "Accedi",
-    "openAndPrivate": "Software aperto. La posizione online è arrotondata a circa 100 metri per proteggere chi segnala."
+    "openAndPrivate": "Software aperto. Il nome di chi segnala non compare mai e le foto perdono i dati nascosti prima dell'invio."
   },
   "time": {
     "minutes": "{count, plural, one {# minuto fa} other {# minuti fa}}",
@@ -614,7 +622,7 @@
     },
     "keyPoints": {
       "title": "In breve",
-      "body": "Ecoqui raccoglie solo ciò che serve a gestire una segnalazione. La posizione pubblica è arrotondata a circa 100 metri, le foto vengono ridotte e ripulite dai dati nascosti prima dell'invio, e il codice è pubblico."
+      "body": "Ecoqui raccoglie solo ciò che serve a gestire una segnalazione. La posizione dei rifiuti è mostrata con precisione per farli trovare, il nome di chi segnala non compare mai, le foto vengono ridotte e ripulite dai dati nascosti (EXIF e GPS) prima dell'invio, e il codice è pubblico."
     },
     "terms": {
       "title": "Condizioni d'uso",
@@ -654,7 +662,7 @@
         },
         "location": {
           "title": "Posizione e foto",
-          "body": "Pubblicamente la posizione è arrotondata a circa 100 metri; quella esatta resta al Comune e a chi interviene. Le foto sono ridotte e i metadati (EXIF) rimossi dal tuo telefono prima dell'invio."
+          "body": "La posizione dei rifiuti è pubblica e precisa, così volontari e Comune li trovano; il nome di chi segnala non compare mai. Le foto sono ridotte e i metadati (EXIF, GPS) rimossi dal tuo telefono prima dell'invio."
         },
         "retention": {
           "title": "Classificazione automatica",
@@ -689,5 +697,47 @@
       }
     },
     "back": "Torna alla mappa"
+  },
+  "centres": {
+    "title": "Dove portarlo",
+    "loading": "Cerco i centri di raccolta vicini…",
+    "empty": "Non ho trovato centri di raccolta qui vicino. Chiedi al tuo Comune dove conferire.",
+    "unavailable": "L'elenco dei centri di raccolta non è ancora disponibile.",
+    "error": "Non riesco a caricare i centri di raccolta. Riprova tra poco.",
+    "retry": "Riprova",
+    "openNow": "Aperto ora",
+    "closed": "Chiuso",
+    "distance": "a {distance}",
+    "today": "Oggi: {hours}",
+    "todayClosed": "Oggi: chiuso",
+    "weekly": "Orari della settimana",
+    "closedDay": "Chiuso",
+    "hoursRaw": "Orari: {hours}",
+    "hoursUnknown": "Orari non disponibili",
+    "directions": "Indicazioni",
+    "directionsAria": "Indicazioni per arrivare a {name}",
+    "source": "Fonte: {name}",
+    "sourceVerified": "Fonte: {name} · verificato il {date}",
+    "weekdays": {
+      "1": "Lunedì",
+      "2": "Martedì",
+      "3": "Mercoledì",
+      "4": "Giovedì",
+      "5": "Venerdì",
+      "6": "Sabato",
+      "7": "Domenica"
+    },
+    "myMunicipality": {
+      "title": "Il tuo Comune",
+      "intro": "Scopri il tuo Comune e il centro di raccolta più vicino, con gli orari.",
+      "find": "Trova il mio Comune",
+      "showCentres": "Mostra i centri vicino a me",
+      "change": "Cambia",
+      "finding": "Cerco il tuo Comune…",
+      "denied": "Non ho il permesso di usare la posizione. Puoi attivarla dalle impostazioni del telefono e riprovare.",
+      "noPosition": "Non riesco a rilevare la tua posizione. Riprova all'aperto.",
+      "notCovered": "Ecoqui non copre ancora il Comune in cui ti trovi. Stiamo partendo da Bariano: ci arriveremo.",
+      "nearest": "Centro di raccolta più vicino"
+    }
   }
 }

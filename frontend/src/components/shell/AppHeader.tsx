@@ -3,7 +3,7 @@ import { LogoMark } from '@/components/ui/logo';
 import { LanguageSwitch } from '@/features/i18n/LanguageSwitch';
 import { Link } from '@/i18n/navigation';
 
-/** Intestazione condivisa: logo (torna alla mappa) e selettore lingua (per ora disattivato). */
+/** Intestazione condivisa: logo (torna alla mappa) e lingua (bandiera con avviso finché l'inglese non è pronto). */
 export async function AppHeader() {
   const t = await getTranslations('header');
   return (

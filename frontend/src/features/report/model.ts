@@ -6,8 +6,6 @@ export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 export const MAX_PHOTOS = 5; // come MAX_PHOTOS del backend
 export const MAX_DESCRIPTION = 1000; // come MAX_DESCRIPTION del backend
-/** Sotto questa incertezza (metri) la posizione GPS è "alta precisione". */
-export const PRECISE_ACCURACY_M = 50;
 
 export interface PhotoItem {
   id: string;
@@ -18,7 +16,8 @@ export interface PhotoItem {
 }
 
 export type LocationState =
-  | { status: 'locating' }
+  /** `accuracyM`: migliore precisione (metri) ottenuta finora mentre il GPS si assesta. */
+  | { status: 'locating'; accuracyM?: number | null }
   | { status: 'ready'; point: Point; accuracyM: number | null; source: 'gps' | 'manual' }
   | { status: 'denied' }
   | { status: 'unavailable' };

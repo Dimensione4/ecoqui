@@ -54,7 +54,7 @@ export const pointSchema = z.object({
 });
 export type Point = z.infer<typeof pointSchema>;
 
-/** LocationOut: `precise` false = arrotondata (~100 m); true = esatta (solo Comune e assegnatario). */
+/** LocationOut: la posizione è pubblicata con precisione di circa 1 m; `precise` distingue la versione esatta. */
 export const locationSchema = pointSchema.extend({
   precise: z.boolean(),
 });
@@ -91,6 +91,8 @@ export const reportSchema = z.object({
   status: reportStatusSchema,
   location: locationSchema,
   description: z.string(),
+  /** Precisione (metri) della posizione dichiarata da chi ha segnalato; `null` = posizionata a mano. */
+  accuracy_m: z.number().nonnegative().nullable().optional(),
   /** Percorsi relativi all'API (`/v1/photos/<chiave>`): vedi `resolveApiUrl`. */
   photo_urls: z.array(z.string()),
   after_photo_url: z.string().nullable(),
@@ -152,4 +154,6 @@ export interface CreateReportInput {
   categoryHint: CategoryHint;
   severity: Severity;
   description: string;
+  /** Precisione GPS (metri); `null`/assente se il punto è stato messo a mano. */
+  accuracyM?: number | null;
 }
